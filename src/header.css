@@ -147,7 +147,14 @@
   }
 
   .club-header__drawer-top a {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
     margin-inline-start: -0.5rem;
+  }
+
+  .club-header .club-header__drawer-top :is(a, button):focus-visible {
+    outline-offset: -2px;
   }
 
   .club-header__drawer-nav {

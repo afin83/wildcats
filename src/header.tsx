@@ -139,7 +139,16 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
       }}>
         <div className="club-header__drawer-top">
           <a href={homeHref} aria-label="Capalaba Wildcats home" onClick={closeForNavigation}><Logo variant="training" alt="" width={170} /></a>
-          <Button size="md" variant="text" className="font-normal" endIcon={XIcon} onClick={() => drawer.current?.close()}>Close</Button>
+          <Button
+            ref={button => { if (button) button.autofocus = true }}
+            size="md"
+            variant="text"
+            className="font-normal"
+            endIcon={XIcon}
+            onClick={() => drawer.current?.close()}
+          >
+            Close
+          </Button>
         </div>
         <nav key={menu ?? 'root'} aria-label={menu ?? 'Mobile navigation'} className="club-header__drawer-nav" data-submenu={menu ? '' : undefined}>
           {menu && (
