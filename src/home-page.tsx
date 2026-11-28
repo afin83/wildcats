@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Button, ButtonLink } from '../packages/design-system/button'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { ButtonLink } from '../packages/design-system/button'
 import gamePhoto from './assets/home/game-desktop.png'
 import voucherPhoto from './assets/home/voucher-game.png'
-import playOnDesktop from './assets/home/play-on-desktop.svg'
 import playOnMobile from './assets/home/play-on-mobile.svg'
 import teamHoverPhoto from './assets/home/team-under-18.png'
 import centralLogo from './assets/home/capalaba-central.png'
@@ -12,9 +11,13 @@ import { useReducedMotion } from './use-reduced-motion'
 import './home-page.css'
 
 const gallery = [
+  { photo: teamHoverPhoto, description: 'Wildcats basketball players on court' },
   { photo: gamePhoto, description: 'Junior basketball players contest a shot at the hoop' },
   { photo: voucherPhoto, description: 'A junior basketball player dribbles past a defender' },
 ]
+
+const initialPhoto = 1
+const desktopFeatureMedia = '(min-width: 68rem)'
 
 const teams = [
   { age: 10, gameDay: 'Saturdays' },
@@ -69,67 +72,99 @@ const competitionTopics = [
 ]
 
 const competitionScrollSteps = competitionTopics.length - 1
+const competitionTabsMedia = '(width < 40rem)'
 
 function PhotoGallery() {
-  const [index, setIndex] = useState(0)
-  const { photo, description } = gallery[index]
+  const trackRef = useRef<HTMLUListElement>(null)
+  const [index, setIndex] = useState(initialPhoto)
 
-  function step(direction: number) {
-    setIndex(current => (current + direction + gallery.length) % gallery.length)
-  }
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const desktop = window.matchMedia(desktopFeatureMedia)
+
+    function showInitialPhoto() {
+      if (desktop.matches || !track) return
+      track.scrollLeft = photoPosition(track, initialPhoto)
+      setIndex(initialPhoto)
+    }
+
+    showInitialPhoto()
+    desktop.addEventListener('change', showInitialPhoto)
+    return () => desktop.removeEventListener('change', showInitialPhoto)
+  }, [])
 
   return (
     <div className="home-gallery" role="group" aria-roledescription="carousel" aria-label="Basketball photos">
-      <img className="home-gallery__photo" src={photo} alt={description} fetchPriority={index === 0 ? 'high' : 'auto'} />
-      <span className="sr-only" role="status">Photo {index + 1} of {gallery.length}. {description}</span>
-      <div className="home-gallery__controls">
-        <Button size="sm" className="home-gallery__button" aria-label="Previous photo" onClick={() => step(-1)}>
-          <span className="home-arrow home-arrow--previous" aria-hidden="true" />
-        </Button>
-        <Button size="sm" className="home-gallery__button" aria-label="Next photo" onClick={() => step(1)}>
-          <span className="home-arrow" aria-hidden="true" />
-        </Button>
-      </div>
+      <ul
+        className="home-gallery__track"
+        ref={trackRef}
+        tabIndex={0}
+        aria-label="Swipe or use the left and right arrow keys to browse photos"
+        onScroll={({ currentTarget: track }) => {
+          const step = photoPosition(track, 1) - photoPosition(track, 0)
+          if (step > 0) setIndex(Math.min(gallery.length - 1, Math.max(0, Math.round(track.scrollLeft / step))))
+        }}
+        onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          const next = Math.min(gallery.length - 1, Math.max(0, index + (event.key === 'ArrowRight' ? 1 : -1)))
+          event.currentTarget.scrollLeft = photoPosition(event.currentTarget, next)
+        }}
+      >
+        {gallery.map(({ photo, description }, photoIndex) => (
+          <li className="home-gallery__slide" data-active={photoIndex === index || undefined} key={photo}>
+            <img src={photo} alt={description} loading="lazy" decoding="async" draggable={false} />
+          </li>
+        ))}
+      </ul>
+      <span className="sr-only" role="status">Photo {index + 1} of {gallery.length}. {gallery[index].description}</span>
     </div>
   )
 }
 
+function photoPosition(track: HTMLUListElement, index: number) {
+  const slide = track.children[index] as HTMLLIElement
+  return slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2
+}
+
 function HomeHero() {
+  const [pageLoaded, setPageLoaded] = useState(() => document.readyState === 'complete')
+
+  useEffect(() => {
+    if (pageLoaded) return
+
+    const onLoad = () => setPageLoaded(true)
+    if (document.readyState === 'complete') {
+      onLoad()
+      return
+    }
+
+    window.addEventListener('load', onLoad, { once: true })
+    return () => window.removeEventListener('load', onLoad)
+  }, [pageLoaded])
+
   return (
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero__copy">
-        <h1 id="home-title" className="font-club-display text-ds-club-hero min-[64rem]:text-ds-club-hero-wide font-bold uppercase">
-          <span>Your game.</span> <span>Your team.</span>
+        <h1 id="home-title" className="uppercase">
+          <span className="home-hero__kicker font-club-hero-copy text-ds-club-hero-kicker min-[68rem]:text-ds-club-intro font-extralight">Capalaba</span>{' '}
+          <span className="home-hero__title font-club-display text-ds-club-hero min-[68rem]:text-ds-club-hero-wide font-bold">Wildcats</span>
         </h1>
-        <p className="home-hero__intro text-ds-club-intro font-medium">
-          <mark className="home-highlight font-bold">Capalaba Wildcats</mark> is a not-for-profit basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
+        <p className="home-hero__intro font-club-hero-copy text-ds-body min-[68rem]:text-ds-club-intro">
+          We're a local Redlands basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
         </p>
         <div className="home-hero__actions">
-          <ButtonLink className={homeButtonClass} href={sitePages.signUp.path} appearance="inverse">Sign up</ButtonLink>
-          <ButtonLink className={homeButtonClass} href={sitePages.newToBasketball.path} appearance="inverse" variant="tonal">New player info</ButtonLink>
+          <a className="home-voucher" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">
+            <span className="font-club-hero-copy text-ds-club-voucher font-medium uppercase">We accept</span>
+            <img src={playOnMobile} width="111" height="31" alt="Play On! Sports Vouchers" />
+          </a>
+          <ButtonLink className={homeButtonClass} href={sitePages.signUp.path} appearance="inverse">Sign up today!</ButtonLink>
         </div>
       </div>
-      <div className="home-wide home-hero__media">
-        <PhotoGallery />
-        <div className="home-voucher">
-          <img className="home-voucher__photo" src={voucherPhoto} alt="" loading="lazy" decoding="async" />
-          <a className="home-voucher__card" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">
-            <div className="home-voucher__brand">
-              <p className="text-ds-body font-extrabold uppercase">We accept</p>
-              <picture>
-                <source media="(min-width: 64rem)" srcSet={playOnDesktop} width="285" height="80" />
-                <img src={playOnMobile} width="222" height="62" alt="Play On! Sports Vouchers" />
-              </picture>
-            </div>
-            <div className="home-voucher__details">
-              <div>
-                <p className="text-body">Use your Play On voucher</p>
-                <p className="home-subdued text-body">Helping kids get active and play</p>
-              </div>
-              <span className="home-arrow home-arrow--circle" aria-hidden="true" />
-            </div>
-          </a>
-        </div>
+      <PhotoGallery />
+      <div className="home-hero__placeholders" data-page-loaded={pageLoaded || undefined} aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => <div key={index} />)}
       </div>
     </section>
   )
@@ -221,11 +256,58 @@ function readCompetitionScroll(track: HTMLDivElement, stage: HTMLDivElement) {
 function HomeCompetition() {
   const trackRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const controlsRef = useRef<HTMLDivElement>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const [activeTopic, setActiveTopic] = useState(0)
   const [stageFits, setStageFits] = useState(false)
   const reduceMotion = useReducedMotion()
   const scrollDriven = stageFits && !reduceMotion
+
+  useLayoutEffect(() => {
+    const controls = controlsRef.current
+    const topics = controls?.parentElement
+    if (!controls || !topics) return
+
+    const mobile = window.matchMedia(competitionTabsMedia)
+    let frame = 0
+
+    const updatePosition = () => {
+      if (!mobile.matches) {
+        delete controls.dataset.stickyState
+        return
+      }
+
+      const inset = Number.parseFloat(getComputedStyle(controls).top)
+      const { top, bottom } = topics.getBoundingClientRect()
+
+      if (top > inset) {
+        delete controls.dataset.stickyState
+      } else {
+        controls.dataset.stickyState = bottom < inset + controls.offsetHeight ? 'end' : 'pinned'
+      }
+    }
+
+    const scheduleUpdate = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        updatePosition()
+      })
+    }
+
+    const observer = new ResizeObserver(scheduleUpdate)
+    observer.observe(topics)
+    observer.observe(controls)
+    mobile.addEventListener('change', scheduleUpdate)
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    updatePosition()
+    return () => {
+      observer.disconnect()
+      mobile.removeEventListener('change', scheduleUpdate)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     const stage = stageRef.current
@@ -296,7 +378,7 @@ function HomeCompetition() {
       >
         <div className="home-narrow home-competition__layout" ref={stageRef}>
           <div className="home-competition__topics">
-            <div className="home-competition__controls" role="group" aria-label="Competition topics">
+            <div className="home-competition__controls" ref={controlsRef} role="group" aria-label="Competition topics">
               {competitionTopics.map(({ id, title }, index) => (
                 <button
                   key={id}
@@ -305,7 +387,12 @@ function HomeCompetition() {
                   aria-pressed={index === activeTopic}
                   aria-controls={`competition-${id}`}
                   title={title}
-                  onClick={() => selectTopic(index)}
+                  onClick={() => {
+                    if (index !== activeTopic && controlsRef.current?.dataset.stickyState === 'pinned') {
+                      stageRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+                    }
+                    selectTopic(index)
+                  }}
                 >
                   <span>{['Local', 'All year', 'Coaches'][index]}</span>
                 </button>
@@ -321,7 +408,7 @@ function HomeCompetition() {
               onTouchEnd={event => {
                 const start = swipeStart.current
                 swipeStart.current = null
-                if (!start || !window.matchMedia('(width < 40rem)').matches) return
+                if (!start || !window.matchMedia(competitionTabsMedia).matches) return
                 const touch = event.changedTouches[0]
                 const dx = touch.clientX - start.x
                 const dy = touch.clientY - start.y

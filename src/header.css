@@ -1,6 +1,10 @@
 @layer theme, base, components, utilities;
 
 @layer components {
+  :root {
+    --club-header-mobile-bar-height: 5rem;
+  }
+
   html:has(.club-header__drawer[open]) {
     overflow: hidden;
   }
@@ -51,7 +55,7 @@
     justify-content: end;
     gap: 0.75rem;
     width: min(100%, 80rem);
-    min-height: 5rem;
+    min-height: var(--club-header-mobile-bar-height);
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
@@ -60,6 +64,7 @@
     position: absolute;
     inset-block-start: 0.5rem;
     inset-inline-start: 1.25rem;
+    margin-inline-start: -8px;
     width: clamp(6.25rem, 36%, 9rem);
   }
 

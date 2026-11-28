@@ -10,6 +10,14 @@
 
 @layer base {
   @font-face {
+    font-family: "Inter Latin";
+    src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 500;
+    font-display: swap;
+  }
+
+  @font-face {
     font-family: "Barlow Condensed";
     src: url("./assets/fonts/barlow-condensed-light.woff2") format("woff2");
     font-style: normal;
@@ -73,10 +81,14 @@
   --text-ds-small--line-height: 1.5rem;
   --text-ds-caption: 0.875rem;
   --text-ds-caption--line-height: 1.25rem;
-  --text-ds-club-hero: clamp(3rem, 16vw, 4rem);
-  --text-ds-club-hero--line-height: 0.9429;
-  --text-ds-club-hero-wide: clamp(4rem, 7.3vw, 8.75rem);
-  --text-ds-club-hero-wide--line-height: 0.9429;
+  --text-ds-club-hero: clamp(3.5rem, 22.89vw, 5.75rem);
+  --text-ds-club-hero--line-height: 3.75rem;
+  --text-ds-club-hero-wide: clamp(5.75rem, 7.708vw, 9.25rem);
+  --text-ds-club-hero-wide--line-height: clamp(4.75rem, 6.458vw, 7.75rem);
+  --text-ds-club-hero-kicker: 1.25rem;
+  --text-ds-club-hero-kicker--line-height: 1.75rem;
+  --text-ds-club-voucher: 0.625rem;
+  --text-ds-club-voucher--line-height: 1.125rem;
   --text-ds-club-intro: 1.5rem;
   --text-ds-club-intro--line-height: 2rem;
   --text-ds-club-action: 1.125rem;
@@ -161,6 +173,7 @@
   --color-line: var(--ds-color-line);
   --font-ui: var(--ds-font-ui);
   --font-club-display: var(--ds-font-club-display);
+  --font-club-hero-copy: "Inter Latin", var(--ds-font-ui);
   --font-club-support: var(--ds-font-club-support);
   --font-code: var(--ds-font-code);
 }
