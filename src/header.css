@@ -143,6 +143,7 @@
     justify-content: space-between;
     height: 5rem;
     overflow: hidden;
+    outline: none;
     background: linear-gradient(to right, var(--ds-brand-primary-200), var(--ds-color-surface-default) 96%);
   }
 
