@@ -68,7 +68,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-ui text-ink">
-      <Header currentPath={path} appearance={isHome ? 'primary' : 'white'} homeLayout={isHome} />
+      <Header currentPath={path} appearance={isHome ? 'primary' : 'white'} />
       <main className="flex-1 bg-surface">
         {isHome ? (
           <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>

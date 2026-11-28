@@ -288,17 +288,11 @@
   }
 
   .home-teams {
+    container-type: inline-size;
+    overflow: clip;
     padding-block-start: clamp(12.4375rem, 46vw, 19rem);
-    color: var(--ds-white);
-  }
-
-  .home-teams::before {
-    position: absolute;
-    z-index: -2;
-    inset: 0 0 auto;
-    height: max(39rem, 60%);
     background: var(--home-dark);
-    content: "";
+    color: var(--ds-white);
   }
 
   .home-lettering {
@@ -374,7 +368,22 @@
   }
 
   .home-teams__grid {
+    position: relative;
     display: grid;
+  }
+
+  .home-teams__grid::before {
+    --team-angles-width: max(1024px, 100cqw);
+    position: absolute;
+    z-index: -2;
+    /* Start at the middle of the grid and extend the white surface behind the callout. */
+    inset-block: calc(50% - var(--team-angles-width) / 100) -100%;
+    inset-inline-start: 50%;
+    inline-size: var(--team-angles-width);
+    translate: -50% 0;
+    background: var(--ds-white) url("./assets/home/teams-angles.svg") center top / 100% auto no-repeat;
+    pointer-events: none;
+    content: "";
   }
 
   .home-team {
@@ -790,10 +799,6 @@
 
     .home-teams {
       padding-block-start: clamp(18.5rem, 28.44vw, 34.125rem);
-    }
-
-    .home-teams::before {
-      height: clamp(38rem, 52.35vw, 62.8125rem);
     }
 
     .home-lettering {

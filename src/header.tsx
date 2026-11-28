@@ -16,8 +16,8 @@ type MenuName = 'New players' | 'About us'
 const home: NavLink = { label: 'Home', path: '/', icon: HouseIcon }
 const costs: NavLink = { ...sitePages.costs, icon: CurrencyCircleDollarIcon }
 const uniforms: NavLink = { ...sitePages.uniforms, icon: TShirtIcon }
-const teams: NavLink = { ...sitePages.teams, icon: BasketballIcon }
-const contact: NavLink = { ...sitePages.contact, icon: EnvelopeSimpleIcon }
+const teams: NavLink = { ...sitePages.teams, label: 'Current teams', icon: BasketballIcon }
+const contact: NavLink = { ...sitePages.contact, label: 'Contact', icon: EnvelopeSimpleIcon }
 const mainLinks = [costs, teams]
 const menus = {
   'New players': {
@@ -34,7 +34,7 @@ const menus = {
   },
 }
 
-function DesktopMenu({ name, group, appearance, labelClassName, renderLink }: { name: MenuName; group: string; appearance: ButtonAppearance; labelClassName?: string; renderLink: (link: NavLink, appearance: ButtonAppearance) => ReactNode }) {
+function DesktopMenu({ name, group, appearance, renderLink }: { name: MenuName; group: string; appearance: ButtonAppearance; renderLink: (link: NavLink) => ReactNode }) {
   return (
     <details name={group} className="club-header__dropdown" onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
@@ -44,9 +44,9 @@ function DesktopMenu({ name, group, appearance, labelClassName, renderLink }: { 
         event.currentTarget.querySelector('summary')?.focus()
       }
     }}>
-      <ButtonSummary className={labelClassName} variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon}>{name}</ButtonSummary>
-      <ul className="club-header__dropdown-links">
-        {menus[name].links.map(link => <li key={link.path}>{renderLink(link, 'default')}</li>)}
+      <ButtonSummary className="text-ds-club-action!" variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon}>{name}</ButtonSummary>
+      <ul className="club-header__dropdown-links text-body" data-theme="light">
+        {menus[name].links.map(link => <li key={link.path}>{renderLink(link)}</li>)}
       </ul>
     </details>
   )
@@ -56,10 +56,9 @@ type HeaderProps = {
   currentPath: string
   navigationOrigin?: string
   appearance?: 'primary' | 'white'
-  homeLayout?: boolean
 }
 
-export function Header({ currentPath, navigationOrigin = '', appearance = 'primary', homeLayout = false }: HeaderProps) {
+export function Header({ currentPath, navigationOrigin = '', appearance = 'primary' }: HeaderProps) {
   const drawer = useRef<HTMLDialogElement>(null)
   const back = useRef<HTMLButtonElement>(null)
   const menuButtons = useRef<Partial<Record<MenuName, HTMLButtonElement | null>>>({})
@@ -68,12 +67,8 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   const homeHref = navigationOrigin + home.path
   const joinHref = navigationOrigin + sitePages.signUp.path
   const navAppearance = appearance === 'primary' ? 'inverse' : 'default'
-  const primaryLinks = homeLayout ? [costs, { ...teams, label: 'Current teams' }] : mainLinks
-  const contactLink = homeLayout ? { ...contact, label: 'Contact' } : contact
-  const navLabelClass = homeLayout ? 'text-ds-club-action!' : undefined
-
-  function desktopLink(link: NavLink, linkAppearance: ButtonAppearance) {
-    return <ButtonLink key={link.path} className={navLabelClass} href={navigationOrigin + link.path} variant="text" size="sm" appearance={linkAppearance} aria-current={link.path === currentPath ? 'page' : undefined}>{link.label}</ButtonLink>
+  function desktopLink(link: NavLink) {
+    return <ButtonLink key={link.path} className="text-ds-club-action!" href={navigationOrigin + link.path} variant="text" size="sm" appearance={navAppearance} aria-current={link.path === currentPath ? 'page' : undefined}>{link.label}</ButtonLink>
   }
 
   function openDrawer() {
@@ -83,6 +78,11 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
 
   function closeForNavigation(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const dropdown = event.currentTarget.closest('details')
+    if (dropdown) {
+      dropdown.open = false
+      dropdown.querySelector('summary')?.focus()
+    }
     drawer.current?.close()
   }
 
@@ -97,11 +97,11 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
     if (previous) requestAnimationFrame(() => menuButtons.current[previous]?.focus())
   }
 
-  function drawerLink(link: NavLink) {
+  function menuLink(link: NavLink) {
     const current = link.path === currentPath
     return (
       <a key={link.path} href={navigationOrigin + link.path} aria-current={current ? 'page' : undefined} onClick={closeForNavigation}>
-        <Icon icon={link.icon} size={24} weight={current ? 'fill' : 'regular'} />
+        <Icon icon={link.icon} size={24} weight={current ? 'fill' : 'regular'} className="shrink-0" />
         {link.label}
       </a>
     )
@@ -118,28 +118,28 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   }
 
   return (
-    <header className="club-header" data-appearance={appearance} data-home-layout={homeLayout || undefined} data-theme={appearance === 'white' ? 'light' : undefined}>
+    <header className="club-header" data-appearance={appearance} data-theme={appearance === 'white' ? 'light' : undefined}>
       <div className="club-header__bar">
         <a href={homeHref} className="club-header__logo" aria-label="Capalaba Wildcats home"><Logo alt="" /></a>
         <nav aria-label="Main navigation" className="club-header__desktop">
           <div className="club-header__main-links">
-            <DesktopMenu name="New players" group={dialogId} appearance={navAppearance} labelClassName={navLabelClass} renderLink={desktopLink} />
-            {primaryLinks.map(link => desktopLink(link, navAppearance))}
+            <DesktopMenu name="New players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
+            {mainLinks.map(desktopLink)}
           </div>
           <div className="club-header__secondary-links">
-            <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} labelClassName={navLabelClass} renderLink={desktopLink} />
-            {desktopLink(contactLink, navAppearance)}
+            <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
+            {desktopLink(contact)}
           </div>
         </nav>
-        <a href={joinHref} className={`club-header__signup font-bold ${navLabelClass ?? 'text-ds-small'}`}>Sign up</a>
-        <IconButton className="club-header__menu-toggle" appearance={navAppearance} variant="outline" size="xs" icon={ListIcon} label="Open navigation" aria-haspopup="dialog" aria-controls={dialogId} onClick={openDrawer} />
+        <ButtonLink className="club-header__signup @min-[68rem]/club-header:text-ds-club-action" href={joinHref} appearance={navAppearance} size="md">Sign up</ButtonLink>
+        <IconButton className="club-header__menu-toggle" appearance={navAppearance} variant="outline" size="md" icon={ListIcon} label="Open navigation" aria-haspopup="dialog" aria-controls={dialogId} onClick={openDrawer} />
       </div>
       <dialog id={dialogId} ref={drawer} aria-label="Site navigation" className="club-header__drawer" data-theme="light" onClick={event => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}>
         <div className="club-header__drawer-top">
           <a href={homeHref} aria-label="Capalaba Wildcats home" onClick={closeForNavigation}><Logo variant="training" alt="" width={170} /></a>
-          <Button size="xs" variant="text" endIcon={XIcon} onClick={() => drawer.current?.close()}>Close</Button>
+          <Button size="md" variant="text" className="font-normal" endIcon={XIcon} onClick={() => drawer.current?.close()}>Close</Button>
         </div>
         <nav key={menu ?? 'root'} aria-label={menu ?? 'Mobile navigation'} className="club-header__drawer-nav" data-submenu={menu ? '' : undefined}>
           {menu && (
@@ -149,13 +149,13 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             </>
           )}
           <div className="club-header__drawer-links text-ds-body font-medium">
-            {menu ? menus[menu].links.map(drawerLink) : (
+            {menu ? menus[menu].links.map(menuLink) : (
               <>
-                {drawerLink(home)}
+                {menuLink(home)}
                 {drawerMenu('New players')}
-                {primaryLinks.map(drawerLink)}
+                {mainLinks.map(menuLink)}
                 {drawerMenu('About us')}
-                {drawerLink(contactLink)}
+                {menuLink(contact)}
               </>
             )}
           </div>
