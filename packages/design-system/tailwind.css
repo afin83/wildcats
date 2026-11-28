@@ -1,0 +1,218 @@
+@import "./tokens.css";
+
+@source "./button.tsx";
+@source "./custom-select.tsx";
+@source "./form-controls.tsx";
+@source "./form-field.tsx";
+@source "./modal.tsx";
+@source "./page-heading.tsx";
+@source "./tabs.tsx";
+
+@layer base {
+  @font-face {
+    font-family: "Barlow Condensed";
+    src: url("./assets/fonts/barlow-condensed-light.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Barlow Condensed";
+    src: url("./assets/fonts/barlow-condensed-bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Barlow Condensed";
+    src: url("./assets/fonts/barlow-condensed-bold-italic.woff2") format("woff2");
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Open Sans";
+    src: url("./assets/fonts/open-sans.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  html {
+    font-family: var(--ds-font-ui);
+  }
+}
+
+@theme {
+  --text-ds-display-wide: 4rem;
+  --text-ds-display-wide--line-height: 4.25rem;
+  --text-ds-display: 3rem;
+  --text-ds-display--line-height: 3.25rem;
+  --text-ds-h1: 2.5rem;
+  --text-ds-h1--line-height: 2.75rem;
+  --text-ds-h2: 2.25rem;
+  --text-ds-h2--line-height: 2.5rem;
+  --text-ds-h3: 2rem;
+  --text-ds-h3--line-height: 2.25rem;
+  --text-ds-h4: 1.75rem;
+  --text-ds-h4--line-height: 2rem;
+  --text-ds-h5: 1.5rem;
+  --text-ds-h5--line-height: 1.75rem;
+  --text-ds-h6: 1.375rem;
+  --text-ds-h6--line-height: 1.75rem;
+  --text-ds-lead: 1.375rem;
+  --text-ds-lead--line-height: 2rem;
+  --text-ds-body-relaxed: 1.125rem;
+  --text-ds-body-relaxed--line-height: 2rem;
+  --text-ds-body: var(--ds-font-size-body);
+  --text-ds-body--line-height: var(--ds-line-height-body);
+  --text-ds-small: 1rem;
+  --text-ds-small--line-height: 1.5rem;
+  --text-ds-caption: 0.875rem;
+  --text-ds-caption--line-height: 1.25rem;
+  --text-ds-club-hero: clamp(3rem, 16vw, 4rem);
+  --text-ds-club-hero--line-height: 0.9429;
+  --text-ds-club-hero-wide: clamp(4rem, 7.3vw, 8.75rem);
+  --text-ds-club-hero-wide--line-height: 0.9429;
+  --text-ds-club-intro: 1.5rem;
+  --text-ds-club-intro--line-height: 2rem;
+  --text-ds-club-action: 1.125rem;
+  --text-ds-club-action--line-height: 1.5rem;
+  --text-ds-club-lettering: clamp(5.75rem, 27.86cqw, 13rem);
+  --text-ds-club-lettering--line-height: 0.95;
+  --text-ds-club-lettering-wide: clamp(12rem, 20.833cqw, 25rem);
+  --text-ds-club-lettering-wide--line-height: 0.95;
+  --text-ds-club-age-prefix-wide: 3rem;
+  --text-ds-club-age-prefix-wide--line-height: 1;
+  --text-ds-club-age: 2.5rem;
+  --text-ds-club-age--line-height: 3rem;
+  --text-ds-club-age-wide: clamp(4rem, 5vw, 6rem);
+  --text-ds-club-age-wide--line-height: 0.8333;
+  --text-ds-club-callout: 2rem;
+  --text-ds-club-callout--line-height: 1;
+  --text-ds-club-section: 2.5rem;
+  --text-ds-club-section--line-height: 1;
+  --text-ds-club-section-wide: 3rem;
+  --text-ds-club-section-wide--line-height: 1;
+  --text-ds-club-kicker: 2rem;
+  --text-ds-club-kicker--line-height: 2.5rem;
+  --text-ds-club-heading: 4rem;
+  --text-ds-club-heading--line-height: 1;
+}
+
+@theme inline {
+  --color-primary-lighter: var(--ds-color-primary-lighter);
+  --color-primary-light: var(--ds-color-primary-light);
+  --color-primary-main: var(--ds-color-primary-main);
+  --color-primary-dark: var(--ds-color-primary-dark);
+  --color-primary-darker: var(--ds-color-primary-darker);
+  --color-primary-contrast: var(--ds-color-primary-contrast);
+  --color-neutral-lighter: var(--ds-color-neutral-lighter);
+  --color-neutral-light: var(--ds-color-neutral-light);
+  --color-neutral-main: var(--ds-color-neutral-main);
+  --color-neutral-dark: var(--ds-color-neutral-dark);
+  --color-neutral-darker: var(--ds-color-neutral-darker);
+  --color-neutral-contrast: var(--ds-color-neutral-contrast);
+  --color-surface-sunken: var(--ds-color-surface-sunken);
+  --color-surface-default: var(--ds-color-surface-default);
+  --color-surface-raised: var(--ds-color-surface-raised);
+  --color-surface-overlay: var(--ds-color-surface-overlay);
+  --color-surface-brand: var(--ds-color-surface-brand);
+  --color-border-subtle: var(--ds-color-border-subtle);
+  --color-border-default: var(--ds-color-border-default);
+  --color-text-muted: var(--ds-color-text-muted);
+  --color-text-primary: var(--ds-color-text-primary);
+  --color-text-heading: var(--ds-color-text-heading);
+  --color-interaction-link: var(--ds-color-interaction-link);
+  --color-interaction-link-hover: var(--ds-color-interaction-link-hover);
+  --color-interaction-link-visited: var(--ds-color-interaction-link-visited);
+  --color-interaction-primary: var(--ds-color-interaction-primary);
+  --color-interaction-primary-hover: var(--ds-color-interaction-primary-hover);
+  --color-interaction-primary-active: var(--ds-color-interaction-primary-active);
+  --color-interaction-primary-foreground: var(--ds-color-interaction-primary-foreground);
+  --color-interaction-primary-disabled: var(--ds-color-interaction-primary-disabled);
+  --color-interaction-primary-disabled-foreground: var(--ds-color-interaction-primary-disabled-foreground);
+  --color-interaction-on-primary: var(--ds-color-interaction-on-primary);
+  --color-interaction-on-primary-hover: var(--ds-color-interaction-on-primary-hover);
+  --color-interaction-on-primary-active: var(--ds-color-interaction-on-primary-active);
+  --color-interaction-on-primary-foreground: var(--ds-color-interaction-on-primary-foreground);
+  --color-interaction-on-primary-disabled: var(--ds-color-interaction-on-primary-disabled);
+  --color-interaction-on-primary-disabled-foreground: var(--ds-color-interaction-on-primary-disabled-foreground);
+  --color-interaction-neutral: var(--ds-color-interaction-neutral);
+  --color-interaction-neutral-hover: var(--ds-color-interaction-neutral-hover);
+  --color-interaction-neutral-active: var(--ds-color-interaction-neutral-active);
+  --color-interaction-neutral-foreground: var(--ds-color-interaction-neutral-foreground);
+  --color-interaction-neutral-disabled: var(--ds-color-interaction-neutral-disabled);
+  --color-interaction-neutral-disabled-foreground: var(--ds-color-interaction-neutral-disabled-foreground);
+  --color-interaction-on-neutral: var(--ds-color-interaction-on-neutral);
+  --color-interaction-on-neutral-hover: var(--ds-color-interaction-on-neutral-hover);
+  --color-interaction-on-neutral-active: var(--ds-color-interaction-on-neutral-active);
+  --color-interaction-on-neutral-foreground: var(--ds-color-interaction-on-neutral-foreground);
+  --color-interaction-on-neutral-disabled: var(--ds-color-interaction-on-neutral-disabled);
+  --color-interaction-on-neutral-disabled-foreground: var(--ds-color-interaction-on-neutral-disabled-foreground);
+  --color-interaction-focus: var(--ds-color-interaction-focus);
+  --color-canvas: var(--ds-color-canvas);
+  --color-surface: var(--ds-color-surface);
+  --color-ink: var(--ds-color-ink);
+  --color-muted: var(--ds-color-muted);
+  --color-line: var(--ds-color-line);
+  --font-ui: var(--ds-font-ui);
+  --font-club-display: var(--ds-font-club-display);
+  --font-club-support: var(--ds-font-club-support);
+  --font-code: var(--ds-font-code);
+}
+
+@utility text-display {
+  @apply text-ds-display font-ui font-extrabold md:text-ds-display-wide;
+}
+
+@utility text-h1 {
+  @apply text-ds-h1 font-ui font-bold md:text-ds-display;
+}
+
+@utility text-h2 {
+  @apply text-ds-h2 font-ui font-bold md:text-ds-h1;
+}
+
+@utility text-h3 {
+  @apply text-ds-h3 font-ui font-bold md:text-ds-h2;
+}
+
+@utility text-h4 {
+  @apply text-ds-h4 font-ui font-bold md:text-ds-h3;
+}
+
+@utility text-h5 {
+  @apply text-ds-h5 font-ui font-bold md:text-ds-h4;
+}
+
+@utility text-h6 {
+  @apply text-ds-h6 font-ui font-bold;
+}
+
+@utility text-lead {
+  @apply text-ds-lead font-ui font-normal;
+}
+
+@utility text-body-relaxed {
+  @apply text-ds-body-relaxed font-ui font-normal;
+}
+
+@utility text-body {
+  @apply text-ds-body font-ui font-normal;
+}
+
+@utility text-small {
+  @apply text-ds-small font-ui font-normal;
+}
+
+@utility text-caption {
+  @apply text-ds-caption font-ui font-normal;
+}
+
+@utility text-heading { @apply text-h4; }
+@utility text-label { font: var(--ds-type-label); }
+@utility text-code { font: var(--ds-type-code); }

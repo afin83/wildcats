@@ -1,0 +1,220 @@
+# Wildcats
+
+React and TypeScript with Vite and Tailwind CSS v4. Use Node 22.12+ within the Node 22 release line, or Node 24.
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install dependencies from the lockfile |
+| `npm run dev` | Start the public app at http://localhost:3000/ and the local DesignSystem reference at http://localhost:3000/designsystem |
+| `npm run design-system` | Alias for `npm run dev` |
+| `npm run build` | Type-check and build the public app into `dist/` |
+| `npm run preview` | Serve the public production build locally |
+
+One development server serves both the public app and the local DesignSystem reference.
+
+## Design system
+
+Edit `packages/design-system/tokens.css` to change the starter colours and font families. The responsive type scale is defined by role utilities in `packages/design-system/tailwind.css`. Primitive values feed role-based aliases, such as `--ds-color-surface-default`. Build components against the semantic aliases so palette edits can flow through without changes to component code.
+
+Both HTML entries load the Inter variable family from Google Fonts. When using the package in another app, load Inter in that app too. The browser controls the root font size. The type scale uses 16px as its reference, so Body is 1.125rem and renders at 18px at standard browser settings.
+
+The package exposes plain `tokens.css` for CSS consumers and `tailwind.css` for Tailwind v4 consumers. The Tailwind entry maps the same tokens into utilities such as `bg-canvas`, `text-ink` and `text-heading`. The folder has its own package manifest and can move into a dedicated reusable project. Set the package name and publishing settings when it is ready to distribute.
+
+The visual reference lives in Git-ignored `design-system-preview/`. Keep a local copy if you move machines. A fresh Git checkout contains the reusable tokens and the public app. The production build uses the root HTML entry, and its Tailwind scan is limited to `src/`. Delete the preview folder locally when you no longer need it.
+
+### Primary text and icons
+
+Use the shared `Icon` component from `packages/design-system/icon.tsx` with a named import from `@phosphor-icons/react`. For example, `<Icon icon={CalendarIcon} />` uses regular weight, inherits the text colour, and scales to `1em`. Set `size` or `weight` to override the defaults. Give standalone meaningful icons a `label`. For an icon-only button, put the accessible name on the button and leave the icon decorative.
+
+Each palette uses a single foreground for text and icons across its enabled states. Disabled filled buttons use the selected palette’s `-disabled` background and `-disabled-foreground` tokens.
+
+| State | Light foreground on background | Contrast | Dark foreground on background | Contrast |
+| --- | --- | --- | --- | --- |
+| Default | White on Brand primary 800 | 10.71:1 | Brand primary 950 on Brand primary 400 | 6.27:1 |
+| Hover | White on Brand primary 900 | 13.48:1 | Brand primary 950 on Brand primary 300 | 9.64:1 |
+| Active | White on Brand primary 950 | 16.89:1 | Brand primary 950 on Brand primary 200 | 12.41:1 |
+| Disabled | White on Gray 400 | 2.45:1 | Gray 800 on Gray 500 | 3.20:1 |
+
+
+### Semantic colours
+
+The Brand surface uses Brand Primary 800 (`#59089f`) in both light and dark mode. Apply it with `bg-surface-brand` in Tailwind or `--ds-color-surface-brand` in CSS. The Surface group on `/designsystem/semantic-colours` shows the token in both themes.
+
+`Button` and `IconButton` read their colours from the semantic `--ds-color-interaction-*` tokens in `packages/design-system/tokens.css`. The interaction groups on `/designsystem/semantic-colours` show the Primary, OnPrimary, Neutral, and OnNeutral palettes, with light and dark swatches and definitions. Set these roles on the theme selector to change button colours across the app.
+
+| Button style | Semantic colour roles |
+| --- | --- |
+| Filled | The `interaction-primary` family supplies the default, `-hover`, and `-active` backgrounds. `interaction-primary-foreground` covers all three states. Inverse filled buttons use the `interaction-on-primary` family the same way. |
+| Tonal, outline, and text | The selected palette’s base supplies text, icons, and the outline border. Background tints use that same base at 10% opacity for tonal at rest, 15% on hover, and 24% when pressed. Outline and text have a transparent background at rest. |
+| Disabled | All variants apply 60% opacity to the entire control. Filled buttons use their palette’s disabled background, and tonal buttons use that same colour at 24% background opacity. Standard filled buttons use the Primary disabled foreground, and standard tonal, outline, and text buttons use `text-muted`. Inverse variants use the OnPrimary disabled foreground. |
+| Keyboard focus | `interaction-focus` on standard surfaces and `interaction-on-primary` on Brand. |
+
+### Button icons
+
+Pass `startIcon` or `endIcon` to place a decorative icon before or after the label in the current reading direction. Use `IconButton` with a `label` for an icon-only action.
+
+```tsx
+<Button startIcon={PlusIcon}>Add player</Button>
+<Button endIcon={ArrowRightIcon}>View fixtures</Button>
+```
+
+### Neutral buttons
+
+Use `tone="neutral"` to select the Gray palette with any button variant. `tone="primary"` is the default. Neutral uses Gray 800, 900, and 950 for the enabled fills in light mode and Gray 400, 300, and 200 in dark mode. Combine `tone="neutral"` with `appearance="inverse"` to use OnNeutral, which uses white, Gray 100, and Gray 200 in both themes.
+
+```tsx
+<Button tone="neutral" variant="outline">Cancel</Button>
+<IconButton tone="neutral" variant="text" shape="circle" icon={XIcon} label="Close dialog" />
+```
+
+### Inverse buttons
+
+Use `appearance="inverse"` on `Button` or `IconButton` on the Brand surface. The `variant` prop still controls whether the button is `filled`, `outline`, `tonal`, or `text`. Use the default appearance on standard surfaces.
+
+```tsx
+<div className="bg-surface-brand">
+  <Button appearance="inverse" variant="filled">Join the club</Button>
+  <IconButton appearance="inverse" variant="text" shape="circle" icon={XIcon} label="Close dialog" />
+</div>
+```
+
+Inverse palettes use the same colours in both themes. The default Primary tone uses white at rest, Primary 100 on hover, and Primary 200 when pressed for filled buttons, with Primary 800 labels and icons throughout. Inverse outline, tonal, and text buttons use white labels and icons. Their background tints use direct opacity so the Brand surface shows through.
+
+Open `/designsystem/buttons` on the development server to see all four inverse variants on Brand in light and dark mode.
+
+### Form controls
+
+Import the controls from `@wildcats/design-system/form-controls`, or from `packages/design-system/form-controls` within this repository. The [Form controls preview](http://localhost:3000/designsystem/forms) shows the components in light and dark themes and includes a form you can use to try validation.
+
+| Component | Usage |
+| --- | --- |
+| `TextInput` | Single-line field. Supports text, email, password, search, and URL types. Its minimum height matches the medium button at 52px with the default browser font size. |
+| `PhoneInput` | Uses the phone keypad on mobile. Accepts Australian mobile and landline numbers with a local prefix or `+61`, including common spaces and hyphens. Set `pattern` and `patternError` to support another format. [ACMA phone number formats](https://www.acma.gov.au/choose-your-phone-number) |
+| `TextArea` | Multiline field with vertical resizing. Set `rows` to change its initial size. |
+| `DateInput` and `DateOfBirthInput` | Use the browser’s date picker and submit `YYYY-MM-DD`. Both support `min` and `max`. Date of birth uses `autoComplete="bday"` and limits dates to today or earlier. |
+| `Checkbox` and `Radio` | Use 24px indicators. The checkbox has 4px corners. Set `variant="boxed"` for a full-width option with the same minimum height as a text input. |
+| `RadioGroup` | Renders named options with a shared legend and one selection. Pass `options` with unique `value` and `label` pairs. Set `variant="boxed"` to style every option as a row. |
+| `NativeSelect` | Uses the platform’s dropdown and accepts native `<option>` and `<optgroup>` children. For a required field with a placeholder, put a disabled option with `value=""` first and start with an empty value. |
+| `CustomSelect` | Uses a keyboard-operable dropdown on desktop and the shared modal bottom drawer below 40rem (640px at the default browser font size). Pass options with unique, non-empty `value` strings, `label` strings, and optional `disabled`. Use `name` to include the selection in form data. |
+| `Switch` | Provides an iOS-style sliding indicator and native checkbox form behaviour. Use it for an on/off preference. |
+
+Provide a visible `label` and an optional `description` for instructions or a format example. Controls show browser constraint errors inline after blur or an invalid submission attempt, and update feedback as users correct the value. Pass `error` to display a specific message from application or server validation. The control sets `aria-invalid` and associates itself with the inline message and description. Use `RadioGroup` for a single message across a set of radios. The `error` prop displays feedback. Enforce application-specific submission rules in the form’s submit handler.
+
+Native fields accept their usual React value and event props. `RadioGroup` and `CustomSelect` accept `defaultValue` for uncontrolled use, or `value` with `onValueChange` for controlled use. In the desktop custom select, arrow keys, Home, End, and typing move through enabled options. Enter, Space, or Tab confirms the highlighted option, and Escape dismisses the menu and keeps the current selection.
+
+```tsx
+import { CustomSelect, PhoneInput, RadioGroup } from './packages/design-system/form-controls'
+
+<PhoneInput label="Contact number" name="phone" description="e.g. 0412 345 678" required />
+<RadioGroup
+  label="Training day"
+  name="day"
+  variant="boxed"
+  options={[{ value: 'tue', label: 'Tuesday' }, { value: 'thu', label: 'Thursday' }]}
+  required
+/>
+<CustomSelect
+  label="Venue"
+  name="venue"
+  options={[{ value: 'carina', label: 'Carina' }, { value: 'wynnum', label: 'Wynnum' }]}
+  error={venueError}
+/>
+```
+
+### Modal
+
+Use `Modal` for a focused task or a short piece of information. It opens as a centred, rounded dialog. Below 40rem (640px at the default browser font size), it becomes a full-width drawer with rounded top corners and slides in and out from the bottom of the viewport. The modal scrolls when its content exceeds the available height and honours the reduced-motion preference.
+
+Keep the component mounted and control it with `open` so it can animate out. Supply a descriptive `title` and handle `onClose` by setting `open` to false. The close button, Escape, and a click on the backdrop all request dismissal. The native dialog keeps focus within the modal, then restores focus to the previously focused element. Use the optional `actions` slot for footer buttons.
+
+```tsx
+import { useId, useState } from 'react'
+import { Button } from './packages/design-system/button'
+import { Modal } from './packages/design-system/modal'
+
+function TrainingDetails() {
+  const [open, setOpen] = useState(false)
+  const modalId = useId()
+  const close = () => setOpen(false)
+
+  return (
+    <>
+      <Button aria-haspopup="dialog" aria-controls={modalId} onClick={() => setOpen(true)}>
+        View training details
+      </Button>
+      <Modal id={modalId} open={open} onClose={close} title="Training details" actions={<Button onClick={close}>Done</Button>}>
+        <p>Training times vary by team. Check with your coach before heading to the court.</p>
+      </Modal>
+    </>
+  )
+}
+```
+
+Open `/designsystem/modal` on the development server to try both layouts.
+
+### Tabs
+
+Use `Tabs` to switch between related panels on one page. Give the tab list a descriptive `label` and each item a unique `value`, a visible `label`, and its panel `content`. Keep the selected `value` in state and update it through `onValueChange`.
+
+```tsx
+import { useState } from 'react'
+import { Tabs } from './packages/design-system/tabs'
+
+function SeasonTabs() {
+  const [season, setSeason] = useState<'summer' | 'winter'>('summer')
+
+  return (
+    <Tabs
+      label="Season schedule"
+      value={season}
+      onValueChange={setSeason}
+      tabs={[
+        { value: 'summer', label: 'Summer', content: <p>School terms 4 and 1.</p> },
+        { value: 'winter', label: 'Winter', content: <p>School terms 2 and 3.</p> },
+      ]}
+    />
+  )
+}
+```
+
+The arrow keys move focus and select the adjacent tab, wrapping at either end. Home and End select the first and last tabs. Tab moves into the active panel. Open `/designsystem/tabs` to try it.
+
+### Logos
+
+The shared `Logo` component supports `main`, `main-wordmark`, `training`, `training-wordmark`, `basketball-australia`, `basketball-queensland`, and `red-city`. The main logo is the default. Set `width` to size the logo while preserving its aspect ratio. Each variant has default alt text. Pass `alt=""` when adjacent text already identifies the brand.
+
+```tsx
+<Logo variant="training-wordmark" width={180} />
+```
+
+The preview at `/designsystem/logos` shows the original SVGs on a light surface.
+
+### Header
+
+The public app and `/designsystem/header` preview use the same site header. Desktop navigation links and dropdown triggers use the shared small text-button styles through `ButtonLink` and `ButtonSummary`. At narrower widths, the header uses a compact bar with a modal navigation drawer, nested menus, and a persistent sign-up action.
+
+The header defaults to `appearance="primary"`, with a Brand background and an inverse sign-up button. Use `appearance="white"` for the light default surface with Primary navigation and sign-up colours.
+
+### Page heading
+
+Place `PageHeading` at the top of a content page’s `<main>`. It renders the page’s `<h1>`, with optional `eyebrow` and `intro` content. The decorative diamond pattern uses the theme’s interaction colour and responds to a nearby pointer. It stays static on touch and when reduced motion is enabled.
+
+```tsx
+<PageHeading eyebrow="New players" title="New to basketball" intro={<p>Find out what to expect in your first Wildcats season.</p>} />
+```
+
+See `/designsystem/page-heading` in the local preview.
+
+### Footer
+
+The public app uses the shared site footer in `src/footer.tsx`. It stacks on small screens and places club details and partner logos side by side on desktop. Open `/designsystem/footer` on the development server to preview the component at different viewport widths.
+
+Privacy Policy and Terms of service link to `#` until their destinations are available. Pass `privacyHref` and `termsHref` to set those destinations.
+
+## Hosting and data
+
+The public navigation and page heading copy are defined in `src/site-pages.ts`. Each content page uses the shared site header, PageHeading, and footer. The homepage uses the Brand surface. The Contact and Sign up pages currently contain their page headings and introductions.
+
+The New to basketball page at `/new-players` shows indicative playing weeks for Summer 2026–27 and Winter 2027. Update the season dates in `src/season-schedule.ts` when rolling the schedule forward. The school holiday intervals come from Queensland’s published state school calendar. Families can check team fixtures in BasketballConnect. [2026 school dates](https://education.qld.gov.au/about/Pages/termDates.aspx) · [2027 school dates](https://education.qld.gov.au/about/Pages/futureDates.aspx)
+
+Vercel can import the future GitHub repository using the root `vercel.json`, which builds and deploys `dist/`. Set the Vercel runtime to Node 22 or 24. Supabase can be added to the app once it needs auth or data. Keep Supabase client setup in the app and store any server credentials in server-side environment variables.

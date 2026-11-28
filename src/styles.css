@@ -1,0 +1,4 @@
+@import "tailwindcss" source(none);
+@import "../packages/design-system/tailwind.css";
+
+@source "./";

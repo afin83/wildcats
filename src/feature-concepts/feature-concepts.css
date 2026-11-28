@@ -1,0 +1,65 @@
+.concept-stage {
+  --concept-pencil-color: var(--ds-color-interaction-on-primary);
+  --concept-drawing-width: 76rem;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: clamp(0.5rem, 3vw, 2.5rem);
+  background: var(--ds-color-surface-brand);
+}
+
+.concept-frame {
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--concept-drawing-width));
+}
+
+.concept-replay {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.concept-replay:focus-visible {
+  outline: 2px solid var(--ds-color-interaction-on-primary);
+  outline-offset: 0.25rem;
+  border-radius: 0.375rem;
+}
+
+.concept-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 88svh;
+}
+
+.concept-pencil {
+  stroke: var(--concept-pencil-color);
+}
+
+.concept-pencil--construction {
+  stroke: var(--concept-construction-color, var(--concept-pencil-color));
+}
+
+.concept-pencil--accent {
+  stroke: var(--concept-accent-color, var(--concept-pencil-color));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .concept-stage .concept-stroke {
+    stroke-dasharray: 1 1.015;
+    animation: concept-draw var(--mark-duration) cubic-bezier(0.28, 0.44, 0.4, 1) var(--mark-delay) both;
+  }
+
+  .concept-stage[data-animation="one-line"] .concept-stroke {
+    animation-timing-function: linear;
+  }
+
+  @keyframes concept-draw {
+    from { stroke-dashoffset: var(--mark-start, 1.002); }
+    to { stroke-dashoffset: 0; }
+  }
+}

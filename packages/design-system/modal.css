@@ -1,0 +1,122 @@
+@layer theme, base, components, utilities;
+
+@import "./tokens.css";
+
+@layer components {
+  html:has(.ds-modal[open]) {
+    overflow: hidden;
+  }
+
+  .ds-modal {
+    --ds-modal-duration: 240ms;
+    --ds-modal-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1.5rem;
+    /* Native dialog focus must not scroll the off-screen drawer into view. */
+    overflow: clip;
+    border: 0;
+    background: transparent;
+    color: var(--ds-color-text-primary);
+  }
+
+  .ds-modal[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ds-modal::backdrop {
+    background: color-mix(in srgb, var(--ds-black) 52%, transparent);
+    opacity: 0;
+    transition: opacity var(--ds-modal-duration) ease;
+  }
+
+  .ds-modal[data-visible]::backdrop {
+    opacity: 1;
+  }
+
+  .ds-modal__panel {
+    display: grid;
+    gap: 1rem;
+    box-sizing: border-box;
+    width: min(100%, 32rem);
+    max-height: 100%;
+    padding: 1.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    border-radius: 1.5rem;
+    background: var(--ds-color-surface-default);
+    box-shadow: 0 1rem 3rem color-mix(in srgb, var(--ds-black) 24%, transparent);
+    opacity: 0;
+    transform: scale(0.98);
+    transition: transform var(--ds-modal-duration) var(--ds-modal-easing),
+      opacity var(--ds-modal-duration) ease;
+  }
+
+  .ds-modal[data-visible] .ds-modal__panel {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ds-modal__header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ds-modal__header h2 {
+    align-self: center;
+    margin: 0;
+  }
+
+  .ds-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  @media (width < 40rem) {
+    .ds-modal {
+      padding: 1rem 0 0;
+    }
+
+    .ds-modal[open] {
+      align-items: end;
+    }
+
+    .ds-modal[data-visible] {
+      --ds-modal-duration: 300ms;
+      --ds-modal-easing: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    .ds-modal__panel {
+      width: 100%;
+      padding: 1.25rem;
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(1.25rem, env(safe-area-inset-right));
+      padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
+      border-radius: 1.5rem 1.5rem 0 0;
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-modal::backdrop,
+    .ds-modal__panel {
+      transition: none;
+    }
+  }
+}

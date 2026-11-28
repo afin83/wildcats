@@ -1,0 +1,141 @@
+/* Tailwind Preflight must precede component styles whichever stylesheet loads first. */
+@layer theme, base, components, utilities;
+
+@import "./tokens.css";
+
+@layer components {
+  .ds-button {
+    --ds-button-palette-base: var(--ds-color-interaction-primary);
+    --ds-button-palette-hover: var(--ds-color-interaction-primary-hover);
+    --ds-button-palette-active: var(--ds-color-interaction-primary-active);
+    --ds-button-palette-disabled: var(--ds-color-interaction-primary-disabled);
+    --ds-button-palette-foreground: var(--ds-color-interaction-primary-foreground);
+    --ds-button-palette-disabled-foreground: var(--ds-color-interaction-primary-disabled-foreground);
+    --ds-button-foreground: var(--ds-button-palette-base);
+    --ds-button-disabled-foreground: var(--ds-color-text-muted);
+    --ds-button-background: transparent;
+    --ds-button-hover-background: oklch(from var(--ds-button-palette-base) l c h / 15%);
+    --ds-button-active-background: oklch(from var(--ds-button-palette-base) l c h / 24%);
+    --ds-button-focus: var(--ds-color-interaction-focus);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-block: var(--ds-button-padding-block);
+    padding-inline: var(--ds-button-padding-inline);
+    border: 0;
+    border-radius: 16px;
+    corner-shape: superellipse(1.35);
+    background-color: var(--ds-button-background);
+    color: var(--ds-button-foreground);
+    font-family: var(--ds-font-ui);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ds-button:focus-visible {
+    outline: 2px solid var(--ds-button-focus);
+    outline-offset: 2px;
+  }
+
+  .ds-button[data-start-icon] {
+    padding-inline-start: calc(var(--ds-button-padding-inline) - 4px);
+  }
+
+  .ds-button[data-end-icon] {
+    padding-inline-end: calc(var(--ds-button-padding-inline) - 4px);
+  }
+
+  .ds-button-icon {
+    flex-shrink: 0;
+    width: calc(1lh - 4px);
+    height: calc(1lh - 4px);
+  }
+
+  .ds-button[data-icon-button-shape] {
+    --ds-icon-button-size: max(2.75rem, calc(1lh + 2 * var(--ds-button-padding-block)));
+    inline-size: var(--ds-icon-button-size);
+    block-size: var(--ds-icon-button-size);
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .ds-button[data-icon-button-shape="circle"] {
+    border-radius: 50%;
+    corner-shape: round;
+  }
+
+  .ds-button[data-variant="outline"] {
+    position: relative;
+  }
+
+  .ds-button[data-variant="outline"]::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    content: "";
+  }
+
+  .ds-button[data-variant="tonal"] {
+    --ds-button-background: oklch(from var(--ds-button-palette-base) l c h / 10%);
+    --ds-button-disabled-background: oklch(from var(--ds-button-palette-disabled) l c h / 24%);
+  }
+
+  .ds-button[data-variant="filled"] {
+    --ds-button-background: var(--ds-button-palette-base);
+    --ds-button-hover-background: var(--ds-button-palette-hover);
+    --ds-button-active-background: var(--ds-button-palette-active);
+    --ds-button-disabled-background: var(--ds-button-palette-disabled);
+    --ds-button-foreground: var(--ds-button-palette-foreground);
+    --ds-button-disabled-foreground: var(--ds-button-palette-disabled-foreground);
+  }
+
+  .ds-button[data-appearance="inverse"] {
+    --ds-button-palette-base: var(--ds-color-interaction-on-primary);
+    --ds-button-palette-hover: var(--ds-color-interaction-on-primary-hover);
+    --ds-button-palette-active: var(--ds-color-interaction-on-primary-active);
+    --ds-button-palette-disabled: var(--ds-color-interaction-on-primary-disabled);
+    --ds-button-palette-foreground: var(--ds-color-interaction-on-primary-foreground);
+    --ds-button-palette-disabled-foreground: var(--ds-color-interaction-on-primary-disabled-foreground);
+    --ds-button-disabled-foreground: var(--ds-button-palette-disabled-foreground);
+    --ds-button-focus: var(--ds-button-palette-base);
+  }
+
+  .ds-button[data-tone="neutral"] {
+    --ds-button-palette-base: var(--ds-color-interaction-neutral);
+    --ds-button-palette-hover: var(--ds-color-interaction-neutral-hover);
+    --ds-button-palette-active: var(--ds-color-interaction-neutral-active);
+    --ds-button-palette-disabled: var(--ds-color-interaction-neutral-disabled);
+    --ds-button-palette-foreground: var(--ds-color-interaction-neutral-foreground);
+    --ds-button-palette-disabled-foreground: var(--ds-color-interaction-neutral-disabled-foreground);
+
+    &[data-appearance="inverse"] {
+      --ds-button-palette-base: var(--ds-color-interaction-on-neutral);
+      --ds-button-palette-hover: var(--ds-color-interaction-on-neutral-hover);
+      --ds-button-palette-active: var(--ds-color-interaction-on-neutral-active);
+      --ds-button-palette-disabled: var(--ds-color-interaction-on-neutral-disabled);
+      --ds-button-palette-foreground: var(--ds-color-interaction-on-neutral-foreground);
+      --ds-button-palette-disabled-foreground: var(--ds-color-interaction-on-neutral-disabled-foreground);
+    }
+  }
+
+  .ds-button:is(a, summary, button:enabled):hover {
+    background-color: var(--ds-button-hover-background);
+  }
+
+  .ds-button:is(a, summary, button:enabled):active {
+    background-color: var(--ds-button-active-background);
+  }
+
+  .ds-button:disabled {
+    background-color: var(--ds-button-disabled-background, var(--ds-button-background));
+    color: var(--ds-button-disabled-foreground);
+    opacity: 0.6;
+    cursor: default;
+  }
+}

@@ -1,0 +1,32 @@
+@layer theme, base, components, utilities;
+
+@import './tokens.css';
+
+@layer components {
+  .ds-page-heading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ds-color-surface-default);
+    border-block-end: 1px solid oklch(from var(--ds-color-surface-brand) l c h / 10%);
+    color: var(--ds-color-text-primary);
+  }
+
+  .ds-page-heading-content {
+    box-sizing: border-box;
+    width: min(100%, 83rem);
+    margin-inline: auto;
+    padding: clamp(2.5rem, 4vw, 4.75rem) clamp(1.25rem, 3vw, 1.5rem);
+  }
+
+  .ds-page-heading-pattern {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 2px 42%;
+    width: 58%;
+    height: min(52%, 12rem);
+    color: var(--ds-color-interaction-primary);
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, black 70%, black calc(100% - 8px), transparent);
+  }
+}
