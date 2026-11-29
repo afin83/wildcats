@@ -1,32 +1,34 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ButtonLink } from '../packages/design-system/button'
 import gamePhoto from './assets/home/game-desktop.png'
+import gameHeroPhoto from './assets/home/game-desktop-hero.webp'
 import voucherPhoto from './assets/home/voucher-game.png'
+import voucherHeroPhoto from './assets/home/voucher-game-hero.webp'
 import playOnMobile from './assets/home/play-on-mobile.svg'
 import teamHoverPhoto from './assets/home/team-under-18.png'
+import teamHeroPhoto from './assets/home/team-under-18-hero.webp'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
+import { ClubSignup } from './club-signup'
 import { sitePages } from './site-pages'
+import { teamGroupPath, teamGroups } from './team-groups'
 import { useReducedMotion } from './use-reduced-motion'
 import './home-page.css'
 
 const gallery = [
-  { photo: teamHoverPhoto, description: 'Wildcats basketball players on court' },
-  { photo: gamePhoto, description: 'Junior basketball players contest a shot at the hoop' },
-  { photo: voucherPhoto, description: 'A junior basketball player dribbles past a defender' },
+  { photo: teamHoverPhoto, desktopPhoto: teamHeroPhoto, description: 'Wildcats basketball players on court' },
+  { photo: gamePhoto, desktopPhoto: gameHeroPhoto, description: 'Junior basketball players contest a shot at the hoop' },
+  { photo: voucherPhoto, desktopPhoto: voucherHeroPhoto, description: 'A junior basketball player dribbles past a defender' },
 ]
 
 const initialPhoto = 1
 const desktopFeatureMedia = '(min-width: 68rem)'
-
-const teams = [
-  { age: 10, gameDay: 'Saturdays' },
-  { age: 12, gameDay: 'Saturdays' },
-  { age: 14, gameDay: 'Saturdays' },
-  { age: 16, gameDay: 'Friday nights' },
-  { age: 18, gameDay: 'Tuesday nights' },
-  { age: 21, gameDay: 'Tuesday nights' },
-] as const
+const desktopPhotoSets = [
+  [0, 2, 1, 0, 2],
+  [2, 1, 0, 2, 1],
+  [1, 0, 2, 1, 0],
+]
+const desktopPhotoInterval = 6000
 
 const sponsors = [
   { name: 'Capalaba Central Shopping Centre', logo: centralLogo, width: 646, height: 233 },
@@ -128,8 +130,17 @@ function photoPosition(track: HTMLUListElement, index: number) {
   return slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2
 }
 
-function HomeHero() {
+function DesktopPhotoGallery() {
   const [pageLoaded, setPageLoaded] = useState(() => document.readyState === 'complete')
+  const [rotation, setRotation] = useState<{
+    index: number
+    target: number
+    phase: 'entering' | 'idle' | 'exiting'
+  }>({ index: 0, target: 0, phase: 'entering' })
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const { index, target, phase } = rotation
 
   useEffect(() => {
     if (pageLoaded) return
@@ -144,28 +155,127 @@ function HomeHero() {
     return () => window.removeEventListener('load', onLoad)
   }, [pageLoaded])
 
+  useLayoutEffect(() => {
+    if (reduceMotion && phase !== 'idle') {
+      setRotation({ index: target, target, phase: 'idle' })
+    }
+  }, [phase, reduceMotion, target])
+
+  useEffect(() => {
+    if (!pageLoaded || phase !== 'idle' || reduceMotion || hovered || focused) return
+
+    let timer: number
+    function scheduleRotation() {
+      window.clearTimeout(timer)
+      if (document.hidden) return
+      timer = window.setTimeout(() => {
+        const next = (index + 1) % desktopPhotoSets.length
+        setRotation(current => current.phase === 'idle' ? { ...current, target: next, phase: 'exiting' } : current)
+      }, desktopPhotoInterval)
+    }
+
+    scheduleRotation()
+    document.addEventListener('visibilitychange', scheduleRotation)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', scheduleRotation)
+    }
+  }, [focused, hovered, index, pageLoaded, phase, reduceMotion])
+
+  function selectSet(next: number) {
+    setRotation(current => {
+      if (reduceMotion) return { index: next, target: next, phase: 'idle' }
+      if (next === current.target) return current
+      return {
+        ...current,
+        target: next,
+        phase: current.phase === 'idle' ? 'exiting' : current.phase,
+      }
+    })
+  }
+
+  return (
+    <div
+      className="home-hero__gallery"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="Basketball photos"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
+    >
+      <div className="home-hero__gallery-controls" role="group" aria-label="Photo sets">
+        {desktopPhotoSets.map((_, setIndex) => (
+          <button
+            key={setIndex}
+            type="button"
+            aria-label={`Show photo set ${setIndex + 1} of ${desktopPhotoSets.length}`}
+            aria-pressed={setIndex === target}
+            onClick={() => selectSet(setIndex)}
+          />
+        ))}
+      </div>
+      <div
+        key={index}
+        className="home-hero__gallery-panels"
+        data-page-loaded={pageLoaded || undefined}
+        data-phase={phase}
+        onAnimationEnd={event => {
+          const panels = event.currentTarget
+          if (event.animationName === 'home-hero-tile-exit' && event.target === panels.children[2]) {
+            setRotation(current => ({ ...current, index: current.target, phase: 'entering' }))
+          } else if (event.animationName === 'home-hero-tile-enter' && event.target === panels.lastElementChild) {
+            setRotation(current => ({ ...current, phase: current.index === current.target ? 'idle' : 'exiting' }))
+          }
+        }}
+      >
+        {desktopPhotoSets[index].map((photoIndex, panelIndex) => (
+          <img
+            key={panelIndex}
+            src={gallery[photoIndex].desktopPhoto}
+            alt={panelIndex === 0 || panelIndex === 4 ? '' : gallery[photoIndex].description}
+            draggable={false}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function HomeHero() {
+  const [desktop, setDesktop] = useState(() => window.matchMedia(desktopFeatureMedia).matches)
+
+  useEffect(() => {
+    const media = window.matchMedia(desktopFeatureMedia)
+    const update = () => setDesktop(media.matches)
+    media.addEventListener('change', update)
+    update()
+    return () => media.removeEventListener('change', update)
+  }, [])
+
   return (
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero__copy">
         <h1 id="home-title" className="uppercase">
-          <span className="home-hero__kicker font-club-hero-copy text-ds-club-hero-kicker min-[68rem]:text-ds-club-intro font-extralight">Capalaba</span>{' '}
+          <span className="home-hero__kicker text-ds-club-hero-kicker min-[68rem]:text-ds-club-intro font-extralight">Capalaba</span>{' '}
           <span className="home-hero__title font-club-display text-ds-club-hero min-[68rem]:text-ds-club-hero-wide font-bold">Wildcats</span>
         </h1>
-        <p className="home-hero__intro font-club-hero-copy text-ds-body min-[68rem]:text-ds-club-intro">
+        <p className="home-hero__intro text-ds-body min-[68rem]:text-ds-club-intro">
           We're a local Redlands basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
         </p>
         <div className="home-hero__actions">
           <a className="home-voucher" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">
-            <span className="font-club-hero-copy text-ds-club-voucher font-medium uppercase">We accept</span>
+            <span className="text-ds-club-voucher font-medium uppercase">We accept</span>
             <img src={playOnMobile} width="111" height="31" alt="Play On! Sports Vouchers" />
           </a>
           <ButtonLink className={homeButtonClass} href={sitePages.signUp.path} appearance="inverse">Sign up today!</ButtonLink>
         </div>
       </div>
       <PhotoGallery />
-      <div className="home-hero__placeholders" data-page-loaded={pageLoaded || undefined} aria-hidden="true">
-        {Array.from({ length: 5 }, (_, index) => <div key={index} />)}
-      </div>
+      {desktop && <DesktopPhotoGallery />}
     </section>
   )
 }
@@ -191,9 +301,9 @@ function HomeTeams() {
       <SectionLettering title="Teams." id="home-teams-title" />
       <div className="home-wide home-teams__panel">
         <ul className="home-teams__grid">
-          {teams.map(({ age, gameDay }) => (
+          {teamGroups.map(({ age, gameDay }) => (
             <li key={age}>
-              <a className="home-team" href={sitePages.teams.path}>
+              <a className="home-team" href={teamGroupPath(age)}>
                 <img className="home-team__photo" src={teamHoverPhoto} alt="" width="2731" height="4096" loading="lazy" decoding="async" />
                 <h3 className="home-team__age font-club-display">
                   <span className="text-ds-club-age min-[64rem]:text-ds-club-age-prefix-wide font-light uppercase">Under</span>{' '}
@@ -227,7 +337,7 @@ function HomeSponsors() {
     <section className="home-narrow home-sponsors" aria-labelledby="home-sponsors-title">
       <div className="home-sponsors__copy">
         <h2 id="home-sponsors-title" className="font-club-display text-ds-club-section min-[64rem]:text-ds-club-section-wide font-bold uppercase">Support those that support us</h2>
-        <p className="font-club-support text-ds-body">We rely on the support of our volunteers and community sponsors. Supporting those that support us goes a long way.</p>
+        <p className="text-body">We rely on the support of our volunteers and community sponsors. Supporting those that support us goes a long way.</p>
         <ButtonLink className={homeButtonClass} href={sitePages.contact.path} variant="outline">Support us</ButtonLink>
       </div>
       <div className="home-sponsors__logos">
@@ -236,7 +346,7 @@ function HomeSponsors() {
             <div className="home-sponsor__plate">
               <img src={logo} alt="" width={width} height={height} loading="lazy" />
             </div>
-            <figcaption className="font-club-support text-ds-caption">{name}</figcaption>
+            <figcaption className="text-caption">{name}</figcaption>
           </figure>
         ))}
       </div>
@@ -444,18 +554,6 @@ function HomeCompetition() {
   )
 }
 
-function HomeSignup() {
-  return (
-    <section className="home-signup" aria-labelledby="home-signup-title">
-      <h2 id="home-signup-title" className="font-club-display text-ds-club-section-wide min-[64rem]:text-ds-club-heading font-bold uppercase">
-        Run wild! <mark className="home-highlight">Sign up</mark> today
-      </h2>
-      <p className="text-body">Get in on the action and become a Wildcat! Discover the excitement of basketball, make new friends, develop your game and be part of a club that brings out the best in every player.</p>
-      <ButtonLink className={homeButtonClass} href={sitePages.signUp.path} appearance="inverse">Sign up to the Wildcats today!</ButtonLink>
-    </section>
-  )
-}
-
 export default function HomePage() {
   return (
     <div className="wildcats-home">
@@ -463,7 +561,7 @@ export default function HomePage() {
       <HomeTeams />
       <HomeSponsors />
       <HomeCompetition />
-      <HomeSignup />
+      <ClubSignup />
     </div>
   )
 }

@@ -25,7 +25,6 @@
 
   .club-footer[data-home-layout] .club-footer__action:not(.club-footer__action--icon) {
     padding-inline: 1.25rem;
-    font-family: var(--ds-font-club-support);
   }
 
   .club-footer[data-home-layout] .club-footer__action--icon {

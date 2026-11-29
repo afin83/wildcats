@@ -1,0 +1,76 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .ds-angled-heading {
+    --ds-angled-heading-inset: 1.25rem;
+    --ds-angled-heading-before: 2rem;
+    --ds-angled-heading-after: 2.75rem;
+    --ds-angled-heading-bleed: 0rem;
+    --ds-angled-heading-context: var(--ds-gray-100);
+    --ds-angled-heading-accent: var(--ds-brand-primary-800);
+    --ds-angled-heading-row-offset: -2.73em;
+    --ds-angled-heading-shift-y: 0.1em;
+    position: relative;
+    z-index: 0;
+    container-type: inline-size;
+    overflow: clip;
+    /* Let the artwork extend below the heading without widening the scroll area. */
+    margin-block-end: calc(-1 * var(--ds-angled-heading-bleed));
+    font-family: var(--ds-font-club-display);
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .ds-angled-heading__frame {
+    padding-block: var(--ds-angled-heading-before) calc(var(--ds-angled-heading-after) + var(--ds-angled-heading-bleed));
+    padding-inline: var(--ds-angled-heading-inset) 1.25rem;
+  }
+
+  .ds-angled-heading__track {
+    position: relative;
+    width: max-content;
+    max-width: 100%;
+    transform: rotate(-7.33deg);
+    transform-origin: left center;
+    translate: -0.06em var(--ds-angled-heading-shift-y);
+  }
+
+  .ds-angled-heading__title {
+    position: relative;
+    color: var(--ds-angled-heading-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-angled-heading__row {
+    position: absolute;
+    display: flex;
+    gap: 0.04em;
+    width: max-content;
+    color: var(--ds-angled-heading-context);
+    white-space: nowrap;
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .ds-angled-heading__row--above {
+    inset-block-end: 100%;
+    inset-inline-end: -6.7em;
+  }
+
+  .ds-angled-heading__row--below {
+    inset-block-start: 100%;
+    inset-inline-start: var(--ds-angled-heading-row-offset);
+  }
+
+  .ds-angled-heading__row--before {
+    inset-block-start: 0;
+    inset-inline-end: calc(100% + 0.04em);
+  }
+
+  .ds-angled-heading__row--after {
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + 0.04em);
+  }
+}

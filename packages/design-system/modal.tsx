@@ -8,11 +8,12 @@ export type ModalProps = {
   open: boolean
   onClose: () => void
   title: string
+  presentation?: 'responsive' | 'sheet'
   children: ReactNode
   actions?: ReactNode
 }
 
-export function Modal({ id, open, onClose, title, children, actions }: ModalProps) {
+export function Modal({ id, open, onClose, title, presentation = 'responsive', children, actions }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -57,6 +58,7 @@ export function Modal({ id, open, onClose, title, children, actions }: ModalProp
       ref={dialogRef}
       id={id}
       className="ds-modal"
+      data-presentation={presentation}
       aria-labelledby={titleId}
       onCancel={event => {
         event.preventDefault()

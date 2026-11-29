@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "exports": {
+    "./angled-heading": "./angled-heading.tsx",
     "./button": "./button.tsx",
     "./form-controls": "./form-controls.tsx",
     "./icon": "./icon.tsx",
@@ -13,7 +14,7 @@
     "./tokens.css": "./tokens.css",
     "./tailwind.css": "./tailwind.css"
   },
-  "files": ["button.tsx", "button.css", "custom-select.tsx", "form-controls.tsx", "form-controls.css", "form-field.tsx", "icon.tsx", "logo.tsx", "assets/logos/*.svg", "modal.tsx", "modal.css", "page-heading.tsx", "page-heading.css", "tabs.tsx", "tokens.css", "tailwind.css"],
+  "files": ["angled-heading.tsx", "angled-heading.css", "button.tsx", "button.css", "custom-select.tsx", "form-controls.tsx", "form-controls.css", "form-field.tsx", "icon.tsx", "logo.tsx", "assets/logos/*.svg", "modal.tsx", "modal.css", "page-heading.tsx", "page-heading.css", "tabs.tsx", "tokens.css", "tailwind.css"],
   "peerDependencies": {
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.0.0"

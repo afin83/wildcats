@@ -1,30 +1,45 @@
-import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PageHeading } from '../packages/design-system/page-heading'
 import { Footer } from './footer'
 import { Header } from './header'
 import { NewToBasketball } from './new-to-basketball'
 import { sitePages } from './site-pages'
+import { TeamGroupList, TeamGroupPage } from './team-group-page'
+import { currentTeamSeason, teamGroupPath, teamGroups, teamSeasons } from './team-groups'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
 const pages = Object.values(sitePages)
-const publicPaths = new Set<string>(['/', ...pages.map(page => page.path)])
+const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
+const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...groupsByPath.keys()])
 const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
 
-function readPath() {
-  return window.location.pathname.replace(/\/+$/, '') || '/'
+function readLocation() {
+  return {
+    path: window.location.pathname.replace(/\/+$/, '') || '/',
+    search: window.location.search,
+  }
 }
 
 function App() {
-  const [path, setPath] = useState(readPath)
+  const [{ path, search }, setLocation] = useState(readLocation)
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
+  const teamGroup = groupsByPath.get(path)
+  const seasonId = new URLSearchParams(search).get('season')
+  const teamSeason = teamSeasons.find(({ id }) => id === seasonId) ?? currentTeamSeason
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? (isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = concept?.title ?? page?.title ?? (teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const navigate = useCallback((destination: string | URL) => {
+    if (new URL(destination, window.location.href).href === window.location.href) return
+    window.history.pushState(null, '', destination)
+    setLocation(readLocation())
+    window.scrollTo(0, 0)
+  }, [])
 
   useEffect(() => {
     document.title = isHome ? title : `${title} | Capalaba Wildcats`
@@ -40,14 +55,11 @@ function App() {
       if (destination.origin !== window.location.origin || destination.hash || !publicPaths.has(destination.pathname)) return
 
       event.preventDefault()
-      if (destination.href === window.location.href) return
-      window.history.pushState(null, '', destination)
-      setPath(readPath())
-      window.scrollTo(0, 0)
+      navigate(destination)
     }
 
     function onPopState() {
-      setPath(readPath())
+      setLocation(readLocation())
     }
 
     document.addEventListener('click', followInternalLink)
@@ -56,7 +68,7 @@ function App() {
       document.removeEventListener('click', followInternalLink)
       window.removeEventListener('popstate', onPopState)
     }
-  }, [])
+  }, [navigate])
 
   if (concept) {
     return (
@@ -68,20 +80,23 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-ui text-ink">
-      <Header currentPath={path} appearance={isHome ? 'primary' : 'white'} />
+      <Header currentPath={path} appearance={isHome || teamGroup ? 'primary' : 'white'} />
       <main className="flex-1 bg-surface">
         {isHome ? (
           <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
             <HomePage />
           </Suspense>
+        ) : teamGroup ? (
+          <TeamGroupPage group={teamGroup} season={teamSeason} />
         ) : (
           <>
             <PageHeading title={title} eyebrow={page?.eyebrow} intro={page && <p>{page.intro}</p>} />
             {page === sitePages.newToBasketball && <NewToBasketball />}
+            {page === sitePages.teams && <TeamGroupList />}
           </>
         )}
       </main>
-      <Footer homeLayout={isHome} />
+      <Footer homeLayout={isHome || Boolean(teamGroup)} />
     </div>
   )
 }

@@ -1,0 +1,140 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .team-card {
+    --team-card-background: url("./assets/team-groups/boys-card-mobile.svg");
+    border: 1px solid var(--team-group-border, #c8cdd5);
+    background: var(--ds-white);
+    color: var(--team-group-ink, #1d252f);
+    container: team-card / inline-size;
+  }
+
+  .team-card[data-division="Girls"] {
+    --team-card-background: url("./assets/team-groups/girls-card.svg");
+  }
+
+  .team-card__main {
+    --team-card-inset: clamp(1.25rem, 8.16cqi, 4rem);
+    padding-inline: var(--team-card-inset);
+    padding-block-end: 2rem;
+    background: var(--team-card-background) center top no-repeat;
+  }
+
+  .team-card__heading {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(1.75rem, 8.16cqi, 4rem) 3rem;
+    color: var(--ds-white);
+  }
+
+  .team-card__details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 0.75rem 1rem;
+  }
+
+  .team-card__venue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem 0.5rem 1rem;
+    border: 1px solid rgb(255 255 255 / 50%);
+    border-radius: 0.75rem;
+  }
+
+  .team-card__venue img {
+    flex: none;
+  }
+
+  a.team-card__venue:hover {
+    background: rgb(255 255 255 / 15%);
+  }
+
+  a.team-card__venue:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .team-card__players {
+    display: grid;
+    gap: 0.25rem;
+    padding: clamp(0.75rem, 2.15cqi, 1rem);
+    outline: 0.5rem solid rgb(255 255 255 / 10%);
+    background: var(--ds-white);
+  }
+
+  .team-card__player {
+    padding: 0.75rem 1rem;
+    overflow-wrap: anywhere;
+    border-radius: 0.5rem;
+    background: #eeeff2;
+  }
+
+  .team-card__player[data-match] {
+    background: var(--ds-brand-primary-200);
+  }
+
+  .team-card__facebook {
+    padding: clamp(1rem, 3.22cqi, 1.5rem);
+    border-block-start: 1px solid var(--team-group-border, #c8cdd5);
+  }
+
+  .team-card .team-card__facebook-button {
+    --ds-button-palette-base: #0866ff;
+    --ds-button-disabled-foreground: #0866ff;
+    display: flex;
+    width: 100%;
+    min-height: 4.125rem;
+    gap: 1rem;
+    padding: 0.75rem;
+    corner-shape: round;
+  }
+
+  .team-card__facebook-button img {
+    flex: none;
+  }
+
+  @container team-card (width > 22.625rem) {
+    .team-card__main {
+      --team-card-background: url("./assets/team-groups/boys-card-wide.svg");
+    }
+
+    [data-division="Girls"] > .team-card__main {
+      --team-card-background: url("./assets/team-groups/girls-card-wide.svg");
+    }
+  }
+
+  @container team-card (width < 34rem) {
+    .team-card__main {
+      padding-inline: 1.25rem;
+      padding-block-end: 1rem;
+    }
+
+    .team-card__heading {
+      gap: 0.5rem;
+      padding: 1.75rem 0.5rem 1.75rem;
+    }
+
+    .team-card__details {
+      align-items: start;
+      flex-direction: column;
+      gap: 1rem;
+      letter-spacing: -0.012em;
+    }
+
+    .team-card__venue {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .team-card__facebook {
+      padding: clamp(1rem, 7.8cqi, 1.75rem);
+    }
+
+    .team-card .team-card__facebook-button {
+      gap: clamp(0.5rem, 4.44cqi, 1rem);
+    }
+  }
+}

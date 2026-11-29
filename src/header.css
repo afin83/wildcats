@@ -33,10 +33,6 @@
     }
   }
 
-  .club-header__bar .ds-button {
-    font-family: var(--ds-font-club-support);
-  }
-
   .club-header__bar {
     position: relative;
     display: flex;

@@ -6,7 +6,7 @@
     { "source": "/feature-concepts/:path*", "destination": "/index.html" },
     { "source": "/new-players/:path*", "destination": "/index.html" },
     { "source": "/what-it-costs", "destination": "/index.html" },
-    { "source": "/team-information", "destination": "/index.html" },
+    { "source": "/team-information/:path*", "destination": "/index.html" },
     { "source": "/about-us/committee", "destination": "/index.html" },
     { "source": "/contact", "destination": "/index.html" },
     { "source": "/sign-up", "destination": "/index.html" }

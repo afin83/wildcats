@@ -127,6 +127,8 @@ Use `Modal` for a focused task or a short piece of information. It opens as a ce
 
 Keep the component mounted and control it with `open` so it can animate out. Supply a descriptive `title` and handle `onClose` by setting `open` to false. The close button, Escape, and a click on the backdrop all request dismissal. The native dialog keeps focus within the modal, then restores focus to the previously focused element. Use the optional `actions` slot for footer buttons.
 
+Use `presentation="sheet"` when the caller controls when the bottom drawer is offered, as on the team group page.
+
 ```tsx
 import { useId, useState } from 'react'
 import { Button } from './packages/design-system/button'
@@ -204,6 +206,24 @@ Place `PageHeading` at the top of a content page’s `<main>`. It renders the pa
 ```
 
 See `/designsystem/page-heading` in the local preview.
+
+### Angled heading
+
+Use `AngledHeading` for a short display title surrounded by decorative words, as on the team group page. Pass the visible copy as `title` and two supporting words as `backgroundWords`. Use `accessibleTitle` when the display copy is abbreviated, and set `as` to match the page hierarchy.
+
+```tsx
+import { AngledHeading } from './packages/design-system/angled-heading'
+
+<AngledHeading
+  title="U14s"
+  accessibleTitle="Under 14s Teams"
+  backgroundWords={['Wildcats', 'Teams']}
+/>
+```
+
+Change the text directly through the props. Adjacent words follow the measured title width, while the rows above and below follow its height. The rows share a rotation and the artwork clips at the component edges. Supporting words are decorative and hidden from assistive technology.
+
+Set `--ds-angled-heading-inset` to align the title with the surrounding content. Adjust `--ds-angled-heading-before` and `--ds-angled-heading-after` for vertical space, and `--ds-angled-heading-bleed` to let the artwork extend behind a following section. The type scales with the component’s width. Open `/designsystem/angled-heading` in the local preview to try different text.
 
 ### Footer
 

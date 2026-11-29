@@ -1,0 +1,51 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .club-signup {
+    display: grid;
+    justify-items: stretch;
+    align-content: center;
+    gap: 1rem;
+    min-height: 28.0625rem;
+    padding: 3rem 1.25rem;
+    background: var(--ds-color-surface-brand) url("./assets/home/signup-mobile.svg") calc(50% + 10.4rem) -23.5rem no-repeat;
+    color: var(--ds-white);
+    text-align: center;
+  }
+
+  .club-signup__highlight {
+    padding-inline: 0.14em;
+    background: #d6387d;
+    color: inherit;
+    white-space: nowrap;
+    box-decoration-break: clone;
+  }
+
+  .club-signup p {
+    max-width: 46.8125rem;
+  }
+
+  .club-signup .club-signup__button {
+    min-height: 3.25rem;
+    margin-block-start: 0.625rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    corner-shape: round;
+  }
+
+  @media (min-width: 64rem) {
+    .club-signup {
+      justify-items: center;
+      width: calc(100% - 6rem);
+      margin-inline: auto;
+      margin-block-end: 3.0625rem;
+      padding-inline: 1.5rem;
+      background-image: url("./assets/home/signup-desktop.svg");
+      background-position: calc(50% - 3.33rem) -40.6rem;
+    }
+
+    .club-signup[data-team-group] {
+      background-image: url("./assets/team-groups/signup-rip.svg");
+    }
+  }
+}

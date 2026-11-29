@@ -1,5 +1,6 @@
 @import "./tokens.css";
 
+@source "./angled-heading.tsx";
 @source "./button.tsx";
 @source "./custom-select.tsx";
 @source "./form-controls.tsx";
@@ -10,10 +11,10 @@
 
 @layer base {
   @font-face {
-    font-family: "Inter Latin";
+    font-family: "Inter";
     src: url("./assets/fonts/inter-latin.woff2") format("woff2");
     font-style: normal;
-    font-weight: 200 500;
+    font-weight: 100 900;
     font-display: swap;
   }
 
@@ -38,14 +39,6 @@
     src: url("./assets/fonts/barlow-condensed-bold-italic.woff2") format("woff2");
     font-style: italic;
     font-weight: 700;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    src: url("./assets/fonts/open-sans.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 400 700;
     font-display: swap;
   }
 
@@ -113,6 +106,16 @@
   --text-ds-club-kicker--line-height: 2.5rem;
   --text-ds-club-heading: 4rem;
   --text-ds-club-heading--line-height: 1;
+  --text-ds-club-page-title: clamp(3.5rem, 7vw, 7.25rem);
+  --text-ds-club-page-title--line-height: 1.0345;
+  --text-ds-club-card-title: clamp(2.5rem, 9cqi, 3.5rem);
+  --text-ds-club-card-title--line-height: 0.8571;
+  --text-ds-angled-heading: clamp(5rem, 25.87cqi, 15.625rem);
+  --text-ds-angled-heading--line-height: 0.84;
+  --text-ds-club-nav: 1.25rem;
+  --text-ds-club-nav--line-height: 1.5rem;
+  --text-ds-caption-strong: 1rem;
+  --text-ds-caption-strong--line-height: 1.25rem;
 }
 
 @theme inline {
@@ -173,8 +176,6 @@
   --color-line: var(--ds-color-line);
   --font-ui: var(--ds-font-ui);
   --font-club-display: var(--ds-font-club-display);
-  --font-club-hero-copy: "Inter Latin", var(--ds-font-ui);
-  --font-club-support: var(--ds-font-club-support);
   --font-code: var(--ds-font-code);
 }
 
