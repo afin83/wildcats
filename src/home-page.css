@@ -104,6 +104,8 @@
     flex: 1;
     min-width: 0;
     padding-inline: 0.5rem;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .home-voucher {

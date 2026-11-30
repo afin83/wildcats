@@ -83,6 +83,7 @@
   --ds-line-height-body: 1.75rem;
   --ds-control-padding-block-md: 0.75rem;
   --ds-control-height-md: calc(var(--ds-line-height-body) + 2 * var(--ds-control-padding-block-md));
+  --ds-tonal-opacity: 10%;
   --ds-type-label: 600 0.875rem / 1.4 var(--ds-font-ui);
   --ds-type-code: 400 0.875rem / 1.5 var(--ds-font-code);
 }

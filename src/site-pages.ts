@@ -48,7 +48,7 @@ export const sitePages = {
     intro: 'Get in touch if you have a question about joining, training, teams, or the club.',
   },
   signUp: {
-    path: '/sign-up', label: 'Sign up', title: 'Sign up to play for the Wildcats', eyebrow: 'Player registration',
-    intro: 'Ready to get on court? Start your registration and find out what information you’ll need to join a Wildcats team.',
+    path: '/sign-up', label: 'Register your interest', title: 'Register your interest',
+    intro: 'Tell us who’s interested in playing for the Wildcats.',
   },
 } as const

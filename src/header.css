@@ -76,6 +76,8 @@
     padding-inline: clamp(0.75rem, 5cqi, var(--ds-button-padding-inline));
     border-radius: 0.75rem;
     corner-shape: round;
+    text-align: center;
+    white-space: nowrap;
   }
 
   .club-header .club-header__menu-toggle::after {
@@ -92,6 +94,18 @@
 
   .club-header__menu-toggle svg {
     display: none;
+  }
+
+  @container club-header (width < 36rem) {
+    .club-header__bar {
+      gap: 0.5rem;
+      padding-inline: calc(clamp(6.25rem, 36cqi, 9rem) + 1.25rem) 0.75rem;
+    }
+
+    .club-header .club-header__menu-toggle {
+      padding-inline: 0.625rem;
+      --ds-icon-button-size: 2.75rem;
+    }
   }
 
   .club-header__drawer {

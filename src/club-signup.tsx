@@ -9,10 +9,10 @@ export function ClubSignup() {
   return (
     <section className="club-signup" aria-labelledby={titleId}>
       <h2 id={titleId} className="font-club-display text-ds-club-section-wide min-[64rem]:text-ds-club-heading font-bold uppercase">
-        Run wild! <mark className="club-signup__highlight">Sign up</mark> today
+        Run wild with the <mark className="club-signup__highlight">Wildcats</mark>
       </h2>
-      <p className="text-body">Get in on the action and become a Wildcat! Discover the excitement of basketball, make new friends, develop your game and be part of a club that brings out the best in every player.</p>
-      <ButtonLink className="club-signup__button text-ds-club-action!" href={sitePages.signUp.path} appearance="inverse">Sign up to the Wildcats today!</ButtonLink>
+      <p className="text-body">New to the club? Tell us who’s interested in playing and we’ll be in touch about available places and upcoming tryouts.</p>
+      <ButtonLink className="club-signup__button text-ds-club-action!" href={sitePages.signUp.path} appearance="inverse">{sitePages.signUp.label}</ButtonLink>
     </section>
   )
 }

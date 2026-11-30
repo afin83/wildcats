@@ -169,7 +169,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
           </div>
         </nav>
         <div className="club-header__drawer-bottom">
-          <a href={joinHref} className="club-header__drawer-signup text-ds-body font-bold" onClick={closeForNavigation}>New player sign up</a>
+          <a href={joinHref} className="club-header__drawer-signup text-ds-body font-bold" onClick={closeForNavigation}>{sitePages.signUp.label}</a>
         </div>
       </dialog>
     </header>

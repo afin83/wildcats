@@ -82,7 +82,7 @@
   }
 
   .ds-button[data-variant="tonal"] {
-    --ds-button-background: oklch(from var(--ds-button-palette-base) l c h / 10%);
+    --ds-button-background: oklch(from var(--ds-button-palette-base) l c h / var(--ds-tonal-opacity));
     --ds-button-disabled-background: oklch(from var(--ds-button-palette-disabled) l c h / 24%);
   }
 

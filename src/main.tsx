@@ -4,6 +4,7 @@ import { PageHeading } from '../packages/design-system/page-heading'
 import { Footer } from './footer'
 import { Header } from './header'
 import { NewToBasketball } from './new-to-basketball'
+import { RegistrationPage } from './registration-page'
 import { sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { teamGroupPath, teamGroups } from './team-groups'
@@ -30,6 +31,7 @@ function App() {
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
   const isTeamsLanding = page === sitePages.teams
+  const isRegistration = page === sitePages.signUp
   const teamGroup = groupsByPath.get(path)
   const seasonId = new URLSearchParams(search).get('season')
   const concept = featureConcepts.find(({ slug, animation }) =>
@@ -84,7 +86,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-ui text-ink">
-      <Header currentPath={path} appearance={isHome || isTeamsLanding || teamGroup ? 'primary' : 'white'} />
+      <Header currentPath={path} appearance={isHome || isTeamsLanding || isRegistration || teamGroup ? 'primary' : 'white'} />
       <main className="flex-1 bg-surface">
         {isHome ? (
           <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
@@ -94,6 +96,8 @@ function App() {
           <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
         ) : isTeamsLanding ? (
           <TeamsLandingPage />
+        ) : isRegistration ? (
+          <RegistrationPage />
         ) : (
           <>
             <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
@@ -101,7 +105,7 @@ function App() {
           </>
         )}
       </main>
-      <Footer homeLayout={isHome || isTeamsLanding || Boolean(teamGroup)} />
+      <Footer homeLayout={isHome || isTeamsLanding || isRegistration || Boolean(teamGroup)} />
     </div>
   )
 }
