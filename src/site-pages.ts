@@ -4,7 +4,7 @@ export const sitePages = {
     intro: 'Find out what to expect in your first Wildcats season, from trying out for a team to playing your first games and seeing how finals work.',
   },
   costs: {
-    path: '/what-it-costs', label: 'What it costs', title: 'What it costs to play', eyebrow: 'Fees and expenses',
+    path: '/what-it-costs', label: 'Costs', title: 'What it costs to play', eyebrow: 'Fees and expenses',
     intro: 'Whether you’re joining or returning, find out what registration covers and which costs, such as uniforms, to budget for separately.',
   },
   uniforms: {
@@ -20,7 +20,7 @@ export const sitePages = {
     intro: 'Find the venues used for Wildcats training and games, and check where to go before your first session.',
   },
   teams: {
-    path: '/team-information', label: 'Team information', title: 'Team information', eyebrow: 'Season resources',
+    path: '/team-information', label: 'Our Teams', title: 'Our Teams', eyebrow: 'Season resources',
     intro: 'Find the season information Wildcats players and families need to prepare for training and game day.',
   },
   hallOfFame: {

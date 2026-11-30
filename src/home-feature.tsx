@@ -44,7 +44,7 @@ const slides = [
     title: 'Game day',
     emphasis: 'starts here.',
     intro: 'Find the season information your team needs for training and game day.',
-    action: 'View team information',
+    action: 'View our teams',
     href: sitePages.teams.path,
     sketch: fullCourt,
   },

@@ -1,44 +1,44 @@
 import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Button, ButtonLink, ButtonSummary, IconButton, type ButtonAppearance } from '../packages/design-system/button'
 import {
-  ArrowLeftIcon, BasketballIcon, CaretDownIcon, CaretRightIcon, CurrencyCircleDollarIcon,
-  EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
+  ArrowLeftIcon, BasketballIcon, CaretDownIcon, CaretRightIcon, CurrencyCircleDollarIcon, DribbbleLogoIcon,
+  EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, QuestionIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { ChalkboardTeacherIcon, HouseIcon, TrophyIcon } from '@phosphor-icons/react'
+import { CourtBasketballIcon, HouseIcon, MapPinIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
 import { sitePages } from './site-pages'
 import './header.css'
 
 type NavLink = { label: string; path: string; icon: IconProps['icon'] }
-type MenuName = 'New players' | 'Teams' | 'About us'
+type MenuName = 'New Players' | 'Teams' | 'About us'
 
 const home: NavLink = { label: 'Home', path: '/', icon: HouseIcon }
 const costs: NavLink = { ...sitePages.costs, icon: CurrencyCircleDollarIcon }
 const uniforms: NavLink = { ...sitePages.uniforms, icon: TShirtIcon }
 const contact: NavLink = { ...sitePages.contact, label: 'Contact', icon: EnvelopeSimpleIcon }
 const menus = {
-  'New players': {
+  'New Players': {
     icon: UserCirclePlusIcon,
     links: [
-      { ...sitePages.newToBasketball, icon: InfoIcon },
+      { ...sitePages.newToBasketball, icon: QuestionIcon },
       uniforms,
-      { ...sitePages.locations, icon: BasketballIcon },
+      { ...sitePages.locations, icon: MapPinIcon },
     ],
   },
   Teams: {
     icon: BasketballIcon,
     links: [
-      { ...sitePages.teams, icon: InfoIcon },
+      { ...sitePages.teams, icon: DribbbleLogoIcon },
       { ...sitePages.hallOfFame, icon: TrophyIcon },
     ],
   },
   'About us': {
     icon: InfoIcon,
     links: [
-      { ...sitePages.about, icon: BasketballIcon },
-      { ...sitePages.coaches, icon: ChalkboardTeacherIcon },
-      { ...sitePages.committee, icon: InfoIcon },
+      { ...sitePages.about, icon: InfoIcon },
+      { ...sitePages.coaches, icon: CourtBasketballIcon },
+      { ...sitePages.committee, icon: UsersFourIcon },
       { ...sitePages.support, icon: HandHeartIcon },
     ],
   },
@@ -133,9 +133,9 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         <a href={homeHref} className="club-header__logo" aria-label="Capalaba Wildcats home"><Logo alt="" /></a>
         <nav aria-label="Main navigation" className="club-header__desktop">
           <div className="club-header__main-links">
-            <DesktopMenu name="New players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
-            {desktopLink(costs)}
+            <DesktopMenu name="New Players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
             <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} renderLink={link => menuLink(link, 'regular')} />
+            {desktopLink(costs)}
           </div>
           <div className="club-header__secondary-links">
             <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
@@ -163,9 +163,9 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             {menu ? menus[menu].links.map(link => menuLink(link)) : (
               <>
                 {menuLink(home)}
-                {drawerMenu('New players')}
-                {menuLink(costs)}
+                {drawerMenu('New Players')}
                 {drawerMenu('Teams')}
+                {menuLink(costs)}
                 {drawerMenu('About us')}
                 {menuLink(contact)}
               </>
