@@ -4,9 +4,10 @@ import { PageHeading } from '../packages/design-system/page-heading'
 import { Footer } from './footer'
 import { Header } from './header'
 import { NewToBasketball } from './new-to-basketball'
+import { PlayerSearch } from './player-search'
 import { sitePages } from './site-pages'
 import { TeamGroupList, TeamGroupPage } from './team-group-page'
-import { currentTeamSeason, teamGroupPath, teamGroups, teamSeasons } from './team-groups'
+import { teamGroupPath, teamGroups } from './team-groups'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
@@ -20,30 +21,32 @@ function readLocation() {
   return {
     path: window.location.pathname.replace(/\/+$/, '') || '/',
     search: window.location.search,
+    scrollOnTeamReady: false,
   }
 }
 
 function App() {
-  const [{ path, search }, setLocation] = useState(readLocation)
+  const [{ path, search, scrollOnTeamReady }, setLocation] = useState(readLocation)
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
   const teamGroup = groupsByPath.get(path)
   const seasonId = new URLSearchParams(search).get('season')
-  const teamSeason = teamSeasons.find(({ id }) => id === seasonId) ?? currentTeamSeason
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
   const title = concept?.title ?? page?.title ?? (teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL) => {
-    if (new URL(destination, window.location.href).href === window.location.href) return
+    const url = new URL(destination, window.location.href)
+    if (url.href === window.location.href) return
+    const scrollOnTeamReady = groupsByPath.has(readLocation().path) && groupsByPath.has(url.pathname)
     window.history.pushState(null, '', destination)
-    setLocation(readLocation())
-    window.scrollTo(0, 0)
+    setLocation({ ...readLocation(), scrollOnTeamReady })
+    if (!scrollOnTeamReady) window.scrollTo(0, 0)
   }, [])
 
   useEffect(() => {
-    document.title = isHome ? title : `${title} | Capalaba Wildcats`
-  }, [isHome, title])
+    if (!teamGroup) document.title = isHome ? title : `${title} | Capalaba Wildcats`
+  }, [isHome, teamGroup, title])
 
   useEffect(() => {
     function followInternalLink(event: MouseEvent) {
@@ -87,12 +90,12 @@ function App() {
             <HomePage />
           </Suspense>
         ) : teamGroup ? (
-          <TeamGroupPage group={teamGroup} season={teamSeason} />
+          <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
         ) : (
           <>
-            <PageHeading title={title} eyebrow={page?.eyebrow} intro={page && <p>{page.intro}</p>} />
+            <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             {page === sitePages.newToBasketball && <NewToBasketball />}
-            {page === sitePages.teams && <TeamGroupList />}
+            {page === sitePages.teams && <><TeamGroupList /><PlayerSearch /></>}
           </>
         )}
       </main>

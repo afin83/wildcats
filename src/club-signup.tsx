@@ -3,11 +3,11 @@ import { ButtonLink } from '../packages/design-system/button'
 import { sitePages } from './site-pages'
 import './club-signup.css'
 
-export function ClubSignup({ teamGroup = false }: { teamGroup?: boolean }) {
+export function ClubSignup() {
   const titleId = useId()
 
   return (
-    <section className="club-signup" data-team-group={teamGroup || undefined} aria-labelledby={titleId}>
+    <section className="club-signup" aria-labelledby={titleId}>
       <h2 id={titleId} className="font-club-display text-ds-club-section-wide min-[64rem]:text-ds-club-heading font-bold uppercase">
         Run wild! <mark className="club-signup__highlight">Sign up</mark> today
       </h2>

@@ -2,23 +2,21 @@ import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Button, ButtonLink, ButtonSummary, IconButton, type ButtonAppearance } from '../packages/design-system/button'
 import {
   ArrowLeftIcon, BasketballIcon, CaretDownIcon, CaretRightIcon, CurrencyCircleDollarIcon,
-  EnvelopeSimpleIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
+  EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { HouseIcon } from '@phosphor-icons/react'
+import { ChalkboardTeacherIcon, HouseIcon, TrophyIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
 import { sitePages } from './site-pages'
 import './header.css'
 
 type NavLink = { label: string; path: string; icon: IconProps['icon'] }
-type MenuName = 'New players' | 'About us'
+type MenuName = 'New players' | 'Teams' | 'About us'
 
 const home: NavLink = { label: 'Home', path: '/', icon: HouseIcon }
 const costs: NavLink = { ...sitePages.costs, icon: CurrencyCircleDollarIcon }
 const uniforms: NavLink = { ...sitePages.uniforms, icon: TShirtIcon }
-const teams: NavLink = { ...sitePages.teams, label: 'Current teams', icon: BasketballIcon }
 const contact: NavLink = { ...sitePages.contact, label: 'Contact', icon: EnvelopeSimpleIcon }
-const mainLinks = [costs, teams]
 const menus = {
   'New players': {
     icon: UserCirclePlusIcon,
@@ -28,9 +26,21 @@ const menus = {
       { ...sitePages.locations, icon: BasketballIcon },
     ],
   },
+  Teams: {
+    icon: BasketballIcon,
+    links: [
+      { ...sitePages.teams, icon: InfoIcon },
+      { ...sitePages.hallOfFame, icon: TrophyIcon },
+    ],
+  },
   'About us': {
     icon: InfoIcon,
-    links: [{ ...sitePages.committee, icon: InfoIcon }],
+    links: [
+      { ...sitePages.about, icon: BasketballIcon },
+      { ...sitePages.coaches, icon: ChalkboardTeacherIcon },
+      { ...sitePages.committee, icon: InfoIcon },
+      { ...sitePages.support, icon: HandHeartIcon },
+    ],
   },
 }
 
@@ -97,11 +107,11 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
     if (previous) requestAnimationFrame(() => menuButtons.current[previous]?.focus())
   }
 
-  function menuLink(link: NavLink) {
+  function menuLink(link: NavLink, iconWeight?: IconProps['weight']) {
     const current = link.path === currentPath
     return (
       <a key={link.path} href={navigationOrigin + link.path} aria-current={current ? 'page' : undefined} onClick={closeForNavigation}>
-        <Icon icon={link.icon} size={24} weight={current ? 'fill' : 'regular'} className="shrink-0" />
+        <Icon icon={link.icon} size={24} weight={iconWeight ?? (current ? 'fill' : 'regular')} className="shrink-0" />
         {link.label}
       </a>
     )
@@ -124,7 +134,8 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         <nav aria-label="Main navigation" className="club-header__desktop">
           <div className="club-header__main-links">
             <DesktopMenu name="New players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
-            {mainLinks.map(desktopLink)}
+            {desktopLink(costs)}
+            <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} renderLink={link => menuLink(link, 'regular')} />
           </div>
           <div className="club-header__secondary-links">
             <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
@@ -149,11 +160,12 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             </>
           )}
           <div className="club-header__drawer-links text-ds-body font-medium">
-            {menu ? menus[menu].links.map(menuLink) : (
+            {menu ? menus[menu].links.map(link => menuLink(link)) : (
               <>
                 {menuLink(home)}
                 {drawerMenu('New players')}
-                {mainLinks.map(menuLink)}
+                {menuLink(costs)}
+                {drawerMenu('Teams')}
                 {drawerMenu('About us')}
                 {menuLink(contact)}
               </>

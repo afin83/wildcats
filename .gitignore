@@ -4,3 +4,5 @@ design-system-preview/
 .env*
 !.env.example
 .vercel/
+supabase/.temp/
+supabase/.branches/

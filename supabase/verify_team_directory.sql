@@ -1,0 +1,78 @@
+-- Run as the database owner in development. The fixtures are rolled back.
+begin;
+
+insert into wildcats_private.seasons (id, label, starts_on, ends_on)
+values ('directory-check', 'Directory check', '2000-01-01', '2000-12-31');
+
+insert into wildcats_private.team_entries (id, season_id, name, age_group, division, coach, training, venue)
+values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'directory-check', 'Directory Check', 14, 'Mixed', 'Coach', 'Tuesday', 'Gym'),
+       ('160499b9-1739-4c57-9e5e-ab1a0ffa773b', 'directory-check', 'Other Team', 16, 'Mixed', 'Coach', 'Tuesday', 'Gym');
+
+insert into wildcats_private.players (id, first_name, middle_names, last_name)
+values ('d717fea3-d309-48d3-ad43-ddded5cd5d32', 'Zéno’x', 'HiddenMiddle', 'HiddenSurname'),
+       ('210bddda-14e4-44fd-9c7c-979ba3cd0120', 'Rostered', null, 'Example'),
+       ('089a0182-719a-4710-8e30-705dceb89e38', 'Late', null, 'Example');
+
+insert into wildcats_private.roster_memberships (team_entry_id, player_id, joined_on, left_on)
+values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'd717fea3-d309-48d3-ad43-ddded5cd5d32', '2000-01-01', '2000-02-01'),
+       ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', '210bddda-14e4-44fd-9c7c-979ba3cd0120', null, null);
+
+insert into wildcats_private.finals_results (team_entry_id, medal, awarded_on)
+values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'gold', '2000-12-01');
+
+update wildcats_private.roster_memberships
+set team_entry_id = '160499b9-1739-4c57-9e5e-ab1a0ffa773b'
+where team_entry_id = '99a13073-8a6a-4e6f-b196-5f7747ba6a40'
+  and player_id = '210bddda-14e4-44fd-9c7c-979ba3cd0120';
+
+insert into wildcats_private.roster_memberships (team_entry_id, player_id)
+values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', '089a0182-719a-4710-8e30-705dceb89e38');
+
+set local role anon;
+
+do $$
+begin
+  if has_column_privilege('wildcats_private.players', 'last_name', 'select')
+     or has_column_privilege('wildcats_private.players', 'middle_names', 'select')
+     or has_table_privilege('wildcats_private.roster_memberships', 'insert, update, delete')
+     or has_table_privilege('wildcats_private.finals_results', 'insert, update, delete') then
+    raise exception 'The anonymous role has access to private fields or write privileges';
+  end if;
+
+  if not exists (
+    select 1 from public.wildcats_team_directory
+    where season_id = 'directory-check' and 'Zéno’x H.' = any(player_names)
+  ) then
+    raise exception 'The anonymous roster does not return the expected display name';
+  end if;
+
+  if exists (select 1 from public.wildcats_search_players('HiddenSurname')) then
+    raise exception 'The public search matches a private surname';
+  end if;
+
+  if not exists (
+    select 1 from public.wildcats_search_players('zenox h.')
+    where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32'
+      and display_name = 'Zéno’x H.'
+      and teams @> '[{"season_id":"directory-check","is_current":false}]'
+      and medals @> '[{"medal":"gold"}]'
+  ) then
+    raise exception 'The public search is missing the past team or season medal';
+  end if;
+
+  if not exists (
+    select 1 from public.wildcats_search_players('Rostered')
+    where id = '210bddda-14e4-44fd-9c7c-979ba3cd0120'
+      and teams @> '[{"team_name":"Other Team"}]'
+      and medals @> '[{"team_name":"Directory Check","medal":"gold"}]'
+  ) or not exists (
+    select 1 from public.wildcats_search_players('Late')
+    where id = '089a0182-719a-4710-8e30-705dceb89e38'
+      and medals = '[]'
+  ) then
+    raise exception 'Medal credits changed with later roster edits';
+  end if;
+end;
+$$;
+
+rollback;

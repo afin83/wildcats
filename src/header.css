@@ -3,6 +3,7 @@
 @layer components {
   :root {
     --club-header-mobile-bar-height: 5rem;
+    --club-header-desktop-bar-height: 6.75rem;
   }
 
   html:has(.club-header__drawer[open]) {
@@ -242,7 +243,7 @@
 
   @container club-header (min-width: 68rem) {
     .club-header__bar {
-      min-height: 6.75rem;
+      min-height: var(--club-header-desktop-bar-height);
       gap: 0.5rem;
       padding-inline: 0;
       width: min(100% - 3rem, 96rem);
@@ -308,6 +309,7 @@
       border: 1px solid var(--ds-color-border-subtle);
       border-radius: 16px;
       background: var(--ds-color-surface-default);
+      box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--ds-black) 16%, transparent);
       color: var(--ds-color-text-primary);
     }
 

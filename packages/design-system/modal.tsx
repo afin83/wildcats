@@ -79,7 +79,7 @@ export function Modal({ id, open, onClose, title, presentation = 'responsive', c
           <IconButton
             icon={XIcon}
             label="Close dialog"
-            variant="text"
+            variant={presentation === 'sheet' ? 'tonal' : 'text'}
             tone="neutral"
             size="xs"
             shape="circle"

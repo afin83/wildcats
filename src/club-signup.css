@@ -43,9 +43,5 @@
       background-image: url("./assets/home/signup-desktop.svg");
       background-position: calc(50% - 3.33rem) -40.6rem;
     }
-
-    .club-signup[data-team-group] {
-      background-image: url("./assets/team-groups/signup-rip.svg");
-    }
   }
 }

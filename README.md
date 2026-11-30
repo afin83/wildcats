@@ -12,6 +12,8 @@ React and TypeScript with Vite and Tailwind CSS v4. Use Node 22.12+ within the N
 
 One development server serves both the public app and the local DesignSystem reference.
 
+The team directory and player search use Supabase. See [team data setup and club handover](supabase/README.md) for environment variables, admin updates, and production setup.
+
 ## Design system
 
 Edit `packages/design-system/tokens.css` to change the starter colours and font families. The responsive type scale is defined by role utilities in `packages/design-system/tailwind.css`. Primitive values feed role-based aliases, such as `--ds-color-surface-default`. Build components against the semantic aliases so palette edits can flow through without changes to component code.

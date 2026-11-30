@@ -28,6 +28,7 @@ export function TeamCard({ age, team, matchingPlayers, headingLevel: Heading = '
           <div className="team-card__details">
             <div className="grid gap-1 text-body">
               <p>Coach: <strong>{team.coach}</strong></p>
+              {team.assistantCoach && <p>Assistant coach: <strong>{team.assistantCoach}</strong></p>}
               <p>Training: <strong>{team.training}</strong></p>
             </div>
             {team.venueHref ? (

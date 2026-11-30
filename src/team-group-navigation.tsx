@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type MouseEvent } from 'react'
 import { Button, ButtonSummary } from '../packages/design-system/button'
 import { Icon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
-import { teamGroupPath, teamGroups, teamSeasons, type TeamSeason } from './team-groups'
+import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import '../packages/design-system/form-controls.css'
 
 type TeamGroupNavigationProps = {
@@ -15,7 +15,7 @@ function isNavigationClick(event: MouseEvent<HTMLAnchorElement>) {
   return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
-export function TeamGroupNavigation({ age, season }: TeamGroupNavigationProps) {
+export function TeamGroupNavigation({ age, season, seasons }: TeamGroupNavigationProps & { seasons: TeamSeason[] }) {
   const [drawer, setDrawer] = useState<'Season' | 'Teams'>('Season')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerId = useId()
@@ -31,7 +31,7 @@ export function TeamGroupNavigation({ age, season }: TeamGroupNavigationProps) {
     }
   }, [])
 
-  const seasonOptions = teamSeasons.map(({ id, label }) => ({
+  const seasonOptions = seasons.map(({ id, label }) => ({
     label, href: teamGroupPath(age, id), current: id === season.id,
   }))
   const groupOptions = teamGroups.map(group => ({
@@ -47,7 +47,7 @@ export function TeamGroupNavigation({ age, season }: TeamGroupNavigationProps) {
         event.currentTarget.open = false
         event.currentTarget.querySelector('summary')?.focus()
       }}>
-        <ButtonSummary variant="text" tone="neutral" size="sm" className="text-ds-club-nav!" endIcon={CaretDownIcon}>
+        <ButtonSummary variant="text" tone="neutral" endIcon={CaretDownIcon}>
           {season.label}
         </ButtonSummary>
         <ul className="team-group-navigation__dropdown-links text-small">

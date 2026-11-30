@@ -23,9 +23,25 @@ export const sitePages = {
     path: '/team-information', label: 'Team information', title: 'Team information', eyebrow: 'Season resources',
     intro: 'Find the season information Wildcats players and families need to prepare for training and game day.',
   },
+  hallOfFame: {
+    path: '/hall-of-fame', label: 'Hall of fame', title: 'Hall of fame', eyebrow: 'Teams',
+    intro: 'Past Wildcats team winners will be listed here.',
+  },
+  about: {
+    path: '/about-us', label: 'About the Wildcats', title: 'About the Wildcats',
+    intro: 'Capalaba Wildcats is a basketball club for young players in the Redlands.',
+  },
+  coaches: {
+    path: '/about-us/coaches', label: 'Our Coaches', title: 'Our Coaches',
+    intro: 'Our coaches help Wildcats players build their basketball skills and learn to play as a team.',
+  },
   committee: {
     path: '/about-us/committee', label: 'Committee', title: 'Meet the Wildcats committee', eyebrow: 'Club volunteers',
     intro: 'Get to know the volunteers who organise the club and support Wildcats players, coaches, and families.',
+  },
+  support: {
+    path: '/about-us/support-us', label: 'Support us', title: 'Support us',
+    intro: 'Support Wildcats basketball by volunteering your time or getting involved as a sponsor.',
   },
   contact: {
     path: '/contact', label: 'Contact us', title: 'Contact Capalaba Wildcats', eyebrow: 'Club enquiries',
