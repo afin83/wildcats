@@ -55,12 +55,12 @@
   }
 
   .ds-angled-heading__row--above {
-    inset-block-end: 100%;
+    inset-block-end: var(--ds-angled-heading-row-step, 100%);
     inset-inline-end: -6.7em;
   }
 
   .ds-angled-heading__row--below {
-    inset-block-start: 100%;
+    inset-block-start: var(--ds-angled-heading-row-step, 100%);
     inset-inline-start: var(--ds-angled-heading-row-offset);
   }
 

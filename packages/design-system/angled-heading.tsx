@@ -6,15 +6,16 @@ export type AngledHeadingProps = {
   backgroundWords: readonly [string, string]
   as?: 'h1' | 'h2' | 'h3'
   className?: string
+  trackClassName?: string
 }
 
-export function AngledHeading({ title, accessibleTitle = title, backgroundWords, as: Heading = 'h1', className }: AngledHeadingProps) {
+export function AngledHeading({ title, accessibleTitle = title, backgroundWords, as: Heading = 'h1', className, trackClassName = 'text-ds-angled-heading' }: AngledHeadingProps) {
   const [brand, subject] = backgroundWords
 
   return (
     <div className={['ds-angled-heading', className].filter(Boolean).join(' ')}>
       <div className="ds-angled-heading__frame">
-        <div className="ds-angled-heading__track text-ds-angled-heading">
+        <div className={`ds-angled-heading__track ${trackClassName}`}>
           <div className="ds-angled-heading__row ds-angled-heading__row--above" aria-hidden="true">
             <span>{brand}</span><span>{subject}</span><span>{brand}</span><span>{subject}</span>
           </div>

@@ -20,6 +20,14 @@
 
   @font-face {
     font-family: "Barlow Condensed";
+    src: url("./assets/fonts/barlow-condensed-thin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Barlow Condensed";
     src: url("./assets/fonts/barlow-condensed-light.woff2") format("woff2");
     font-style: normal;
     font-weight: 300;
@@ -112,6 +120,10 @@
   --text-ds-club-card-title--line-height: 0.8571;
   --text-ds-angled-heading: clamp(5rem, 25.87cqi, 15.625rem);
   --text-ds-angled-heading--line-height: 0.84;
+  --text-ds-angled-banner: clamp(2.5rem, 15cqi, 6rem);
+  --text-ds-angled-banner--line-height: 1;
+  --text-ds-angled-banner-wide: clamp(6rem, 13.021cqi, 15.625rem);
+  --text-ds-angled-banner-wide--line-height: 1;
   --text-ds-club-nav: 1.25rem;
   --text-ds-club-nav--line-height: 1.5rem;
   --text-ds-caption-strong: 1rem;

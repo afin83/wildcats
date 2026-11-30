@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
-import { Button, ButtonLink } from '../packages/design-system/button'
+import { Button } from '../packages/design-system/button'
 import searchIcon from './assets/team-groups/search.svg'
 import { sitePages } from './site-pages'
 import { TeamCard } from './team-card'
 import { getTeams, getTeamSeasons } from './team-data'
 import { TeamGroupNavigation, TeamGroupSidebar } from './team-group-navigation'
-import { normalisePlayerName, teamGroupPath, teamGroups, type Team, type TeamDivision, type TeamGroup, type TeamSeason } from './team-groups'
+import { normalisePlayerName, type Team, type TeamDivision, type TeamGroup, type TeamSeason } from './team-groups'
 import './team-group-page.css'
 
 type TeamGroupPageProps = {
@@ -166,15 +166,5 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
         {displayedSeason && <TeamGroupSidebar age={displayedAge} season={displayedSeason} />}
       </div>
     </div>
-  )
-}
-
-export function TeamGroupList() {
-  return (
-    <ul className="mx-auto flex max-w-[82rem] flex-wrap gap-3 px-5 py-10" aria-label="Team age groups">
-      {teamGroups.map(({ age }) => (
-        <li key={age}><ButtonLink variant="outline" href={teamGroupPath(age)}>Under {age}s</ButtonLink></li>
-      ))}
-    </ul>
   )
 }

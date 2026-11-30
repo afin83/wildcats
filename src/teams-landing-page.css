@@ -1,0 +1,141 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .teams-landing {
+    background: var(--ds-color-surface-default);
+    color: var(--ds-color-text-primary);
+  }
+
+  .teams-landing__banner.ds-angled-heading {
+    --ds-angled-heading-inset: max(1.25rem, calc((100% - 96rem) / 2 + 1.125rem));
+    --ds-angled-heading-before: clamp(3.25rem, 7.08vw, 8.5rem);
+    --ds-angled-heading-after: 1.25rem;
+    --ds-angled-heading-bleed: clamp(4rem, 11.5vw, 13.75rem);
+    --ds-angled-heading-row-step: 0.78em;
+    --ds-angled-heading-row-offset: -0.95em;
+    --ds-angled-heading-shift-y: 0em;
+    text-transform: uppercase;
+  }
+
+  .teams-landing__banner .ds-angled-heading__row--above {
+    inset-inline-end: -6.2em;
+  }
+
+  .teams-landing__directory {
+    position: relative;
+    display: grid;
+    gap: clamp(1.75rem, 3vw, 3.1875rem);
+    width: min(100% - 2.5rem, 48.25rem);
+    margin-inline: auto;
+    padding-block-end: clamp(4rem, 10.25vw, 12.3125rem);
+  }
+
+  .teams-landing__tools {
+    display: grid;
+    gap: clamp(1rem, 1.25vw, 1.5rem);
+    width: min(100%, 46.3125rem);
+    margin-inline: auto;
+    padding-block-start: clamp(1.25rem, 1.667vw, 2rem);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .teams-player-search {
+    scroll-margin-block-start: calc(var(--club-header-mobile-bar-height) + 1.5rem);
+  }
+
+  .teams-player-search__field {
+    display: grid;
+    grid-template: "submit input" 1fr / 2.75rem minmax(0, 1fr);
+    min-height: 4rem;
+    border: 1px solid var(--ds-gray-500);
+    border-radius: 0.75rem;
+    background: var(--ds-color-surface-default);
+  }
+
+  .teams-player-search__field input {
+    grid-area: input;
+    min-width: 0;
+    padding: 0.75rem 1.25rem 0.75rem 0.375rem;
+    outline: none;
+  }
+
+  .teams-player-search__field input::placeholder {
+    color: var(--ds-gray-500);
+  }
+
+  .teams-player-search__field button {
+    display: grid;
+    grid-area: submit;
+    place-items: center end;
+    border-radius: 0.75rem;
+    cursor: pointer;
+  }
+
+  .teams-player-search__field:focus-within,
+  .teams-player-search__field button:focus-visible,
+  .teams-landing__group:focus-visible {
+    outline: 2px solid var(--ds-color-interaction-focus);
+    outline-offset: 2px;
+  }
+
+  .teams-player-search__field button:focus-visible,
+  .teams-landing__group:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .teams-landing__groups {
+    border: clamp(0.375rem, 0.75vw, 0.75rem) solid color-mix(in srgb, var(--ds-color-text-primary) 10%, transparent);
+  }
+
+  .teams-landing__groups li + li {
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .teams-landing__group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 7rem;
+    padding: 1.25rem clamp(0.875rem, 2.5vw, 2.5rem);
+    background: var(--ds-color-surface-default);
+  }
+
+  .teams-landing__group:hover {
+    background: var(--ds-brand-primary-50);
+  }
+
+  .teams-landing__group-copy {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .teams-landing__arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid color-mix(in srgb, var(--ds-color-text-primary) 20%, transparent);
+    border-radius: 50%;
+  }
+
+  .teams-landing__arrow img {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 68rem) {
+    .teams-landing__banner.ds-angled-heading {
+      --ds-angled-heading-after: 0.3125rem;
+    }
+
+    .teams-player-search {
+      scroll-margin-block-start: calc(var(--club-header-desktop-bar-height) + 1.5rem);
+    }
+
+    .teams-landing__group {
+      min-height: 10.25rem;
+      padding-block: 2rem;
+    }
+  }
+}
