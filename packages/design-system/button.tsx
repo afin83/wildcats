@@ -29,14 +29,15 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export type IconButtonProps = Omit<ButtonProps, 'children' | 'startIcon' | 'endIcon' | 'aria-label'> & {
   icon: IconProps['icon']
+  iconWeight?: IconProps['weight']
   label: string
   shape?: 'default' | 'circle'
 }
 
-export function IconButton({ icon, label, shape = 'default', ...props }: IconButtonProps) {
+export function IconButton({ icon, iconWeight = 'bold', label, shape = 'default', ...props }: IconButtonProps) {
   return (
     <Button {...props} aria-label={label} data-icon-button-shape={shape}>
-      <Icon icon={icon} weight="bold" className="ds-button-icon" />
+      <Icon icon={icon} weight={iconWeight} className="ds-button-icon" />
     </Button>
   )
 }

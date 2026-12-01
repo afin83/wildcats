@@ -4,7 +4,7 @@
   .wildcats-home {
     --home-brand: var(--ds-color-surface-brand);
     --home-dark: var(--ds-gray-800);
-    --home-accent: #d6387d;
+    --home-accent: var(--ds-club-teams-accent);
     --home-card-line: rgb(255 255 255 / 10%);
     --home-page-gutter: 1.25rem;
   }
@@ -100,10 +100,11 @@
     margin-block-start: 2rem;
   }
 
-  .wildcats-home .home-hero__actions .home-button {
+  .wildcats-home .home-hero__button {
     flex: 1;
     min-width: 0;
-    padding-inline: 0.5rem;
+    border-radius: 0.75rem;
+    corner-shape: round;
     text-align: center;
     text-wrap: balance;
   }
@@ -372,7 +373,7 @@
     letter-spacing: -0.01em;
     pointer-events: none;
     --art-fade: var(--home-dark);
-    --art-repeated: #4e098c;
+    --art-repeated: var(--ds-club-teams-lettering);
     --art-title: var(--ds-white);
     --art-title-x: 38.24%;
     --art-title-y: 21cqw;

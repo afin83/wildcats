@@ -10,6 +10,7 @@
   .ds-modal {
     --ds-modal-duration: 240ms;
     --ds-modal-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --ds-modal-sheet-padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
 
     position: fixed;
     inset: 0;
@@ -49,7 +50,7 @@
     box-sizing: border-box;
     width: var(--ds-modal-panel-width, min(100%, 32rem));
     max-height: 100%;
-    padding: var(--ds-modal-panel-padding, 1.5rem);
+    padding: var(--ds-modal-panel-padding, 2rem);
     overflow: auto;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
@@ -91,7 +92,7 @@
     --ds-modal-padding: 1rem 0 0;
     --ds-modal-align: end;
     --ds-modal-panel-width: 100%;
-    --ds-modal-panel-padding: 1.25rem max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    --ds-modal-panel-padding: var(--ds-modal-sheet-padding);
     --ds-modal-panel-radius: 1.5rem 1.5rem 0 0;
     --ds-modal-panel-opacity: 1;
     --ds-modal-panel-transform: translateY(100%);
@@ -104,6 +105,7 @@
 
   @media (width < 40rem) {
     .ds-modal[data-presentation="responsive"] {
+      --ds-modal-panel-padding: var(--ds-modal-sheet-padding);
       padding: 1rem 0 0;
     }
 
@@ -118,10 +120,6 @@
 
     .ds-modal[data-presentation="responsive"] .ds-modal__panel {
       width: 100%;
-      padding: 1.25rem;
-      padding-left: max(1.25rem, env(safe-area-inset-left));
-      padding-right: max(1.25rem, env(safe-area-inset-right));
-      padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
       border-radius: 1.5rem 1.5rem 0 0;
       opacity: 1;
       transform: translateY(100%);

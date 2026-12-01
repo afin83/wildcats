@@ -271,7 +271,7 @@ function HomeHero() {
             <span className="text-ds-club-voucher font-medium uppercase">We accept</span>
             <img src={playOnMobile} width="111" height="31" alt="Play On! Sports Vouchers" />
           </a>
-          <ButtonLink className={homeButtonClass} href={sitePages.signUp.path} appearance="inverse">{sitePages.signUp.label}</ButtonLink>
+          <ButtonLink className="home-hero__button" href={sitePages.signUp.path} appearance="inverse" size="md">Sign up today</ButtonLink>
         </div>
       </div>
       <PhotoGallery />

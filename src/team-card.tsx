@@ -1,35 +1,54 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { ImageIcon, MedalIcon } from '@phosphor-icons/react'
 import { Button, ButtonLink } from '../packages/design-system/button'
+import { Icon } from '../packages/design-system/icon'
 import facebookIcon from './assets/team-groups/facebook.png'
 import mapPin from './assets/team-groups/map-pin.svg'
-import type { Team } from './team-groups'
+import type { TeamPhoto } from './team-data'
+import type { Team, TeamMedal } from './team-groups'
 import './team-card.css'
-
-const outcomeLabels = {
-  gold: 'Gold medal',
-  silver: 'Silver medal',
-  bronze: 'Bronze medal',
-  none: 'No medal',
-}
 
 type TeamCardProps = {
   age: number
   team: Team
-  matchingPlayers?: readonly string[]
   headingLevel?: 'h2' | 'h3'
+  medal?: TeamMedal
+  photo?: TeamPhoto
 }
 
-export function TeamCard({ age, team, matchingPlayers, headingLevel: Heading = 'h2' }: TeamCardProps) {
+export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo }: TeamCardProps) {
   const headingId = useId()
+  const cardId = `team-${team.id}`
+  const card = useRef<HTMLElement>(null)
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string>()
   const venueContent = <><img src={mapPin} width="24" height="24" alt="" />{team.venue}</>
   const facebookContent = <><img src={facebookIcon} width="32" height="32" alt="" />Join the Facebook Group</>
   const facebookClass = 'team-card__facebook-button text-center'
-  const showFacebook = team.facebookHref || team.training || team.venue
+  const showFacebook = !medal && (team.facebookHref || team.training || team.venue)
+
+  useLayoutEffect(() => {
+    if (window.location.hash !== `#${cardId}`) return
+    card.current?.focus({ preventScroll: true })
+    card.current?.scrollIntoView()
+  }, [cardId])
 
   return (
-    <article className="team-card" data-division={team.division} aria-labelledby={headingId}>
+    <article ref={card} id={cardId} tabIndex={-1} className="team-card" data-division={team.division} data-medal={medal} aria-labelledby={headingId}>
+      {medal && (photo && photo.url !== failedPhotoUrl ? (
+        <img className="team-card__photo" src={photo.url} alt={photo.alt} loading="lazy" decoding="async" onError={() => setFailedPhotoUrl(photo.url)} />
+      ) : (
+        <div className="team-card__photo-placeholder">
+          <Icon icon={ImageIcon} size={40} weight="light" />
+          <p className="text-small">Team photo coming soon</p>
+        </div>
+      ))}
       <div className="team-card__main">
         <header className="team-card__heading">
+          {medal && (
+            <p className="team-card__medal text-ds-small font-bold">
+              <Icon icon={MedalIcon} size={20} /> <span><span className="capitalize">{medal}</span> medal</span>
+            </p>
+          )}
           <Heading id={headingId} className="font-club-display text-ds-club-card-title font-bold uppercase @max-[34rem]/team-card:text-ds-club-age">
             {team.name} <span className="font-light">U{age} {team.division}</span>
           </Heading>
@@ -37,10 +56,9 @@ export function TeamCard({ age, team, matchingPlayers, headingLevel: Heading = '
             <div className="grid gap-1 text-body">
               <p>Coach: <strong>{team.coach}</strong></p>
               {team.assistantCoach && <p>Assistant coach: <strong>{team.assistantCoach}</strong></p>}
-              {team.training && <p>Training: <strong>{team.training}</strong></p>}
-              {team.outcome && <p>Season result: <strong>{outcomeLabels[team.outcome]}</strong></p>}
+              {!medal && team.training && <p>Training: <strong>{team.training}</strong></p>}
             </div>
-            {team.venue && (team.venueHref ? (
+            {!medal && team.venue && (team.venueHref ? (
               <a className="team-card__venue text-ds-body font-bold" href={team.venueHref}>{venueContent}</a>
             ) : (
               <span className="team-card__venue text-ds-body font-bold">{venueContent}</span>
@@ -49,7 +67,7 @@ export function TeamCard({ age, team, matchingPlayers, headingLevel: Heading = '
         </header>
         <ul className="team-card__players" role="list" aria-label="Players">
           {team.players.map((player, index) => (
-            <li key={`${index}-${player}`} className="team-card__player text-ds-body font-bold" data-match={matchingPlayers?.includes(player) || undefined}>
+            <li key={`${index}-${player}`} className="team-card__player text-ds-body font-bold">
               {player}
             </li>
           ))}

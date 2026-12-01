@@ -221,7 +221,7 @@ export function CustomSelect({ name, form, label, options, placeholder = 'Select
         onInvalid={event => {
           event.preventDefault()
           const proxy = event.currentTarget
-          validation.reveal(proxy)
+          validation.revealInvalid(proxy)
           const firstInvalid = proxy.form && Array.from(proxy.form.elements).find(element => element.matches('input:invalid, select:invalid, textarea:invalid'))
           if (!firstInvalid || firstInvalid === proxy) triggerRef.current?.focus()
         }}

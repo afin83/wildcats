@@ -2,8 +2,8 @@
   --concept-pencil-color: var(--ds-color-interaction-on-primary);
   --concept-drawing-width: 76rem;
   display: grid;
+  flex: 1;
   place-items: center;
-  min-height: 100svh;
   padding: clamp(0.5rem, 3vw, 2.5rem);
   background: var(--ds-color-surface-brand);
 }

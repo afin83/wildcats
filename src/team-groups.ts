@@ -7,7 +7,14 @@ export type TeamSeason = {
 }
 
 export type TeamDivision = 'Boys' | 'Girls' | 'Mixed'
-export type TeamOutcome = 'gold' | 'silver' | 'bronze' | 'none'
+export type DivisionFilter = TeamDivision | 'All'
+
+export function getTeamDivisions(teams: readonly { division: TeamDivision }[]) {
+  const divisions: readonly TeamDivision[] = ['Boys', 'Girls', 'Mixed']
+  return divisions.filter(division => teams.some(team => team.division === division))
+}
+export type TeamMedal = 'gold' | 'silver' | 'bronze'
+export type TeamOutcome = TeamMedal | 'none'
 export type Team = {
   id: string
   name: string
@@ -35,6 +42,11 @@ export const teamGroups: readonly TeamGroup[] = [
 
 export function teamGroupPath(age: number, season?: string) {
   const path = `${sitePages.teams.path}/under-${age}s`
+  return season ? `${path}?${new URLSearchParams({ season })}` : path
+}
+
+export function hallOfFamePath(age?: number, season?: string) {
+  const path = age === undefined ? sitePages.hallOfFame.path : `${sitePages.hallOfFame.path}/under-${age}s`
   return season ? `${path}?${new URLSearchParams({ season })}` : path
 }
 

@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
-import { Button, IconButton } from '../packages/design-system/button'
+import { Button, ButtonLink, IconButton } from '../packages/design-system/button'
+import { Celebration } from '../packages/design-system/celebration'
 import { Checkbox, DateOfBirthInput, NativeSelect, PhoneInput, RadioGroup, TextArea, TextInput } from '../packages/design-system/form-controls'
 import { InfoIcon, PlusIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
@@ -9,14 +10,15 @@ import { teamGroups } from './team-groups'
 import './registration-page.css'
 
 const titles = ['Become a Wildcat', 'Player details', 'Parent/Guardian', 'Review your details'] as const
-type Step = 0 | 1 | 2 | 3
+type Step = 0 | 1 | 2 | 3 | 4
 const juniorClub = 'Played junior club basketball'
 const experiences = ['New to basketball', 'Played socially or at school', juniorClub]
 const categories = [{ label: 'Boys', value: 'Boys' }, { label: 'Girls', value: 'Girls' }] as const
-const mobilePattern = String.raw`(?:04|\+61[ \-]?4)(?:[ \-]?[0-9]){8}`
+const mobilePattern = String.raw`(?:0[ \-]*4|\+?61[ \-]*4)(?:[ \-]*[0-9]){8}`
 const namePattern = String.raw`.*\S.*`
 const dateFormatter = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const competitionDateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' })
+const juniorAgeLimit = Math.max(...teamGroups.map(({ age }) => age))
 
 const emptyGuardian = { firstName: '', lastName: '', email: '', mobile: '', notes: '' }
 const emptyPlayer = {
@@ -43,19 +45,19 @@ function competitionAgeGroup(birthDate: string, year: number) {
   return { age, group, label: group ? `Under ${group.age}’s` : 'Outside junior age groups' }
 }
 
-function CompetitionAgeGroup({ birthDate, year }: { birthDate: string; year: number }) {
+function CompetitionAgeGroup({ result, year }: { result: ReturnType<typeof competitionAgeGroup>; year: number }) {
   const [open, setOpen] = useState(false)
   const dialogId = useId()
-  const result = competitionAgeGroup(birthDate, year)
 
   return (
     <>
       <div className="registration-age">
-        <p className="text-ds-body font-bold" aria-live="polite">Competition age group: {result?.label ?? '–'}</p>
+        <p className="text-body" aria-live="polite">Competition age group: <strong>{result?.label ?? '–'}</strong></p>
         {result && (
           <IconButton
             className="registration-age__info"
             icon={InfoIcon}
+            iconWeight="regular"
             label="How the competition age group is calculated"
             variant="text"
             shape="circle"
@@ -85,8 +87,16 @@ function CompetitionAgeGroup({ birthDate, year }: { birthDate: string; year: num
   )
 }
 
-function textField(value: string, update: (value: string) => void) {
-  return { value, onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => update(event.currentTarget.value) }
+function textField(name: string, value: string, update: (value: string) => void) {
+  return { name, value, onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => update(event.currentTarget.value) }
+}
+
+function playerFieldName(id: number, field: keyof typeof emptyPlayer) {
+  return `player-${id}-${field}`
+}
+
+function mobileDigits(value: string) {
+  return value.replace(/\D/g, '')
 }
 
 function RegistrationIntro({ start }: { start: () => void }) {
@@ -116,12 +126,16 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
   year: number
   multiple: boolean
   index: number
-  update: (player: Player) => void
+  update: (details: Partial<typeof emptyPlayer>) => void
   remove: () => void
 }) {
   const title = `Player ${index + 1}`
   const titleId = `registration-player-${player.id}`
-  const field = (name: keyof typeof emptyPlayer) => textField(player[name], value => update({ ...player, [name]: value }))
+  const autofillSection = `section-player${player.id}`
+  const ageGroup = competitionAgeGroup(player.birthDate, year)
+  const earliestBirthDate = `${year - juniorAgeLimit + 1}-01-01`
+  const ageError = ageGroup && !ageGroup.group ? 'This player is too old for the Wildcats junior competition.' : undefined
+  const field = (name: keyof typeof emptyPlayer) => textField(playerFieldName(player.id, name), player[name], value => update({ [name]: value }))
   return (
     <div className="registration-fields registration-player" role={multiple ? 'group' : undefined} aria-labelledby={multiple ? titleId : undefined}>
       {multiple && (
@@ -130,13 +144,13 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
           <Button variant="tonal" size="sm" aria-label={`Remove ${title.toLowerCase()}`} onClick={remove}>Remove</Button>
         </div>
       )}
-      <TextInput label="Player first name" id={`${titleId}-first-name`} required pattern={namePattern} {...field('firstName')} />
-      <TextInput label="Player last name" required pattern={namePattern} {...field('lastName')} />
+      <TextInput label="Player first name" id={`${titleId}-first-name`} autoComplete={`${autofillSection} given-name`} required pattern={namePattern} {...field('firstName')} />
+      <TextInput label="Player last name" autoComplete={`${autofillSection} family-name`} required pattern={namePattern} {...field('lastName')} />
       <div className="registration-birth-date">
-        <DateOfBirthInput required {...field('birthDate')} />
-        <CompetitionAgeGroup birthDate={player.birthDate} year={year} />
+        <DateOfBirthInput autoComplete={`${autofillSection} bday`} required min={earliestBirthDate} error={ageError} {...field('birthDate')} />
+        <CompetitionAgeGroup result={ageGroup} year={year} />
       </div>
-      <RadioGroup label="Team category" name={`category-${player.id}`} options={categories} variant="boxed" value={player.category} onValueChange={category => update({ ...player, category })} required />
+      <RadioGroup label="Team category" name={playerFieldName(player.id, 'category')} options={categories} variant="boxed" value={player.category} onValueChange={category => update({ category })} required />
       <NativeSelect label="Basketball experience" required {...field('experience')}>
         <option value="">Please select</option>
         {experiences.map(experience => <option key={experience}>{experience}</option>)}
@@ -154,14 +168,22 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
   )
 }
 
-function GuardianFields({ guardian, update }: { guardian: Guardian; update: (guardian: Guardian) => void }) {
-  const field = (name: keyof Guardian) => textField(guardian[name], value => update({ ...guardian, [name]: value }))
+function GuardianFields({ guardian, update }: { guardian: Guardian; update: (details: Partial<Guardian>) => void }) {
+  const field = (name: keyof Guardian) => textField(`guardian-${name}`, guardian[name], value => update({ [name]: value }))
   return (
     <div className="registration-fields">
       <TextInput label="First name" autoComplete="section-guardian given-name" required pattern={namePattern} {...field('firstName')} />
       <TextInput label="Last name" autoComplete="section-guardian family-name" required pattern={namePattern} {...field('lastName')} />
       <TextInput label="Email address" type="email" autoComplete="section-guardian email" required {...field('email')} />
-      <PhoneInput label="Mobile number" autoComplete="section-guardian tel" required pattern={mobilePattern} patternError="Enter an Australian mobile number, such as 0412 345 678." {...field('mobile')} />
+      <PhoneInput
+        label="Mobile number"
+        autoComplete="section-guardian tel"
+        inputMode="numeric"
+        required
+        pattern={mobilePattern}
+        patternError="Enter an Australian mobile number, such as 0412345678."
+        {...textField('guardian-mobile', guardian.mobile, value => update({ mobile: mobileDigits(value) }))}
+      />
       <TextArea label={<>Anything else we should know? <span className="font-normal">(Optional)</span></>} {...field('notes')} />
     </div>
   )
@@ -200,7 +222,6 @@ export function RegistrationPage() {
   const [players, setPlayers] = useState<Player[]>([{ ...emptyPlayer, id: 1 }])
   const [guardian, setGuardian] = useState(emptyGuardian)
   const [acknowledged, setAcknowledged] = useState(false)
-  const [previewComplete, setPreviewComplete] = useState(false)
   const [editing, setEditing] = useState(false)
   const [year] = useState(competitionYear)
   const nextPlayerId = useRef(2)
@@ -222,7 +243,6 @@ export function RegistrationPage() {
   function goTo(next: Step, playerId?: number) {
     pendingFocus.current = playerId ? `registration-player-${playerId}-first-name` : 'heading'
     setStep({ step: next, direction: next > step ? 'forward' : 'backward' })
-    setPreviewComplete(false)
   }
 
   function addPlayer() {
@@ -241,8 +261,26 @@ export function RegistrationPage() {
   function advance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (step === 3) {
-      setPreviewComplete(true)
+      goTo(4)
       return
+    }
+    // Read browser-filled values even if the browser did not emit a change event.
+    const data = new FormData(event.currentTarget)
+    if (step === 1) {
+      setPlayers(current => current.map(player => ({
+        ...player,
+        firstName: String(data.get(playerFieldName(player.id, 'firstName')) ?? player.firstName),
+        lastName: String(data.get(playerFieldName(player.id, 'lastName')) ?? player.lastName),
+        birthDate: String(data.get(playerFieldName(player.id, 'birthDate')) ?? player.birthDate),
+      })))
+    } else if (step === 2) {
+      setGuardian(current => ({
+        ...current,
+        firstName: String(data.get('guardian-firstName') ?? current.firstName),
+        lastName: String(data.get('guardian-lastName') ?? current.lastName),
+        email: String(data.get('guardian-email') ?? current.email),
+        mobile: mobileDigits(String(data.get('guardian-mobile') ?? current.mobile)),
+      }))
     }
     goTo(step === 1 && !editing ? 2 : 3)
     setEditing(false)
@@ -251,6 +289,18 @@ export function RegistrationPage() {
   function edit(next: 1 | 2, playerId?: number) {
     setEditing(true)
     goTo(next, playerId)
+  }
+
+  if (step === 4) {
+    return (
+      <section className="registration-page registration-complete" aria-labelledby="registration-complete-title">
+        <Celebration />
+        <h1 id="registration-complete-title" ref={heading} tabIndex={-1} className="font-club-display text-ds-club-callout sm:text-ds-club-section font-bold uppercase">Success! Your request has been sent</h1>
+        <p className="registration-complete__message text-body">Keep an eye on your inbox. We’ve sent you a confirmation email and will be in touch soon to let you know what to expect next.</p>
+        <p className="registration-complete__message text-small text-muted">This is a preview. Your details stay on this page.</p>
+        <ButtonLink href="/">Back to home</ButtonLink>
+      </section>
+    )
   }
 
   return (
@@ -267,7 +317,7 @@ export function RegistrationPage() {
         </div>
       </header>
       {step === 0 ? <RegistrationIntro start={() => goTo(1)} /> : (
-        <form className="registration-form" onSubmit={advance}>
+        <form className="registration-form" autoComplete="on" onSubmit={advance}>
           {step === 1 && (
             <>
               {players.map((player, index) => (
@@ -277,7 +327,7 @@ export function RegistrationPage() {
                   year={year}
                   index={index}
                   multiple={players.length > 1}
-                  update={updated => setPlayers(current => current.map(item => item.id === updated.id ? updated : item))}
+                  update={details => setPlayers(current => current.map(item => item.id === player.id ? { ...item, ...details } : item))}
                   remove={() => removePlayer(player.id, index)}
                 />
               ))}
@@ -287,7 +337,7 @@ export function RegistrationPage() {
               </div>
             </>
           )}
-          {step === 2 && <GuardianFields guardian={guardian} update={setGuardian} />}
+          {step === 2 && <GuardianFields guardian={guardian} update={details => setGuardian(current => ({ ...current, ...details }))} />}
           {step === 3 && (
             <div className="registration-review-sections">
               {players.map((player, index) => (
@@ -318,23 +368,15 @@ export function RegistrationPage() {
                 ]}
                 notes={guardian.notes}
               />
-              <Checkbox label="I understand that expressing interest doesn’t guarantee a team place." required checked={acknowledged} onChange={event => {
-                setAcknowledged(event.currentTarget.checked)
-                setPreviewComplete(false)
-              }} />
+              <Checkbox label="I understand that expressing interest doesn’t guarantee a team place." name="acknowledged" required checked={acknowledged} onChange={event => setAcknowledged(event.currentTarget.checked)} />
             </div>
           )}
           <div className="registration-actions">
             {step === 1 && <Button variant="tonal" onClick={() => goTo(0)}>Back</Button>}
             {step === 2 && !editing && <Button variant="tonal" onClick={() => goTo(1)}>Back</Button>}
             {step === 3 && <Button variant="tonal" onClick={() => goTo(2)}>Back</Button>}
-            <Button type="submit">{step === 3 ? 'Submit interest' : editing ? 'Save and review' : 'Next'}</Button>
+            <Button type="submit">{step === 3 ? 'Submit' : editing ? 'Save and review' : 'Next'}</Button>
           </div>
-          {step === 3 && (
-            <div role="status" className="registration-status text-body">
-              {previewComplete && 'Preview complete. Your details stay on this page and haven’t been sent to the club.'}
-            </div>
-          )}
         </form>
       )}
     </div>

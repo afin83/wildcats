@@ -1,0 +1,122 @@
+@layer theme, base, components, utilities;
+
+@import "./tokens.css";
+
+@layer components {
+  .ds-celebration {
+    --celebration-width: min(100vw - 2rem, 42rem);
+    --celebration-height: clamp(26rem, 46vw, 34rem);
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 7rem;
+    block-size: 7rem;
+  }
+
+  .ds-celebration__badge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
+    border-radius: 50%;
+    background: var(--ds-color-interaction-primary);
+    color: var(--ds-color-interaction-primary-foreground);
+    box-shadow: 0 0 0 0.625rem var(--ds-brand-primary-100);
+  }
+
+  .ds-celebration__burst {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-celebration[data-playing] .ds-celebration__badge {
+      animation: ds-celebration-check-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ds-celebration__burst {
+      display: block;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      inline-size: var(--celebration-width);
+      block-size: var(--celebration-height);
+      overflow: clip;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .ds-celebration__confetti {
+      --confetti-angle: calc(12deg + var(--confetti-index) * 137.5deg);
+      --starburst-angle: calc(var(--confetti-angle) + var(--starburst-angle-offset, 0deg));
+      --starburst-radius: calc((min(var(--celebration-width), var(--celebration-height)) / 2 - 1.25rem) * var(--starburst-spread) * var(--starburst-reach-scale, 1));
+      --starburst-distance: var(--starburst-radius);
+      --starburst-delay: calc(45ms + var(--starburst-offset, 0ms));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      inline-size: calc(0.375rem * var(--starburst-size));
+      block-size: calc(0.6875rem * var(--starburst-size));
+      border-radius: 0.125rem;
+      background: var(--ds-brand-primary-500);
+      translate: -50% -50%;
+      animation:
+        ds-celebration-starburst var(--starburst-duration) var(--starburst-delay) var(--starburst-easing) both,
+        ds-celebration-starburst-opacity calc(var(--starburst-duration) * var(--starburst-fade)) var(--starburst-delay) linear both;
+    }
+
+    .ds-celebration__confetti:nth-child(even) {
+      --starburst-distance: calc(var(--starburst-radius) * 0.77);
+      --starburst-offset: var(--starburst-stagger);
+      background: var(--ds-pink-500);
+    }
+
+    .ds-celebration__confetti:nth-child(3n) {
+      --starburst-offset: calc(2 * var(--starburst-stagger));
+      border-radius: 50%;
+      block-size: calc(0.375rem * var(--starburst-size));
+      background: var(--ds-brand-primary-400);
+    }
+
+    .ds-celebration__confetti:nth-child(5n) {
+      --starburst-offset: calc(3 * var(--starburst-stagger));
+      background: var(--ds-amber-400);
+    }
+  }
+
+  @keyframes ds-celebration-check-in {
+    from {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+
+    65% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes ds-celebration-starburst {
+    from {
+      transform: rotate(var(--starburst-angle)) translateX(2.5rem) rotate(0deg);
+    }
+
+    to {
+      transform: rotate(var(--starburst-angle)) translateX(var(--starburst-distance)) rotate(145deg);
+    }
+  }
+
+  @keyframes ds-celebration-starburst-opacity {
+    from {
+      opacity: 0;
+    }
+
+    28% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+}

@@ -2,19 +2,21 @@ import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 're
 import { createRoot } from 'react-dom/client'
 import { PageHeading } from '../packages/design-system/page-heading'
 import { Footer } from './footer'
+import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
 import { NewToBasketball } from './new-to-basketball'
 import { RegistrationPage } from './registration-page'
 import { sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
-import { teamGroupPath, teamGroups } from './team-groups'
+import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
 import { TeamsLandingPage } from './teams-landing-page'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
 const pages = Object.values(sitePages)
 const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
-const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...groupsByPath.keys()])
+const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))
+const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
 const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
 
@@ -33,18 +35,20 @@ function App() {
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
   const teamGroup = groupsByPath.get(path)
+  const hallAge = hallGroupsByPath.get(path)
+  const isHallOfFame = page === sitePages.hallOfFame || hallAge !== undefined
   const seasonId = new URLSearchParams(search).get('season')
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? (teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
-  const navigate = useCallback((destination: string | URL) => {
+  const title = concept?.title ?? page?.title ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
     const scrollOnTeamReady = groupsByPath.has(readLocation().path) && groupsByPath.has(url.pathname)
     window.history.pushState(null, '', destination)
     setLocation({ ...readLocation(), scrollOnTeamReady })
-    if (!scrollOnTeamReady) window.scrollTo(0, 0)
+    if (!scrollOnTeamReady && !preserveScroll) window.scrollTo(0, 0)
   }, [])
 
   useEffect(() => {
@@ -76,36 +80,38 @@ function App() {
     }
   }, [navigate])
 
-  if (concept) {
-    return (
-      <Suspense fallback={<main className="min-h-screen bg-surface-brand" aria-busy="true" />}>
-        <FeatureConcept key={path} concept={concept} />
-      </Suspense>
-    )
-  }
-
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-ui text-ink">
-      <Header currentPath={path} appearance={isHome || isTeamsLanding || isRegistration || teamGroup ? 'primary' : 'white'} />
-      <main className="flex-1 bg-surface">
-        {isHome ? (
-          <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
-            <HomePage />
-          </Suspense>
-        ) : teamGroup ? (
-          <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
-        ) : isTeamsLanding ? (
-          <TeamsLandingPage />
-        ) : isRegistration ? (
-          <RegistrationPage />
-        ) : (
-          <>
-            <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
-            {page === sitePages.newToBasketball && <NewToBasketball />}
-          </>
-        )}
-      </main>
-      <Footer homeLayout={isHome || isTeamsLanding || isRegistration || Boolean(teamGroup)} />
+      <Header currentPath={path} />
+      {concept ? (
+        <Suspense fallback={<main className="flex-1 bg-surface-brand" aria-busy="true" />}>
+          <FeatureConcept key={path} concept={concept} />
+        </Suspense>
+      ) : (
+        <>
+          <main className={isHallOfFame ? 'flex-1' : 'flex-1 bg-surface'} data-hall-of-fame={isHallOfFame || undefined}>
+            {isHome ? (
+              <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
+                <HomePage />
+              </Suspense>
+            ) : teamGroup ? (
+              <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
+            ) : isTeamsLanding ? (
+              <TeamsLandingPage seasonId={seasonId} onSeasonChange={season => navigate(`${sitePages.teams.path}?${new URLSearchParams({ season })}`, true)} />
+            ) : isHallOfFame ? (
+              <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
+            ) : isRegistration ? (
+              <RegistrationPage />
+            ) : (
+              <>
+                <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
+                {page === sitePages.newToBasketball && <NewToBasketball />}
+              </>
+            )}
+          </main>
+          <Footer homeLayout={isHome || isTeamsLanding || isHallOfFame || isRegistration || Boolean(teamGroup)} />
+        </>
+      )}
     </div>
   )
 }

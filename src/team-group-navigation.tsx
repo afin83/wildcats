@@ -9,13 +9,15 @@ import '../packages/design-system/form-controls.css'
 type TeamGroupNavigationProps = {
   age: number
   season: TeamSeason
+  groupPath?: (age: number, season: string) => string
+  isGroupDisabled?: (age: number) => boolean
 }
 
 function isNavigationClick(event: MouseEvent<HTMLAnchorElement>) {
   return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
-export function TeamGroupNavigation({ age, season, seasons }: TeamGroupNavigationProps & { seasons: TeamSeason[] }) {
+export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGroupPath, isGroupDisabled }: TeamGroupNavigationProps & { seasons: TeamSeason[] }) {
   const [drawer, setDrawer] = useState<'Season' | 'Teams'>('Season')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerId = useId()
@@ -32,10 +34,10 @@ export function TeamGroupNavigation({ age, season, seasons }: TeamGroupNavigatio
   }, [])
 
   const seasonOptions = seasons.map(({ id, label }) => ({
-    label, href: teamGroupPath(age, id), current: id === season.id,
+    label, href: groupPath(age, id), current: id === season.id, disabled: false,
   }))
   const groupOptions = teamGroups.map(group => ({
-    label: `Under ${group.age}s`, href: teamGroupPath(group.age, season.id), current: group.age === age,
+    label: `Under ${group.age}s`, href: groupPath(group.age, season.id), current: group.age === age, disabled: isGroupDisabled?.(group.age),
   }))
 
   return (
@@ -85,8 +87,9 @@ export function TeamGroupNavigation({ age, season, seasons }: TeamGroupNavigatio
         <ul className="ds-select__drawer-options">
           {(drawer === 'Season' ? seasonOptions : groupOptions).map(option => (
             <li key={option.href}>
-              <a className="ds-select__option text-body" href={option.href} aria-current={option.current ? 'true' : undefined}
-                onClick={event => { if (isNavigationClick(event)) setDrawerOpen(false) }}>
+              <a className="ds-select__option text-body" href={option.disabled ? undefined : option.href} role={option.disabled ? 'link' : undefined}
+                aria-disabled={option.disabled || undefined} aria-current={option.current ? 'true' : undefined}
+                onClick={option.disabled ? undefined : event => { if (isNavigationClick(event)) setDrawerOpen(false) }}>
                 {option.label}
                 {option.current && <Icon icon={CheckIcon} weight="bold" size={20} />}
               </a>
@@ -98,21 +101,25 @@ export function TeamGroupNavigation({ age, season, seasons }: TeamGroupNavigatio
   )
 }
 
-export function TeamGroupSidebar({ age, season }: TeamGroupNavigationProps) {
+export function TeamGroupSidebar({ age, season, groupPath = teamGroupPath, isGroupDisabled }: TeamGroupNavigationProps) {
   return (
     <aside className="team-group-sidebar">
       <nav aria-labelledby="team-group-sidebar-title">
         <h2 id="team-group-sidebar-title" className="team-group-section-title text-ds-club-section-wide">Teams</h2>
         <p className="text-caption">{season.label}</p>
         <ul className="team-group-sidebar__links text-ds-club-nav">
-          {teamGroups.map(group => (
-            <li key={group.age}>
-              <a href={teamGroupPath(group.age, season.id)} aria-current={group.age === age ? 'page' : undefined}>
-                <Icon icon={CaretRightIcon} size={20} weight="bold" />
-                <span>Under <strong className="font-bold">{group.age}s</strong></span>
-              </a>
-            </li>
-          ))}
+          {teamGroups.map(group => {
+            const disabled = isGroupDisabled?.(group.age)
+            return (
+              <li key={group.age}>
+                <a href={disabled ? undefined : groupPath(group.age, season.id)} role={disabled ? 'link' : undefined}
+                  aria-disabled={disabled || undefined} aria-current={group.age === age ? 'page' : undefined}>
+                  <Icon icon={CaretRightIcon} size={20} weight="bold" />
+                  <span>Under <strong className="font-bold">{group.age}s</strong></span>
+                </a>
+              </li>
+            )
+          })}
         </ul>
       </nav>
     </aside>

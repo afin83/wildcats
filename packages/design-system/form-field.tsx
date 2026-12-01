@@ -1,5 +1,5 @@
 import { WarningCircleIcon } from '@phosphor-icons/react'
-import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './icon'
 import './form-controls.css'
 
@@ -54,10 +54,13 @@ type Validatable = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 export function useNativeValidation(patternError?: string) {
   const [target, setTarget] = useState<Validatable | null>(null)
   const [message, setMessage] = useState('')
+  const showRequired = useRef(false)
 
   function readMessage(control: Validatable) {
-    if (!control.willValidate || control.validity.valid) return ''
-    return (control.validity.patternMismatch && patternError) || control.validationMessage
+    const { valueMissing, valid, patternMismatch } = control.validity
+    if (!control.willValidate || !valueMissing) showRequired.current = false
+    if (!control.willValidate || valid || (valueMissing && !showRequired.current)) return ''
+    return (patternMismatch && patternError) || control.validationMessage
   }
 
   useLayoutEffect(() => {
@@ -70,6 +73,7 @@ export function useNativeValidation(patternError?: string) {
     const form = target?.form
     if (!form) return
     const reset = () => {
+      showRequired.current = false
       setTarget(null)
       setMessage('')
     }
@@ -85,6 +89,10 @@ export function useNativeValidation(patternError?: string) {
   return {
     message,
     reveal,
+    revealInvalid(control: Validatable) {
+      showRequired.current = control.validity.valueMissing
+      reveal(control)
+    },
     update(control: Validatable) {
       if (target) reveal(control)
     },

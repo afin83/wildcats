@@ -1,12 +1,14 @@
 import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Button, ButtonLink, ButtonSummary, IconButton, type ButtonAppearance } from '../packages/design-system/button'
 import {
   ArrowLeftIcon, BasketballIcon, CaretDownIcon, CaretRightIcon, CurrencyCircleDollarIcon, DribbbleLogoIcon,
   EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { CourtBasketballIcon, HouseIcon, MapPinIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
+import { CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
+import { PlayerSearchDialog } from './player-search'
 import { sitePages } from './site-pages'
 import './header.css'
 
@@ -67,7 +69,10 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   const back = useRef<HTMLButtonElement>(null)
   const menuButtons = useRef<Partial<Record<MenuName, HTMLButtonElement | null>>>({})
   const [menu, setMenu] = useState<MenuName | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
   const dialogId = useId()
+  const searchDialogId = `${dialogId}-search`
+  const hallOfFame = sitePages.hallOfFame.path
   const homeHref = navigationOrigin + home.path
   const joinHref = navigationOrigin + sitePages.signUp.path
   const navAppearance = appearance === 'primary' ? 'inverse' : 'default'
@@ -78,6 +83,12 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   function openDrawer() {
     setMenu(null)
     drawer.current?.showModal()
+  }
+
+  function openSearch(event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus({ preventScroll: true })
+    // Open and focus during the tap so mobile browsers can show the keyboard.
+    flushSync(() => setSearchOpen(true))
   }
 
   function closeForNavigation(event: MouseEvent<HTMLAnchorElement>) {
@@ -131,13 +142,17 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} renderLink={link => menuLink(link, 'regular')} />
             {desktopLink(costs)}
             {desktopLink(uniforms)}
+            <IconButton icon={MagnifyingGlassIcon} label="Search site and players" appearance={navAppearance} variant="text" size="sm"
+              aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
           </div>
           <div className="club-header__secondary-links">
             <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
             {desktopLink(contact)}
           </div>
         </nav>
-        <ButtonLink className="club-header__signup @min-[68rem]/club-header:text-ds-club-action" href={joinHref} appearance={navAppearance} size="md">Sign up</ButtonLink>
+        <ButtonLink className="club-header__signup" href={joinHref} appearance={navAppearance} size="sm">Sign up</ButtonLink>
+        <IconButton className="club-header__mobile-search" appearance={navAppearance} variant="outline" size="md" icon={MagnifyingGlassIcon}
+          label="Search site and players" aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
         <IconButton className="club-header__menu-toggle" appearance={navAppearance} variant="outline" size="md" icon={ListIcon} label="Open navigation" aria-haspopup="dialog" aria-controls={dialogId} onClick={openDrawer} />
       </div>
       <dialog id={dialogId} ref={drawer} aria-label="Site navigation" className="club-header__drawer" data-theme="light" onClick={event => {
@@ -172,6 +187,8 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
           <a href={joinHref} className="club-header__drawer-signup text-ds-body font-bold" onClick={closeForNavigation}>{sitePages.signUp.label}</a>
         </div>
       </dialog>
+      <PlayerSearchDialog id={searchDialogId} open={searchOpen} onClose={() => setSearchOpen(false)} scope="global"
+        hallOfFame={currentPath === hallOfFame || currentPath.startsWith(`${hallOfFame}/`)} />
     </header>
   )
 }

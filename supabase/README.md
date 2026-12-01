@@ -12,6 +12,12 @@ Use the Supabase Dashboard as a club admin. Select `wildcats_private` in the Tab
 - Add each season’s teams to `team_entries` and link the players in `roster_memberships`. Reuse each player’s `players.id` across teams and seasons. Confirm identity before reusing a player record that has a similar name. When a player leaves a team mid-season, set `left_on` to their final day on the roster to preserve their history. `display_order` controls the order of team cards and player names.
 - After confirming the season roster, insert one row in `finals_results` with the team entry ID and `gold`, `silver`, `bronze` or a null medal for a confirmed no-medal finish. Leave the row absent while the outcome is unknown. Recording a medal snapshots the season roster as `medal_recipients`. Changing the medal colour preserves the credits, clearing the medal removes the credits, and later roster edits leave the snapshot intact.
 
+### Hall of Fame photos
+
+Upload approved public images through Dashboard Storage to the `hall-of-fame-photos` bucket. Use a path such as `winter-2026/<team-entry-id>/team-photo.jpg` and enter the relative path and descriptive alt text in `finals_results.photo_path` and `finals_results.photo_alt_text` for that entry. Use a new filename when replacing an image so browsers fetch the new version. To withdraw a photo, clear both fields and remove the file from Storage.
+
+When moving to the club project, copy the Hall of Fame images through Storage too, preserving their object paths so the restored finals records can resolve them.
+
 ## Moving to the club project
 
 1. Create a new project in the club-owned Supabase organisation. Enable the Data API and leave automatic API grants off.

@@ -57,6 +57,13 @@
     display: block;
   }
 
+  .ds-field__control[type="date"] {
+    /* iOS can size a native date input wider than its padded border box. */
+    -webkit-appearance: none;
+    appearance: none;
+    max-inline-size: 100%;
+  }
+
   .ds-field__control::placeholder,
   .ds-field__select-control:has(> option[value=""]:checked),
   .ds-field__select-trigger[data-placeholder] {

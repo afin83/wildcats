@@ -1,5 +1,5 @@
 import { XIcon } from '@phosphor-icons/react'
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { IconButton } from './button'
 import './modal.css'
 
@@ -8,12 +8,14 @@ export type ModalProps = {
   open: boolean
   onClose: () => void
   title: string
+  className?: string
+  initialFocusRef?: RefObject<HTMLElement | null>
   presentation?: 'responsive' | 'sheet'
   children: ReactNode
   actions?: ReactNode
 }
 
-export function Modal({ id, open, onClose, title, presentation = 'responsive', children, actions }: ModalProps) {
+export function Modal({ id, open, onClose, title, className, initialFocusRef, presentation = 'responsive', children, actions }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -32,6 +34,7 @@ export function Modal({ id, open, onClose, title, presentation = 'responsive', c
       if (!dialog.open) {
         delete dialog.dataset.visible
         dialog.showModal()
+        initialFocusRef?.current?.focus({ preventScroll: true })
         // Establish the starting position before triggering the entrance transition.
         panel.getBoundingClientRect()
       }
@@ -51,13 +54,13 @@ export function Modal({ id, open, onClose, title, presentation = 'responsive', c
       })
       return () => { interrupted = true }
     }
-  }, [open])
+  }, [open, initialFocusRef])
 
   return (
     <dialog
       ref={dialogRef}
       id={id}
-      className="ds-modal"
+      className={['ds-modal', className].filter(Boolean).join(' ')}
       data-presentation={presentation}
       aria-labelledby={titleId}
       onCancel={event => {

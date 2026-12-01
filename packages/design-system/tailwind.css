@@ -124,6 +124,8 @@
   --text-ds-angled-heading--line-height: 0.84;
   --text-ds-angled-banner: clamp(2.5rem, 15cqi, 6rem);
   --text-ds-angled-banner--line-height: 1;
+  --text-ds-angled-banner-stacked: clamp(3.375rem, 20.5cqi, 8.25rem);
+  --text-ds-angled-banner-stacked--line-height: 1;
   --text-ds-angled-banner-wide: clamp(6rem, 13.021cqi, 15.625rem);
   --text-ds-angled-banner-wide--line-height: 1;
   --text-ds-club-nav: 1.25rem;

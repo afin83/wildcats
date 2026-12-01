@@ -73,13 +73,14 @@
   }
 
   .club-header .club-header__signup {
+    display: none;
     border-radius: 0.75rem;
     corner-shape: round;
     text-align: center;
     white-space: nowrap;
   }
 
-  .club-header .club-header__menu-toggle::after {
+  .club-header :is(.club-header__menu-toggle, .club-header__mobile-search)::after {
     opacity: 0.28;
   }
 
@@ -330,11 +331,10 @@
     }
 
     .club-header .club-header__signup {
-      min-height: 3rem;
-      padding-inline: 1.5rem;
+      display: inline-flex;
     }
 
-    .club-header .club-header__menu-toggle {
+    .club-header :is(.club-header__menu-toggle, .club-header__mobile-search) {
       display: none;
     }
   }

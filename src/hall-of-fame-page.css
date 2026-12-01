@@ -1,0 +1,77 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  main[data-hall-of-fame],
+  .teams-landing[data-theme="dark"],
+  .team-group-page[data-theme="dark"],
+  .teams-landing[data-theme="dark"] .teams-landing__group {
+    background: var(--ds-gray-800);
+    color: var(--ds-white);
+  }
+
+  .team-group-page[data-theme="dark"] {
+    --team-group-ink: var(--ds-color-text-primary);
+    --team-group-border: var(--ds-color-border-subtle);
+    --team-group-grey: var(--ds-color-surface-overlay);
+  }
+
+  .teams-landing[data-theme="dark"] .teams-landing__banner,
+  .team-group-page[data-theme="dark"] .team-group-pattern {
+    --ds-angled-heading-context: var(--ds-club-teams-lettering);
+    --ds-angled-heading-accent: var(--ds-white);
+  }
+
+  .teams-landing[data-theme="dark"] .teams-landing__group[href]:hover {
+    background: var(--ds-color-surface-overlay);
+  }
+
+  :is(.teams-landing__group, .team-group-sidebar__links a)[aria-disabled="true"] {
+    opacity: 0.6;
+  }
+
+  .teams-landing[data-theme="dark"] .teams-landing__arrow img {
+    filter: brightness(0) invert(1);
+  }
+
+  .team-group-page[data-theme="dark"] .team-group-navigation {
+    background: var(--ds-gray-800);
+  }
+
+  .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links {
+    background: var(--ds-color-surface-default);
+  }
+
+  .team-group-page[data-theme="dark"] .team-directory__filters {
+    border-color: var(--ds-color-border-default);
+  }
+
+  .team-group-page[data-theme="dark"] .team-group-navigation__triggers .ds-button:hover,
+  .team-group-page[data-theme="dark"] .team-group-sidebar__links a[href]:not([aria-current="page"]):hover {
+    background: var(--ds-gray-600);
+  }
+
+  .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links a:is(:hover, [aria-current="page"]) {
+    background: var(--ds-brand-primary-800);
+    color: var(--ds-white);
+  }
+
+  .hall-of-fame__cards {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  @media (width < 40rem) {
+    .teams-landing__banner.ds-angled-heading[data-mobile-title] {
+      --ds-angled-heading-row-step: calc(100% - 0.22em);
+    }
+
+    .teams-landing__banner[data-mobile-title] .ds-angled-heading__title-line--second {
+      margin-block-start: -0.22em;
+      margin-inline-start: 0.65em;
+    }
+
+    .teams-landing__banner[data-mobile-title] .ds-angled-heading__row--below {
+      display: none;
+    }
+  }
+}

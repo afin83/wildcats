@@ -32,7 +32,7 @@ function useNativeField<Element extends NativeElement>({ onBlur, onChange, onInv
         onChange?.(event)
       },
       onInvalid(event: SyntheticEvent<Element>) {
-        validation.reveal(event.currentTarget)
+        validation.revealInvalid(event.currentTarget)
         onInvalid?.(event)
       },
     },
@@ -42,7 +42,7 @@ function useNativeField<Element extends NativeElement>({ onBlur, onChange, onInv
 function Field({ label, required, control, feedback, children }: ReturnType<typeof useField> & { label: ReactNode; required?: boolean; children: ReactNode }) {
   return (
     <div className="ds-field">
-      <FieldLabel htmlFor={control.id} required={required}>{label}</FieldLabel>
+      {label != null && <FieldLabel htmlFor={control.id} required={required}>{label}</FieldLabel>}
       {children}
       <FieldFeedback {...feedback} />
     </div>
@@ -68,14 +68,14 @@ export function TextInput({ type = 'text', ...props }: TextInputProps) {
 
 const australianPhonePattern = String.raw`(?:0[23478]|\(0[2378]\)|\+61[ \-]?[23478])(?:[ \-]?[0-9]){8}`
 
-export type PhoneInputProps = Omit<InputProps, 'type' | 'inputMode'> & { patternError?: string }
+export type PhoneInputProps = Omit<InputProps, 'type'> & { patternError?: string }
 
-export function PhoneInput({ autoComplete = 'tel', pattern = australianPhonePattern, patternError, ...props }: PhoneInputProps) {
+export function PhoneInput({ autoComplete = 'tel', inputMode = 'tel', pattern = australianPhonePattern, patternError, ...props }: PhoneInputProps) {
   return (
     <InputField
       {...props}
       type="tel"
-      inputMode="tel"
+      inputMode={inputMode}
       autoComplete={autoComplete}
       pattern={pattern}
       patternError={patternError ?? (pattern === australianPhonePattern ? 'Enter an Australian mobile or landline number, including the area code.' : 'Enter a phone number in the requested format.')}
@@ -200,7 +200,7 @@ export function RadioGroup({ label, name, options, value, defaultValue, onValueC
         }
       }}
       onInvalid={event => {
-        if (event.target instanceof HTMLInputElement) validation.reveal(event.target)
+        if (event.target instanceof HTMLInputElement) validation.revealInvalid(event.target)
       }}
     >
       <legend className="ds-field__label text-ds-small font-semibold">{label}{required && <RequiredMark />}</legend>

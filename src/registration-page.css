@@ -36,12 +36,18 @@
 }
 
 .registration-heading {
-  margin-block-end: 2rem;
+  margin-block-end: 1rem;
   border-block-end: 1px solid var(--ds-color-border-subtle);
 }
 
+@media (width >= 48rem) {
+  .registration-heading {
+    margin-block-end: 2rem;
+  }
+}
+
 .registration-heading-text {
-  padding-block: 2rem;
+  padding-block: 2rem 1rem;
 }
 
 .registration-heading-text > p,
@@ -49,11 +55,14 @@
   color: var(--ds-color-interaction-primary);
 }
 
-.registration-heading h1:focus {
+.registration-heading h1:focus,
+.registration-complete h1:focus {
   outline: none;
 }
 
 .registration-progress {
+  position: relative;
+  inset-block-start: 1rem;
   display: flex;
   gap: 0.5rem;
 }
@@ -111,6 +120,31 @@
   flex: 1;
 }
 
+@media (width < 48rem) {
+  html:has(.registration-page) {
+    scroll-padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  main:has(> .registration-page) {
+    container-type: inline-size;
+  }
+
+  .registration-form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .registration-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    margin-inline: calc((100% - 100cqi) / 2);
+    padding-block: 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    padding-inline: calc((100cqi - 100%) / 2);
+    background: var(--ds-color-surface);
+  }
+}
+
 .registration-page .ds-button,
 .registration-page .ds-field__control,
 .registration-page .ds-choice[data-variant="boxed"] {
@@ -125,6 +159,10 @@
 
 .registration-page .ds-field__required {
   color: inherit;
+}
+
+.registration-page .ds-field__error {
+  @apply text-ds-small;
 }
 
 .registration-page .ds-field__label {
@@ -177,11 +215,11 @@
   border-radius: 0.75rem;
   background: var(--ds-brand-primary-50);
   color: var(--ds-brand-primary-950);
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
 }
 
-.registration-age:has(.registration-age__info) {
-  padding-inline-end: 3.5rem;
+.registration-age:has(.registration-age__info) > p {
+  margin-inline-end: 2.5rem;
 }
 
 .registration-age .registration-age__info {
@@ -252,17 +290,39 @@
   white-space: pre-wrap;
 }
 
+@media (width < 48rem) {
+  .registration-review > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .registration-review dd {
+    text-align: start;
+  }
+}
+
 .registration-review-sections .ds-choice {
   align-items: start;
 }
 
-.registration-status:empty {
-  position: absolute;
+.registration-complete {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-block-size: min(34rem, 70svh);
+  text-align: center;
 }
 
-.registration-status:not(:empty) {
-  border-radius: 0.75rem;
-  background: var(--ds-color-primary-lighter);
-  color: var(--ds-color-primary-dark);
-  padding: 1rem 1.5rem;
+.registration-complete__message {
+  max-inline-size: 56ch;
+}
+
+.registration-complete .ds-button {
+  min-inline-size: min(100%, 15rem);
+  margin-block-start: 1.5rem;
+}
+
+.registration-complete > h1 {
+  margin-block-start: 0.75rem;
 }

@@ -24,8 +24,8 @@ export const sitePages = {
     intro: 'Find the season information Wildcats players and families need to prepare for training and game day.',
   },
   hallOfFame: {
-    path: '/hall-of-fame', label: 'Hall of fame', title: 'Hall of fame', eyebrow: 'Teams',
-    intro: 'Past Wildcats team winners will be listed here.',
+    path: '/hall-of-fame', label: 'Hall of Fame', title: 'Hall of Fame',
+    intro: 'Celebrating Wildcats teams that earned medals in season finals.',
   },
   about: {
     path: '/about-us', label: 'About the Wildcats', title: 'About the Wildcats',
