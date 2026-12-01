@@ -7,14 +7,16 @@ export type TeamSeason = {
 }
 
 export type TeamDivision = 'Boys' | 'Girls' | 'Mixed'
+export type TeamOutcome = 'gold' | 'silver' | 'bronze' | 'none'
 export type Team = {
   id: string
   name: string
   division: TeamDivision
   coach: string
   assistantCoach?: string
-  training: string
-  venue: string
+  training?: string
+  venue?: string
+  outcome?: TeamOutcome
   venueHref?: string
   players: readonly string[]
   facebookHref?: string

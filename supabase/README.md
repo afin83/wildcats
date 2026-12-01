@@ -10,7 +10,7 @@ Use the Supabase Dashboard as a club admin. Select `wildcats_private` in the Tab
 
 - Add a row to `seasons` for each new season. When the season changes, set the old season’s `is_current` to `false` and the new season’s to `true` in the same transaction.
 - Add each season’s teams to `team_entries` and link the players in `roster_memberships`. Reuse each player’s `players.id` across teams and seasons. Confirm identity before reusing a player record that has a similar name. When a player leaves a team mid-season, set `left_on` to their final day on the roster to preserve their history. `display_order` controls the order of team cards and player names.
-- After confirming the season roster, insert one row in `finals_results` with the team entry ID and `gold`, `silver` or `bronze`. The database records all season roster members as `medal_recipients` in the same operation. Correct the medal on the existing result if needed. Later roster edits leave the recipient list intact.
+- After confirming the season roster, insert one row in `finals_results` with the team entry ID and `gold`, `silver`, `bronze` or a null medal for a confirmed no-medal finish. Leave the row absent while the outcome is unknown. Recording a medal snapshots the season roster as `medal_recipients`. Changing the medal colour preserves the credits, clearing the medal removes the credits, and later roster edits leave the snapshot intact.
 
 ## Moving to the club project
 

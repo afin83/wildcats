@@ -1,4 +1,4 @@
-import type { Team, TeamDivision, TeamSeason } from './team-groups'
+import type { Team, TeamDivision, TeamOutcome, TeamSeason } from './team-groups'
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -34,6 +34,7 @@ type TeamRow = {
   venue_url: string | null
   facebook_url: string | null
   player_names: string[]
+  outcome?: TeamOutcome | null
 }
 
 export async function getTeams(age: number, season: string, signal: AbortSignal): Promise<Team[]> {
@@ -45,8 +46,9 @@ export async function getTeams(age: number, season: string, signal: AbortSignal)
     division: row.division,
     coach: row.coach,
     assistantCoach: row.assistant_coach ?? undefined,
-    training: row.training,
-    venue: row.venue,
+    training: row.training === 'Closed' ? undefined : row.training,
+    venue: row.venue === 'Closed' ? undefined : row.venue,
+    outcome: row.outcome ?? undefined,
     venueHref: row.venue_url ?? undefined,
     facebookHref: row.facebook_url ?? undefined,
     players: row.player_names,

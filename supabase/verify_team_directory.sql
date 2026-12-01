@@ -28,6 +28,31 @@ where team_entry_id = '99a13073-8a6a-4e6f-b196-5f7747ba6a40'
 insert into wildcats_private.roster_memberships (team_entry_id, player_id)
 values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', '089a0182-719a-4710-8e30-705dceb89e38');
 
+do $$
+declare
+  other_team constant uuid := '160499b9-1739-4c57-9e5e-ab1a0ffa773b';
+begin
+  if (select outcome from public.wildcats_team_directory where id = other_team) is not null then
+    raise exception 'A team without a result has a recorded outcome';
+  end if;
+
+  insert into wildcats_private.finals_results (team_entry_id, medal) values (other_team, null);
+  if exists (select 1 from wildcats_private.medal_recipients where team_entry_id = other_team) then
+    raise exception 'A no-medal result created medal credits';
+  end if;
+
+  update wildcats_private.finals_results set medal = 'silver' where team_entry_id = other_team;
+  if (select count(*) from wildcats_private.medal_recipients where team_entry_id = other_team) <> 1 then
+    raise exception 'Awarding a medal did not capture the roster';
+  end if;
+
+  update wildcats_private.finals_results set medal = null where team_entry_id = other_team;
+  if exists (select 1 from wildcats_private.medal_recipients where team_entry_id = other_team) then
+    raise exception 'Correcting a medal to a no-medal result left medal credits';
+  end if;
+end;
+$$;
+
 set local role anon;
 
 do $$
@@ -41,9 +66,14 @@ begin
 
   if not exists (
     select 1 from public.wildcats_team_directory
-    where season_id = 'directory-check' and 'Zéno’x H.' = any(player_names)
+    where season_id = 'directory-check' and outcome = 'gold' and 'Zéno’x H.' = any(player_names)
   ) then
-    raise exception 'The anonymous roster does not return the expected display name';
+    raise exception 'The anonymous roster is missing the gold medal or masked display name';
+  end if;
+
+  if (select outcome from public.wildcats_team_directory
+      where id = '160499b9-1739-4c57-9e5e-ab1a0ffa773b') is distinct from 'none' then
+    raise exception 'The anonymous roster is missing the no-medal outcome';
   end if;
 
   if exists (select 1 from public.wildcats_search_players('HiddenSurname')) then
@@ -65,6 +95,7 @@ begin
     where id = '210bddda-14e4-44fd-9c7c-979ba3cd0120'
       and teams @> '[{"team_name":"Other Team"}]'
       and medals @> '[{"team_name":"Directory Check","medal":"gold"}]'
+      and jsonb_array_length(medals) = 1
   ) or not exists (
     select 1 from public.wildcats_search_players('Late')
     where id = '089a0182-719a-4710-8e30-705dceb89e38'
