@@ -155,6 +155,7 @@ export function NewToBasketball() {
 
   return (
     <div className="new-player-guide">
+      <p className="new-player-guide-intro text-body">{sitePages.newToBasketball.intro}</p>
       <section aria-labelledby="season-heading" className="new-player-guide-schedule">
         <h2 id="season-heading">What a season looks like</h2>
         <p>

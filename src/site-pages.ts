@@ -1,6 +1,6 @@
 export const sitePages = {
   newToBasketball: {
-    path: '/new-players', label: 'New to basketball', title: 'New to basketball', eyebrow: 'New players',
+    path: '/new-players', label: 'New to basketball', title: 'New Players',
     intro: 'Find out what to expect in your first Wildcats season, from trying out for a team to playing your first games and seeing how finals work.',
   },
   costs: {

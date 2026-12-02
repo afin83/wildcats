@@ -16,11 +16,29 @@ type TeamCardProps = {
   photo?: TeamPhoto
 }
 
+function getMobileMapHref(href: string, userAgent: string) {
+  const isAndroid = /Android/i.test(userAgent)
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent)
+  if (!isAndroid && !isAppleMobile) return
+
+  let query: string | null
+  try {
+    query = new URL(href).searchParams.get('query')
+  } catch {
+    return
+  }
+  if (!query) return
+
+  const destination = encodeURIComponent(query)
+  return isAndroid ? `geo:0,0?q=${destination}` : `https://maps.apple.com/search?query=${destination}`
+}
+
 export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo }: TeamCardProps) {
   const headingId = useId()
   const cardId = `team-${team.id}`
   const card = useRef<HTMLElement>(null)
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string>()
+  const mobileMapHref = !medal && team.venueHref ? getMobileMapHref(team.venueHref, navigator.userAgent) : undefined
   const venueContent = <><img src={mapPin} width="24" height="24" alt="" />{team.venue}</>
   const facebookContent = <><img src={facebookIcon} width="32" height="32" alt="" />Join the Facebook Group</>
   const facebookClass = 'team-card__facebook-button text-center'
@@ -59,7 +77,14 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo
               {!medal && team.training && <p>Training: <strong>{team.training}</strong></p>}
             </div>
             {!medal && team.venue && (team.venueHref ? (
-              <a className="team-card__venue text-ds-body font-bold" href={team.venueHref}>{venueContent}</a>
+              <a
+                className="team-card__venue text-ds-body font-bold"
+                href={mobileMapHref ?? team.venueHref}
+                target={mobileMapHref ? undefined : '_blank'}
+                rel={mobileMapHref ? undefined : 'noopener noreferrer'}
+              >
+                {venueContent}
+              </a>
             ) : (
               <span className="team-card__venue text-ds-body font-bold">{venueContent}</span>
             ))}
@@ -75,7 +100,9 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo
       </div>
       {showFacebook && <footer className="team-card__facebook">
         {team.facebookHref ? (
-          <ButtonLink variant="outline" className={facebookClass} href={team.facebookHref}>{facebookContent}</ButtonLink>
+          <ButtonLink variant="outline" className={facebookClass} href={team.facebookHref} target="_blank" rel="noopener noreferrer">
+            {facebookContent}
+          </ButtonLink>
         ) : (
           <Button variant="outline" className={facebookClass} disabled aria-label="Facebook group link unavailable">{facebookContent}</Button>
         )}

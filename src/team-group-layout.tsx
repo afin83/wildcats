@@ -48,7 +48,12 @@ export function TeamGroupLayout({
         <ButtonLink className="team-group-back-link" href={backLink.href} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
           {backLink.label}
         </ButtonLink>
-        <AngledHeading className="team-group-pattern" title={`U${age}s`} accessibleTitle={accessibleTitle} backgroundWords={['Wildcats', 'Teams']} />
+        <AngledHeading
+          className="team-group-pattern"
+          title={`U${age}s`}
+          accessibleTitle={accessibleTitle}
+          backgroundWords={[hallOfFame ? 'Hall of Fame' : 'Wildcats', 'Teams']}
+        />
         <section className="team-group-rosters" aria-labelledby="team-group-season-title">
           <h2 id="team-group-season-title" className="team-group-section-title text-ds-club-section min-[68rem]:text-ds-club-section-wide">{sectionTitle}</h2>
           <div className="team-group-rosters__controls">

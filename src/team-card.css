@@ -97,7 +97,6 @@
     --team-medal-color: var(--ds-amber-200);
     overflow: clip;
     border-color: var(--ds-color-border-subtle);
-    border-radius: 1rem;
     background: var(--ds-color-surface-default);
     color: var(--ds-color-text-primary);
   }

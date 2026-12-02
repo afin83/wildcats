@@ -4,12 +4,11 @@ import { PageHeading } from '../packages/design-system/page-heading'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
-import { NewToBasketball } from './new-to-basketball'
 import { RegistrationPage } from './registration-page'
 import { sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
-import { TeamsLandingPage } from './teams-landing-page'
+import { TeamsLandingPage, WildcatsBanner } from './teams-landing-page'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
@@ -102,11 +101,13 @@ function App() {
               <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
             ) : isRegistration ? (
               <RegistrationPage />
-            ) : (
+            ) : page === sitePages.newToBasketball ? (
               <>
-                <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
-                {page === sitePages.newToBasketball && <NewToBasketball />}
+                <WildcatsBanner title={page.title} />
+                <p className="relative mx-auto max-w-[96rem] px-5 py-12 text-body">Coming soon</p>
               </>
+            ) : (
+              <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}
           </main>
           <Footer homeLayout={isHome || isTeamsLanding || isHallOfFame || isRegistration || Boolean(teamGroup)} />

@@ -7,6 +7,25 @@ import { getTeamSeasons } from './team-data'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import './teams-landing-page.css'
 
+export function WildcatsBanner({ title, mobileTitleLines }: {
+  title: string
+  mobileTitleLines?: readonly [string, string]
+}) {
+  return (
+    <AngledHeading
+      className="teams-landing__banner"
+      trackClassName={[
+        'text-ds-angled-banner',
+        'min-[68rem]:text-ds-angled-banner-wide',
+        mobileTitleLines && 'max-[40rem]:text-ds-angled-banner-stacked',
+      ].filter(Boolean).join(' ')}
+      title={title}
+      mobileTitleLines={mobileTitleLines}
+      backgroundWords={['Wildcats', 'Wildcats']}
+    />
+  )
+}
+
 export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, mobileTitleLines, theme = 'light', tools, children }: {
   title: string
   sectionTitle?: string
@@ -18,17 +37,7 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
 }) {
   return (
     <div className="teams-landing" data-theme={theme}>
-      <AngledHeading
-        className="teams-landing__banner"
-        trackClassName={[
-          'text-ds-angled-banner',
-          'min-[68rem]:text-ds-angled-banner-wide',
-          mobileTitleLines && 'max-[40rem]:text-ds-angled-banner-stacked',
-        ].filter(Boolean).join(' ')}
-        title={title}
-        mobileTitleLines={mobileTitleLines}
-        backgroundWords={['Wildcats', 'Wildcats']}
-      />
+      <WildcatsBanner title={title} mobileTitleLines={mobileTitleLines} />
       <section className="teams-landing__directory" aria-labelledby={sectionTitle ? 'teams-landing-season' : undefined} aria-label={sectionTitle ? undefined : `${title} directory`}>
         <div className="teams-landing__tools">
           {(sectionTitle || reserveSeasonTitle) && (

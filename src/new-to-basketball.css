@@ -2,12 +2,18 @@
 
 @layer components {
   .new-player-guide {
+    position: relative;
     display: grid;
     align-items: start;
     gap: 3.5rem;
     width: min(100%, 83rem);
     margin-inline: auto;
     padding: clamp(3rem, 5vw, 5rem) clamp(1.25rem, 3vw, 1.5rem);
+  }
+
+  .new-player-guide-intro {
+    grid-column: 1 / -1;
+    max-width: 65ch;
   }
 
   .new-player-guide-schedule {
