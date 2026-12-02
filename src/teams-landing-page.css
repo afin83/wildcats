@@ -153,13 +153,17 @@
 
   @media (width < 40rem) {
     .ds-modal.teams-player-search__dialog[data-presentation="responsive"] {
+      --player-search-visible-height: var(--player-search-viewport-height, 100dvh);
+      /* The keyboard can shrink the visual viewport without shrinking the page. */
+      --player-search-keyboard-space: max(0px, calc(100dvh - var(--player-search-visible-height)));
       inset-block-start: var(--player-search-viewport-top, 0px);
-      block-size: var(--player-search-viewport-height, 100dvh);
+      block-size: calc(var(--player-search-visible-height) + var(--player-search-keyboard-space));
       padding: 0;
     }
 
     .teams-player-search__dialog .ds-modal__panel {
-      block-size: 94%;
+      block-size: calc(var(--player-search-visible-height) * 0.94 + var(--player-search-keyboard-space));
+      padding-block-end: calc(max(1.5rem, env(safe-area-inset-bottom)) + var(--player-search-keyboard-space));
       grid-template-rows: auto minmax(0, 1fr);
     }
 

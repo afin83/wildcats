@@ -7,9 +7,10 @@ import { getTeamSeasons } from './team-data'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import './teams-landing-page.css'
 
-export function TeamsDirectoryLayout({ title, sectionTitle, mobileTitleLines, theme = 'light', tools, children }: {
+export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, mobileTitleLines, theme = 'light', tools, children }: {
   title: string
   sectionTitle?: string
+  reserveSeasonTitle?: boolean
   mobileTitleLines?: readonly [string, string]
   theme?: 'light' | 'dark'
   tools: ReactNode
@@ -30,7 +31,14 @@ export function TeamsDirectoryLayout({ title, sectionTitle, mobileTitleLines, th
       />
       <section className="teams-landing__directory" aria-labelledby={sectionTitle ? 'teams-landing-season' : undefined} aria-label={sectionTitle ? undefined : `${title} directory`}>
         <div className="teams-landing__tools">
-          {sectionTitle && <h2 id="teams-landing-season" className="font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide">{sectionTitle}</h2>}
+          {(sectionTitle || reserveSeasonTitle) && (
+            <div className={[
+              'font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide',
+              reserveSeasonTitle && 'min-h-[1lh] max-[30rem]:min-h-[2lh]',
+            ].filter(Boolean).join(' ')}>
+              {sectionTitle && <h2 id="teams-landing-season">{sectionTitle}</h2>}
+            </div>
+          )}
           {tools}
         </div>
         {children}
@@ -39,16 +47,18 @@ export function TeamsDirectoryLayout({ title, sectionTitle, mobileTitleLines, th
   )
 }
 
-export function TeamDirectoryControls({ seasons, selectedSeason, onSeasonChange, hallOfFame }: {
+export function TeamDirectoryControls({ seasons, selectedSeason, onSeasonChange, hallOfFame, loadingSeason }: {
   seasons?: readonly TeamSeason[] | null
   selectedSeason?: string
   onSeasonChange: (season: string) => void
   hallOfFame?: boolean
+  loadingSeason?: boolean
 }) {
   return (
-    <PlayerSearch hallOfFame={hallOfFame} seasonControl={seasons?.length ? (
-      <NativeSelect label={null} aria-label="Season" className="teams-player-search__season" value={selectedSeason} onChange={event => onSeasonChange(event.currentTarget.value)}>
-        {seasons.map(season => <option key={season.id} value={season.id}>{season.label}</option>)}
+    <PlayerSearch hallOfFame={hallOfFame} seasonControl={loadingSeason || seasons?.length ? (
+      <NativeSelect label={null} aria-label="Season" className="teams-player-search__season" value={selectedSeason ?? ''} disabled={loadingSeason} onChange={event => onSeasonChange(event.currentTarget.value)}>
+        {loadingSeason && <option value="">Loading seasons…</option>}
+        {seasons?.map(season => <option key={season.id} value={season.id}>{season.label}</option>)}
       </NativeSelect>
     ) : undefined} />
   )
@@ -90,7 +100,8 @@ export function TeamsLandingPage({ seasonId, onSeasonChange }: {
   seasonId: string | null
   onSeasonChange: (season: string) => void
 }) {
-  const [seasons, setSeasons] = useState<TeamSeason[]>()
+  const [seasons, setSeasons] = useState<TeamSeason[] | null>()
+  const loadingSeason = seasons === undefined
   const season = seasons?.find(item => item.id === seasonId) ?? seasons?.find(item => item.isCurrent) ?? seasons?.[0]
 
   useEffect(() => {
@@ -100,7 +111,7 @@ export function TeamsLandingPage({ seasonId, onSeasonChange }: {
       items => {
         if (!controller.signal.aborted) setSeasons(items)
       },
-      () => { /* The age-group links can still open their own season view. */ },
+      () => { if (!controller.signal.aborted) setSeasons(null) },
     )
 
     return () => controller.abort()
@@ -109,8 +120,9 @@ export function TeamsLandingPage({ seasonId, onSeasonChange }: {
   return (
     <TeamsDirectoryLayout
       title="Our Teams"
-      sectionTitle={season?.label ?? 'Current season'}
-      tools={<TeamDirectoryControls seasons={seasons} selectedSeason={season?.id} onSeasonChange={onSeasonChange} />}
+      sectionTitle={loadingSeason ? undefined : season?.label ?? 'Current season'}
+      reserveSeasonTitle
+      tools={<TeamDirectoryControls seasons={seasons} selectedSeason={season?.id} onSeasonChange={onSeasonChange} loadingSeason={loadingSeason} />}
     >
       <TeamAgeGroupLinks
         href={age => teamGroupPath(age, season?.id)}
