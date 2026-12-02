@@ -2,12 +2,18 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex" }]
+    }
+  ],
   "rewrites": [
     { "source": "/feature-concepts/:path*", "destination": "/index.html" },
     { "source": "/new-players/:path*", "destination": "/index.html" },
     { "source": "/what-it-costs", "destination": "/index.html" },
     { "source": "/team-information/:path*", "destination": "/index.html" },
-    { "source": "/hall-of-fame", "destination": "/index.html" },
+    { "source": "/hall-of-fame/:path*", "destination": "/index.html" },
     { "source": "/about-us/:path*", "destination": "/index.html" },
     { "source": "/contact", "destination": "/index.html" },
     { "source": "/sign-up", "destination": "/index.html" }

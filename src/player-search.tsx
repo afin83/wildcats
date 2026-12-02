@@ -5,15 +5,27 @@ import { Icon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { searchSitePages } from './site-search'
 import { searchPlayers, type PlayerSearchResult } from './team-data'
-import { hallOfFamePath, teamGroupPath, type TeamMedal } from './team-groups'
+import { hallOfFamePath, normalisePlayerName, teamGroupPath, type TeamMedal } from './team-groups'
 
 type SearchResponse = { query: string; players: PlayerSearchResult[] | null }
-type SearchMatch = { id: string; name: string; subtitle: string; href: string; medal?: TeamMedal }
+type SearchMatch = { id: string; name: string; nameSuffix?: string; subtitle: string; href: string; medal?: TeamMedal }
+type PlayerMatch = SearchMatch & { isCurrent: boolean }
 
-function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean) {
+function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean, query: string, searchTerm: string): PlayerMatch[] {
+  const surnameSuffix = query.slice(searchTerm.length)
+  const fullQuery = normalisePlayerName(query).replaceAll('.', '')
+  const maskedQuery = normalisePlayerName(searchTerm).replaceAll('.', '')
+
   return players.flatMap(player => {
+    const maskedName = player.display_name.replace(/\.$/, '')
+    const normalisedName = normalisePlayerName(maskedName).replaceAll('.', '')
+    if (surnameSuffix && !normalisedName.includes(fullQuery) && !normalisedName.endsWith(maskedQuery)) return []
+
+    // The directory supplies the initial. Any additional surname text comes from the search box.
+    const nameSuffix = normalisedName === maskedQuery ? surnameSuffix : ''
     const medals = new Map(player.medals.map(team => [team.team_id, team]))
     const teams = new Map([...player.teams, ...player.medals].map(team => [team.team_id, team]))
+    const currentTeamIds = new Set(player.teams.filter(team => team.is_current).map(team => team.team_id))
 
     return [...teams.values()].map(team => {
       const medal = medals.get(team.team_id)?.medal
@@ -23,13 +35,24 @@ function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean) {
 
       return {
         id: `${player.id}-${team.team_id}`,
-        name: player.display_name,
+        name: nameSuffix ? maskedName : player.display_name,
+        nameSuffix,
         subtitle: `${season} U${team.age_group}${division} ${team.team_name}`,
         href: `${path(team.age_group, team.season_id)}#team-${team.team_id}`,
         medal,
+        isCurrent: currentTeamIds.has(team.team_id),
       }
     })
   })
+}
+
+function getPlayerResultGroups(matches: PlayerMatch[], hallOfFame: boolean) {
+  const isPrimary = (match: PlayerMatch) => hallOfFame ? Boolean(match.medal) : match.isCurrent
+
+  return [
+    { label: hallOfFame ? 'Hall of Fame' : 'Current teams', matches: matches.filter(isPrimary) },
+    { label: hallOfFame ? 'Other teams' : 'Past seasons & Hall of Fame', matches: matches.filter(match => !isPrimary(match)) },
+  ]
 }
 
 export function PlayerSearch({ seasonControl, hallOfFame, triggerLabel = 'Search for player' }: {
@@ -75,15 +98,16 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   const resultsList = useRef<HTMLDivElement>(null)
   const [input, setInput] = useState('')
   const [response, setResponse] = useState<SearchResponse>()
-  const query = input.trim()
-  const players = response?.query === query ? response.players : undefined
+  const query = input.trim().replace(/\s+/g, ' ')
+  const searchTerm = /^(.+ \p{L}\p{M}*)[\p{L}'’‘\p{Pd}][\p{L}\p{M}'’‘\p{Pd}]*$/u.exec(query)?.[1] ?? query
+  const players = response?.query === searchTerm ? response.players : undefined
   const global = scope === 'global'
   const pages = global && query.length >= 2 ? searchSitePages(query) : []
-  const playerMatches = players ? getSearchMatches(players, hallOfFame) : []
-  const resultGroups: { label: string; matches: SearchMatch[] }[] = [
+  const playerMatches = players ? getSearchMatches(players, hallOfFame, query, searchTerm) : []
+  const resultGroups: { label: string; matches: SearchMatch[] }[] = (global ? [
     { label: 'Site pages', matches: pages },
     { label: 'Players', matches: playerMatches },
-  ].filter(group => group.matches.length > 0)
+  ] : getPlayerResultGroups(playerMatches, hallOfFame)).filter(group => group.matches.length > 0)
   const resultCount = pages.length + playerMatches.length
 
   useLayoutEffect(() => {
@@ -106,19 +130,19 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   }, [open])
 
   useEffect(() => {
-    if (!open || query.length < 2) return
+    if (!open || searchTerm.length < 2) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      searchPlayers(query, controller.signal).then(
-        players => { if (!controller.signal.aborted) setResponse({ query, players }) },
-        () => { if (!controller.signal.aborted) setResponse({ query, players: null }) },
+      searchPlayers(searchTerm, controller.signal).then(
+        players => { if (!controller.signal.aborted) setResponse({ query: searchTerm, players }) },
+        () => { if (!controller.signal.aborted) setResponse({ query: searchTerm, players: null }) },
       )
     }, 200)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [open, query])
+  }, [open, searchTerm])
 
   function close() {
     onClose()
@@ -193,13 +217,15 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
           <div ref={resultsList} className="teams-player-search__results">
             {resultGroups.map(({ label, matches }) => (
               <div key={label}>
-                {global && <h3 className="teams-player-search__group-title text-ds-small font-semibold">{label}</h3>}
+                <h3 className="teams-player-search__group-title text-ds-small font-semibold">{label}</h3>
                 <ul aria-label={`Matching ${label.toLowerCase()}`}>
                   {matches.map(match => (
                     <li key={match.id}>
                       <a href={match.href} className="teams-player-search__result" onClick={followResult}>
                         <span>
-                          <strong className="block text-ds-body font-semibold">{match.name}</strong>
+                          <span className="block text-ds-body">
+                            <strong className="font-bold">{match.name}</strong>{match.nameSuffix}
+                          </span>
                           <span className="teams-player-search__subtitle text-small">{match.subtitle}{match.medal && <> · <span className="capitalize">{match.medal}</span> medal</>}</span>
                         </span>
                         <Icon icon={ArrowRightIcon} size={20} />
