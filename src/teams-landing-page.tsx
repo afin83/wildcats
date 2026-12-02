@@ -19,7 +19,11 @@ export function TeamsDirectoryLayout({ title, sectionTitle, mobileTitleLines, th
     <div className="teams-landing" data-theme={theme}>
       <AngledHeading
         className="teams-landing__banner"
-        trackClassName={`text-ds-angled-banner min-[68rem]:text-ds-angled-banner-wide${mobileTitleLines ? ' max-[40rem]:text-ds-angled-banner-stacked' : ''}`}
+        trackClassName={[
+          'text-ds-angled-banner',
+          'min-[68rem]:text-ds-angled-banner-wide',
+          mobileTitleLines && 'max-[40rem]:text-ds-angled-banner-stacked',
+        ].filter(Boolean).join(' ')}
         title={title}
         mobileTitleLines={mobileTitleLines}
         backgroundWords={['Wildcats', 'Wildcats']}
