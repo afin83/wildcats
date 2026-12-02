@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PageHeading } from '../packages/design-system/page-heading'
+import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
@@ -33,6 +34,7 @@ function App() {
   const page = pages.find(item => item.path === path)
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
+  const isCosts = page === sitePages.costs
   const teamGroup = groupsByPath.get(path)
   const hallAge = hallGroupsByPath.get(path)
   const isHallOfFame = page === sitePages.hallOfFame || hallAge !== undefined
@@ -101,6 +103,8 @@ function App() {
               <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
             ) : isRegistration ? (
               <RegistrationPage />
+            ) : isCosts ? (
+              <CostsPage />
             ) : page === sitePages.newToBasketball ? (
               <>
                 <WildcatsBanner title={page.title} />
@@ -110,7 +114,7 @@ function App() {
               <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}
           </main>
-          <Footer homeLayout={isHome || isTeamsLanding || isHallOfFame || isRegistration || Boolean(teamGroup)} />
+          <Footer homeLayout={isHome || isTeamsLanding || isHallOfFame || isRegistration || isCosts || Boolean(teamGroup)} />
         </>
       )}
     </div>

@@ -4,8 +4,8 @@ export const sitePages = {
     intro: 'Find out what to expect in your first Wildcats season, from trying out for a team to playing your first games and seeing how finals work.',
   },
   costs: {
-    path: '/what-it-costs', label: 'Costs', title: 'What it costs to play', eyebrow: 'Fees and expenses',
-    intro: 'Whether you’re joining or returning, find out what registration covers and which costs, such as uniforms, to budget for separately.',
+    path: '/what-it-costs', label: 'Costs', title: 'What it costs to play',
+    intro: 'Planning a season with the Wildcats? See what club fees cover, when Basketball Queensland and RedCity Roar fees are due, and what to budget for a uniform.',
   },
   uniforms: {
     path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms', eyebrow: 'Player gear',

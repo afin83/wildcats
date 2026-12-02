@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { ImageIcon, MedalIcon } from '@phosphor-icons/react'
+import { ImageIcon } from '@phosphor-icons/react'
 import { Button, ButtonLink } from '../packages/design-system/button'
 import { Icon } from '../packages/design-system/icon'
 import facebookIcon from './assets/team-groups/facebook.png'
@@ -64,7 +64,7 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo
         <header className="team-card__heading">
           {medal && (
             <p className="team-card__medal text-ds-small font-bold">
-              <Icon icon={MedalIcon} size={20} /> <span><span className="capitalize">{medal}</span> medal</span>
+              <span className="capitalize">{medal}</span> medal
             </p>
           )}
           <Heading id={headingId} className="font-club-display text-ds-club-card-title font-bold uppercase @max-[34rem]/team-card:text-ds-club-age">

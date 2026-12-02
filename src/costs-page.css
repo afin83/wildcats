@@ -1,0 +1,64 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .costs-page__banner.teams-landing__banner.ds-angled-heading {
+    --ds-angled-heading-bleed: clamp(3rem, 12.25vw, 14.6875rem);
+    --ds-angled-heading-accent: var(--ds-color-interaction-primary);
+    --ds-angled-heading-row-step: 0.8em;
+    --ds-angled-heading-row-offset: -1.25em;
+  }
+
+  .costs-page__banner .ds-angled-heading__row.ds-angled-heading__row--above {
+    inset-inline-end: -6.7em;
+  }
+
+  .costs-page__content {
+    position: relative;
+    display: grid;
+    gap: clamp(2rem, 3vw, 3.5rem);
+    width: min(100% - 2.5rem, 46.3125rem);
+    margin-inline: auto;
+    padding-block-end: clamp(3rem, 4.27vw, 5.125rem);
+  }
+
+  .costs-page__fees {
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: 1rem;
+  }
+
+  .costs-page__fee,
+  .costs-page__uniform-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(0.875rem, 3vw, 1.25rem);
+  }
+
+  .costs-page__fee + .costs-page__fee,
+  .costs-page__uniform-link {
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .costs-page__uniform-link {
+    inline-size: 100%;
+    border-end-start-radius: calc(1rem - 1px);
+    border-end-end-radius: calc(1rem - 1px);
+    background-color: var(--ds-color-surface-raised);
+    cursor: pointer;
+  }
+
+  .costs-page__uniform-link:hover {
+    background-color: var(--ds-brand-primary-50);
+  }
+
+  .costs-page__uniform-link:focus-visible {
+    outline: 2px solid var(--ds-color-interaction-focus);
+    outline-offset: -2px;
+  }
+
+  .club-signup.costs-page__signup {
+    background-image: url('./assets/costs-signup.svg');
+    background-position: calc(50% - 3.33rem) -40.6rem;
+  }
+}

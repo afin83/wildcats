@@ -7,13 +7,14 @@ import { getTeamSeasons } from './team-data'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import './teams-landing-page.css'
 
-export function WildcatsBanner({ title, mobileTitleLines }: {
+export function WildcatsBanner({ title, mobileTitleLines, className }: {
   title: string
   mobileTitleLines?: readonly [string, string]
+  className?: string
 }) {
   return (
     <AngledHeading
-      className="teams-landing__banner"
+      className={className ? `teams-landing__banner ${className}` : 'teams-landing__banner'}
       trackClassName={[
         'text-ds-angled-banner',
         'min-[68rem]:text-ds-angled-banner-wide',

@@ -94,19 +94,10 @@
   }
 
   .team-card[data-medal] {
-    --team-medal-color: var(--ds-amber-200);
     overflow: clip;
     border-color: var(--ds-color-border-subtle);
     background: var(--ds-color-surface-default);
     color: var(--ds-color-text-primary);
-  }
-
-  .team-card[data-medal="silver"] {
-    --team-medal-color: var(--ds-gray-200);
-  }
-
-  .team-card[data-medal="bronze"] {
-    --team-medal-color: var(--ds-amber-500);
   }
 
   .team-card__photo-placeholder {
@@ -140,14 +131,51 @@
   }
 
   .team-card__medal {
-    display: flex;
+    --team-medal-highlight: #fff0bc;
+    --team-medal-face: #e7bc60;
+    --team-medal-shade: #c08a38;
+    --team-medal-rim: #73501f;
+    --team-medal-ink: #39250f;
     justify-self: start;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--team-medal-color) 12%, transparent);
-    color: var(--team-medal-color);
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 5%) 0 1px, transparent 1px 3px) padding-box,
+      linear-gradient(108deg, rgb(0 0 0 / 14%), transparent 15%, rgb(255 255 255 / 28%) 30%, transparent 48%, rgb(0 0 0 / 8%) 70%, rgb(255 255 255 / 15%) 91%, transparent) padding-box,
+      linear-gradient(to bottom, var(--team-medal-highlight), var(--team-medal-face) 29%, var(--team-medal-face) 68%, var(--team-medal-shade) 94%, var(--team-medal-face)) padding-box,
+      linear-gradient(163deg, var(--team-medal-highlight), var(--team-medal-shade) 52%, var(--team-medal-rim) 83%) border-box;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 62%),
+      inset 0 0 0 2px rgb(255 255 255 / 16%),
+      inset 0 -3px 0 rgb(0 0 0 / 20%),
+      inset 0 0 0 3px rgb(0 0 0 / 12%),
+      0 1px 1px rgb(0 0 0 / 60%),
+      0 3px 5px rgb(0 0 0 / 32%);
+    color: var(--team-medal-ink);
+    text-shadow: 0 -0.5px 0 rgb(0 0 0 / 30%), 0 0.75px 0 rgb(255 255 255 / 48%);
+  }
+
+  [data-medal="silver"] .team-card__medal {
+    --team-medal-highlight: #f2f6fb;
+    --team-medal-face: #c6ced8;
+    --team-medal-shade: #8995a4;
+    --team-medal-rim: #505c6a;
+    --team-medal-ink: #232b35;
+  }
+
+  [data-medal="bronze"] .team-card__medal {
+    --team-medal-highlight: #fbd1b3;
+    --team-medal-face: #d79a71;
+    --team-medal-shade: #ad6e4c;
+    --team-medal-rim: #6e432e;
+    --team-medal-ink: #351e15;
+  }
+
+  @media (forced-colors: active) {
+    .team-card__medal {
+      border-color: currentColor;
+    }
   }
 
   .team-card[data-medal] .team-card__players {

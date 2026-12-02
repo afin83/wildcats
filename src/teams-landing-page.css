@@ -35,6 +35,10 @@
     gap: clamp(1rem, 1.25vw, 1.5rem);
     width: min(100%, 46.3125rem);
     margin-inline: auto;
+  }
+
+  .teams-landing__tools,
+  .costs-page__intro {
     padding-block-start: clamp(1.25rem, 1.667vw, 2rem);
     border-block-start: 1px solid var(--ds-color-border-subtle);
   }
@@ -241,7 +245,8 @@
       --ds-angled-heading-after: 0.3125rem;
     }
 
-    .teams-landing__directory {
+    .teams-landing__directory,
+    .costs-page__content {
       margin-block-start: -1rem;
     }
 
