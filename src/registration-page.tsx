@@ -4,6 +4,7 @@ import { Celebration } from '../packages/design-system/celebration'
 import { Checkbox, DateOfBirthInput, NativeSelect, PhoneInput, RadioGroup, TextArea, TextInput } from '../packages/design-system/form-controls'
 import { InfoIcon, PlusIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
+import { competitionAgeGroup } from './competition-age'
 import { seasons } from './season-schedule'
 import { sitePages } from './site-pages'
 import { teamGroups } from './team-groups'
@@ -35,14 +36,6 @@ function competitionYear() {
   // Summer and winter share the calendar year in which their seasons conclude.
   const summerOpening = seasons.find(season => season.id === 'summer')!.openingWeek
   return month >= Number(summerOpening.slice(5, 7)) ? year + 1 : year
-}
-
-function competitionAgeGroup(birthDate: string, year: number) {
-  const date = new Date(`${birthDate}T00:00:00`)
-  if (Number.isNaN(date.getTime()) || date > new Date()) return
-  const age = year - date.getFullYear()
-  const group = teamGroups.find(({ age: limit }) => age < limit)
-  return { age, group, label: group ? `Under ${group.age}’s` : 'Outside junior age groups' }
 }
 
 function CompetitionAgeGroup({ result, year }: { result: ReturnType<typeof competitionAgeGroup>; year: number }) {

@@ -138,4 +138,49 @@
     opacity: 0.6;
     cursor: default;
   }
+
+  .ds-button[data-text-button] {
+    --ds-button-hover-background: transparent;
+    --ds-button-active-background: transparent;
+    --ds-button-disabled-foreground: var(--ds-button-palette-disabled);
+
+    justify-content: flex-start;
+    gap: 0.625rem;
+    min-height: max(1.5rem, 1lh);
+    padding: 0;
+    border-radius: 0.125rem;
+    text-align: start;
+  }
+
+  .ds-button[data-text-button][data-appearance="inverse"] {
+    --ds-button-disabled-foreground: var(--ds-button-palette-disabled-foreground);
+  }
+
+  .ds-text-button-arrow {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    rotate: 180deg;
+    background: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
+
+  .ds-button[data-text-button]:is(a[href], button:enabled):hover {
+    color: var(--ds-button-palette-hover);
+  }
+
+  .ds-button[data-text-button]:is(a[href], button:enabled):active {
+    color: var(--ds-button-palette-active);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-text-button-arrow {
+      transition: translate 160ms ease-out;
+    }
+
+    .ds-button[data-text-button]:is(a[href], button:enabled):is(:hover, :focus-visible) .ds-text-button-arrow {
+      translate: 0.25rem;
+    }
+  }
 }

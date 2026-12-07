@@ -1,6 +1,6 @@
 # Wildcats team directory
 
-The `wildcats_private` schema holds the club’s seasons, team entries, players, roster memberships and finals results. Keep that schema out of the Data API’s exposed schemas. The app reads two public views and calls `wildcats_search_players`. These use caller permissions and return only first names and last initials for players.
+The `wildcats_private` schema holds the club’s seasons, team entries, players, roster memberships and finals results. Keep that schema out of the Data API’s exposed schemas. The app reads two public views and calls `wildcats_search_players`. These use caller permissions and show players by first name and last initial. Search results include team and season to help families distinguish shared names. Use the full player ID to access or update individual records, including when two players share a name on the same roster.
 
 Copy `.env.example` to `.env.local` for local development and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the project's Connect panel. Use a `sb_publishable_` key. Production builds use these same variable names with the club project’s values. Keep database credentials, player files and database exports outside Git.
 

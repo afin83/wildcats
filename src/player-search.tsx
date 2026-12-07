@@ -7,22 +7,26 @@ import { searchSitePages } from './site-search'
 import { searchPlayers, type PlayerSearchResult } from './team-data'
 import { hallOfFamePath, normalisePlayerName, teamGroupPath, type TeamMedal } from './team-groups'
 
-type SearchResponse = { query: string; players: PlayerSearchResult[] | null }
-type SearchMatch = { id: string; name: string; nameSuffix?: string; subtitle: string; href: string; medal?: TeamMedal }
-type PlayerMatch = SearchMatch & { isCurrent: boolean }
+type SearchResponse = { query: string; players: PlayerSearchResult[] | null; matchedInitial?: boolean }
+type SearchMatch = { id: string; name: string; subtitle: string; href: string; medal?: TeamMedal }
+type PlayerMatch = SearchMatch & { teamId: string; isCurrent: boolean }
 
-function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean, query: string, searchTerm: string): PlayerMatch[] {
-  const surnameSuffix = query.slice(searchTerm.length)
-  const fullQuery = normalisePlayerName(query).replaceAll('.', '')
-  const maskedQuery = normalisePlayerName(searchTerm).replaceAll('.', '')
+async function findPlayers(query: string, signal: AbortSignal): Promise<SearchResponse> {
+  const matches = await searchPlayers(query, signal)
+  const maskedQuery = /^(.+ \p{L}\p{M}*)[\p{L}'’‘\p{Pd}][\p{L}\p{M}'’‘\p{Pd}]*$/u.exec(query)?.[1]
+  if (matches.length || !maskedQuery) return { query, players: matches }
 
+  // A typed surname can suggest an initial. The public directory only verifies that initial.
+  const initialMatches = await searchPlayers(maskedQuery, signal)
+  const term = normalisePlayerName(maskedQuery).replaceAll('.', '')
+  const players = initialMatches.filter(player =>
+    normalisePlayerName(player.display_name).replaceAll('.', '').endsWith(term),
+  )
+  return { query, players, matchedInitial: players.length > 0 }
+}
+
+function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean): PlayerMatch[] {
   return players.flatMap(player => {
-    const maskedName = player.display_name.replace(/\.$/, '')
-    const normalisedName = normalisePlayerName(maskedName).replaceAll('.', '')
-    if (surnameSuffix && !normalisedName.includes(fullQuery) && !normalisedName.endsWith(maskedQuery)) return []
-
-    // The directory supplies the initial. Any additional surname text comes from the search box.
-    const nameSuffix = normalisedName === maskedQuery ? surnameSuffix : ''
     const medals = new Map(player.medals.map(team => [team.team_id, team]))
     const teams = new Map([...player.teams, ...player.medals].map(team => [team.team_id, team]))
     const currentTeamIds = new Set(player.teams.filter(team => team.is_current).map(team => team.team_id))
@@ -35,11 +39,11 @@ function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean, qu
 
       return {
         id: `${player.id}-${team.team_id}`,
-        name: nameSuffix ? maskedName : player.display_name,
-        nameSuffix,
-        subtitle: `${season} U${team.age_group}${division} ${team.team_name}`,
+        name: player.display_name,
+        subtitle: `U${team.age_group}${division} ${team.team_name} · ${season}`,
         href: `${path(team.age_group, team.season_id)}#team-${team.team_id}`,
         medal,
+        teamId: team.team_id,
         isCurrent: currentTeamIds.has(team.team_id),
       }
     })
@@ -99,11 +103,16 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   const [input, setInput] = useState('')
   const [response, setResponse] = useState<SearchResponse>()
   const query = input.trim().replace(/\s+/g, ' ')
-  const searchTerm = /^(.+ \p{L}\p{M}*)[\p{L}'’‘\p{Pd}][\p{L}\p{M}'’‘\p{Pd}]*$/u.exec(query)?.[1] ?? query
-  const players = response?.query === searchTerm ? response.players : undefined
+  const players = response?.query === query ? response.players : undefined
+  const hasSharedName = players && new Set(players.map(player =>
+    normalisePlayerName(player.display_name).replaceAll('.', ''),
+  )).size < players.length
   const global = scope === 'global'
   const pages = global && query.length >= 2 ? searchSitePages(query) : []
-  const playerMatches = players ? getSearchMatches(players, hallOfFame, query, searchTerm) : []
+  const playerMatches = players ? getSearchMatches(players, hallOfFame) : []
+  const hasSameTeamName = hasSharedName && new Set(playerMatches.map(match =>
+    `${match.teamId}:${normalisePlayerName(match.name).replaceAll('.', '')}`,
+  )).size < playerMatches.length
   const resultGroups: { label: string; matches: SearchMatch[] }[] = (global ? [
     { label: 'Site pages', matches: pages },
     { label: 'Players', matches: playerMatches },
@@ -130,19 +139,19 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   }, [open])
 
   useEffect(() => {
-    if (!open || searchTerm.length < 2) return
+    if (!open || query.length < 2) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      searchPlayers(searchTerm, controller.signal).then(
-        players => { if (!controller.signal.aborted) setResponse({ query: searchTerm, players }) },
-        () => { if (!controller.signal.aborted) setResponse({ query: searchTerm, players: null }) },
+      findPlayers(query, controller.signal).then(
+        result => { if (!controller.signal.aborted) setResponse(result) },
+        () => { if (!controller.signal.aborted) setResponse({ query, players: null }) },
       )
     }, 200)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [open, searchTerm])
+  }, [open, query])
 
   function close() {
     onClose()
@@ -184,7 +193,8 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
     if (event.key === 'Enter') {
       if (fromInput) {
         event.preventDefault()
-        links[0].click()
+        if (!pages.length && players && players.length > 1) links[0].focus()
+        else links[0].click()
       }
       return
     }
@@ -200,6 +210,9 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   else if (players === undefined && !resultCount) status = 'Searching players…'
   else if (players === null) status = 'Player search is unavailable. Try again.'
   else if (!resultCount) status = global ? 'No pages or players match your search.' : 'No players match your search.'
+  else if (hasSameTeamName) status = 'Players on the same team share this name. Check with the club to confirm the player.'
+  else if (response?.query === query && response.matchedInitial) status = 'Player results match the last initial. Check the team and season.'
+  else if (hasSharedName) status = 'Some players share this name. Choose the matching team and season.'
 
   return (
     <Modal id={id} className="teams-player-search__dialog" open={open} onClose={close} title={global ? 'Search the Wildcats site' : 'Search for a player'} initialFocusRef={searchInput}>
@@ -224,7 +237,7 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
                       <a href={match.href} className="teams-player-search__result" onClick={followResult}>
                         <span>
                           <span className="block text-ds-body">
-                            <strong className="font-bold">{match.name}</strong>{match.nameSuffix}
+                            <strong className="font-bold">{match.name}</strong>
                           </span>
                           <span className="teams-player-search__subtitle text-small">{match.subtitle}{match.medal && <> · <span className="capitalize">{match.medal}</span> medal</>}</span>
                         </span>

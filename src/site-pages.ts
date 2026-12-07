@@ -1,7 +1,7 @@
 export const sitePages = {
   newToBasketball: {
     path: '/new-players', label: 'New to basketball', title: 'New Players',
-    intro: 'Find out what to expect in your first Wildcats season, from trying out for a team to playing your first games and seeing how finals work.',
+    intro: 'Wildcats welcomes boys and girls, whether they’re picking up a basketball for the first time or have played before. Find out how to join, what a season looks like and how we can help your child get started.',
   },
   costs: {
     path: '/what-it-costs', label: 'Costs', title: 'What it costs to play',
@@ -51,4 +51,10 @@ export const sitePages = {
     path: '/sign-up', label: 'Register your interest', title: 'Register your interest',
     intro: 'Tell us who’s interested in playing for the Wildcats.',
   },
+} as const
+
+export const newPlayerPages = {
+  ageGroups: { path: '/new-players/age-groups', label: 'Age groups' },
+  seasons: { path: '/new-players/basketball-seasons', label: 'Basketball seasons' },
+  trainingAndGames: { path: '/new-players/training-and-game-days', label: 'Training and game days' },
 } as const

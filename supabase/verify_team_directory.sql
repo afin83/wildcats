@@ -11,7 +11,8 @@ values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'directory-check', 'Directory Ch
 insert into wildcats_private.players (id, first_name, middle_names, last_name)
 values ('d717fea3-d309-48d3-ad43-ddded5cd5d32', 'Zéno’x', 'HiddenMiddle', 'HiddenSurname'),
        ('210bddda-14e4-44fd-9c7c-979ba3cd0120', 'Rostered', null, 'Example'),
-       ('089a0182-719a-4710-8e30-705dceb89e38', 'Late', null, 'Example');
+       ('089a0182-719a-4710-8e30-705dceb89e38', 'Late', null, 'Example'),
+       ('fe22a44a-e5f5-4984-bb1e-0270044c7d2e', 'Zéno’x', null, 'Hedge');
 
 insert into wildcats_private.roster_memberships (team_entry_id, player_id, joined_on, left_on)
 values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'd717fea3-d309-48d3-ad43-ddded5cd5d32', '2000-01-01', '2000-02-01'),
@@ -26,7 +27,8 @@ where team_entry_id = '99a13073-8a6a-4e6f-b196-5f7747ba6a40'
   and player_id = '210bddda-14e4-44fd-9c7c-979ba3cd0120';
 
 insert into wildcats_private.roster_memberships (team_entry_id, player_id)
-values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', '089a0182-719a-4710-8e30-705dceb89e38');
+values ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', '089a0182-719a-4710-8e30-705dceb89e38'),
+       ('99a13073-8a6a-4e6f-b196-5f7747ba6a40', 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e');
 
 do $$
 declare
@@ -66,7 +68,9 @@ begin
 
   if not exists (
     select 1 from public.wildcats_team_directory
-    where season_id = 'directory-check' and outcome = 'gold' and 'Zéno’x H.' = any(player_names)
+    where season_id = 'directory-check' and outcome = 'gold'
+      and cardinality(array_positions(player_names, 'Zéno’x H.')) = 2
+      and 'Late E.' = any(player_names)
   ) then
     raise exception 'The anonymous roster is missing the gold medal or masked display name';
   end if;
@@ -80,6 +84,13 @@ begin
     raise exception 'The public search matches a private surname';
   end if;
 
+  if exists (
+    select 1 from public.wildcats_search_players('fe22a4')
+    where id = 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
+  ) then
+    raise exception 'Player search exposed part of an internal ID as a name';
+  end if;
+
   if not exists (
     select 1 from public.wildcats_search_players('zenox h.')
     where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32'
@@ -88,6 +99,18 @@ begin
       and medals @> '[{"medal":"gold"}]'
   ) then
     raise exception 'The public search is missing the past team or season medal';
+  end if;
+
+  if (select count(*) from public.wildcats_search_players('zenox h.') where id in (
+    'd717fea3-d309-48d3-ad43-ddded5cd5d32', 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
+  )) <> 2 or not exists (
+    select 1 from public.wildcats_search_players('zenox h.')
+    where id = 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
+      and display_name = 'Zéno’x H.'
+      and teams @> '[{"team_name":"Directory Check"}]'
+      and medals = '[]'
+  ) then
+    raise exception 'Players with the same masked name were not returned with separate team and medal records';
   end if;
 
   if not exists (

@@ -5,6 +5,7 @@ export const seasons = [
     id: 'summer',
     label: 'Summer',
     title: 'Summer 2026–27',
+    competitionYear: 2027,
     tryouts: ['2026-09-14', '2026-09-18'],
     schoolHolidays: ['2026-09-19', '2026-10-05'],
     openingWeek: '2026-10-06',
@@ -16,6 +17,7 @@ export const seasons = [
     id: 'winter',
     label: 'Winter',
     title: 'Winter 2027',
+    competitionYear: 2027,
     tryouts: ['2027-03-22', '2027-03-25'],
     schoolHolidays: ['2027-03-26', '2027-04-11'],
     openingWeek: '2027-04-12',
@@ -26,6 +28,36 @@ export const seasons = [
 ] as const
 
 export type Season = (typeof seasons)[number]
+
+const brisbaneDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
+export function playerInfoSeasons(now = new Date()) {
+  const parts = brisbaneDate.formatToParts(now)
+  const year = Number(parts.find(part => part.type === 'year')?.value)
+  const month = parts.find(part => part.type === 'month')?.value
+  const day = parts.find(part => part.type === 'day')?.value
+  const today = `${year}-${month}-${day}`
+
+  function seasonFor(id: Season['id'], competitionYear: number) {
+    const scheduled = seasons.find(season => season.id === id && season.competitionYear === competitionYear)
+    const summer = id === 'summer'
+    const startYear = summer ? competitionYear - 1 : competitionYear
+    return {
+      competitionYear,
+      title: scheduled?.title ?? (summer ? `Summer ${startYear}–${String(competitionYear).slice(-2)}` : `Winter ${competitionYear}`),
+      opening: scheduled?.openingWeek ?? `${startYear}-${summer ? '10' : '04'}-01`,
+      end: scheduled ? weeklyDates(scheduled.finalsWeek, 2)[1][1] : `${competitionYear}-${summer ? '03-31' : '09-30'}`,
+    }
+  }
+
+  const summer = seasonFor('summer', year + 1)
+  const winter = seasonFor('winter', year)
+  if (today >= summer.opening) return { today, current: summer, next: seasonFor('winter', year + 1) }
+  if (today >= winter.opening) return { today, current: winter, next: summer }
+  return { today, current: seasonFor('summer', year), next: winter }
+}
 
 export type TimelineRound = {
   label: string

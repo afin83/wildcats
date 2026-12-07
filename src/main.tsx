@@ -5,18 +5,20 @@ import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
+import { NewToBasketball } from './new-to-basketball'
 import { RegistrationPage } from './registration-page'
-import { sitePages } from './site-pages'
+import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
-import { TeamsLandingPage, WildcatsBanner } from './teams-landing-page'
+import { TeamsLandingPage } from './teams-landing-page'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
 const pages = Object.values(sitePages)
+const newPlayerSubpages = Object.values(newPlayerPages)
 const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
 const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))
-const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...newPlayerSubpages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
 const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
 
@@ -32,6 +34,8 @@ function App() {
   const [{ path, search, scrollOnTeamReady }, setLocation] = useState(readLocation)
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
+  const newPlayerSubpage = newPlayerSubpages.find(item => item.path === path)
+  const isNewPlayers = page === sitePages.newToBasketball
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
   const isCosts = page === sitePages.costs
@@ -42,7 +46,7 @@ function App() {
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.label ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
@@ -105,16 +109,15 @@ function App() {
               <RegistrationPage />
             ) : isCosts ? (
               <CostsPage />
-            ) : page === sitePages.newToBasketball ? (
-              <>
-                <WildcatsBanner title={page.title} />
-                <p className="relative mx-auto max-w-[96rem] px-5 py-12 text-body">Coming soon</p>
-              </>
+            ) : isNewPlayers ? (
+              <NewToBasketball />
+            ) : newPlayerSubpage ? (
+              <h1 className="sr-only">{title}</h1>
             ) : (
               <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}
           </main>
-          <Footer homeLayout={isHome || isTeamsLanding || isHallOfFame || isRegistration || isCosts || Boolean(teamGroup)} />
+          <Footer homeLayout={isHome || isNewPlayers || isTeamsLanding || isHallOfFame || isRegistration || isCosts || Boolean(teamGroup)} />
         </>
       )}
     </div>

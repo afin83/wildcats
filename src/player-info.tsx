@@ -1,0 +1,107 @@
+import { useState, type ReactNode } from 'react'
+import { TextInput } from '../packages/design-system/form-controls'
+import { competitionAgeGroup } from './competition-age'
+import { playerInfoSeasons } from './season-schedule'
+import './player-info.css'
+
+const dateFormat = /^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})$|^(\d{2})(\d{2})(\d{4})$/
+
+function readBirthDate(value: string, today: string) {
+  const match = value.trim().match(dateFormat)
+  if (!match) return { error: 'Enter a date of birth in DD / MM / YYYY format.' }
+
+  const day = (match[1] ?? match[4]).padStart(2, '0')
+  const month = (match[2] ?? match[5]).padStart(2, '0')
+  const year = match[3] ?? match[6]
+  const iso = `${year}-${month}-${day}`
+  const parsed = new Date(iso)
+  if (year === '0000' || Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== iso) {
+    return { error: 'Enter a valid date of birth.' }
+  }
+  if (iso > today) return { error: 'Enter a date of birth that is today or earlier.' }
+  return { iso, display: `${day} / ${month} / ${year}` }
+}
+
+function PlayerStat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="player-info__stat">
+      <dt className="text-small">{label}</dt>
+      <dd className="player-info__value font-club-display font-bold">{children}</dd>
+    </div>
+  )
+}
+
+function SeasonResult({ heading, season, birthDate }: {
+  heading: string
+  season: ReturnType<typeof playerInfoSeasons>['current']
+  birthDate: string
+}) {
+  const { group } = competitionAgeGroup(birthDate, season.competitionYear) ?? {}
+  const fifthBirthday = `${Number(birthDate.slice(0, 4)) + 5}${birthDate.slice(4)}`
+  const tooYoung = fifthBirthday > season.end
+
+  return (
+    <section className="grid gap-4">
+      <h3 className="text-ds-small font-bold">{heading}: {season.title}</h3>
+      {group && !tooYoung ? (
+        <dl className="player-info__stats">
+          <PlayerStat label="Age group">U{group.age}</PlayerStat>
+          <PlayerStat label="Ball size">
+            {group.age <= 14 ? (group.age <= 12 ? 5 : 6) : group.age <= 18 ? (
+              <>6 / 7<span className="player-info__detail text-caption">Girls / Boys</span></>
+            ) : <span className="text-ds-small font-ui font-semibold">Check with the club</span>}
+          </PlayerStat>
+          <PlayerStat label={group.gameDay.endsWith('nights') ? 'Game night' : 'Game day'}>
+            <span aria-hidden="true">{group.gameDay.slice(0, 3).toUpperCase()}</span>
+            <span className="sr-only">{group.gameDay}</span>
+          </PlayerStat>
+        </dl>
+      ) : (
+        <p className="text-small">{tooYoung ? 'Players must turn five by the end of the season.' : 'This player is above the Wildcats junior age range.'}</p>
+      )}
+    </section>
+  )
+}
+
+export function PlayerInfo() {
+  const [value, setValue] = useState('')
+  const [showError, setShowError] = useState(false)
+  const { today, current, next } = playerInfoSeasons()
+  const birth = readBirthDate(value, today)
+
+  return (
+    <div className="player-info">
+      <TextInput
+        label="Player’s date of birth"
+        name="birthDate"
+        placeholder="DD / MM / YYYY"
+        inputMode="numeric"
+        autoComplete="off"
+        value={value}
+        error={showError && value.trim() ? birth.error : undefined}
+        onChange={event => {
+          setValue(event.currentTarget.value)
+          setShowError(false)
+        }}
+        onBlur={() => {
+          if (birth.display) setValue(birth.display)
+          setShowError(true)
+        }}
+        onKeyDown={event => {
+          if (event.key === 'Enter') {
+            if (birth.display) setValue(birth.display)
+            setShowError(true)
+          }
+        }}
+      />
+      <div className="player-info__results" aria-live="polite" aria-atomic="true">
+        {birth.iso && (
+          <>
+            <SeasonResult heading="Current season" season={current} birthDate={birth.iso} />
+            <SeasonResult heading="Next season" season={next} birthDate={birth.iso} />
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

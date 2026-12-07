@@ -1,236 +1,283 @@
-@reference "./styles.css";
-
 @layer components {
-  .new-player-guide {
+  .new-players-landing {
+    overflow: clip;
+    background: var(--ds-white);
+    color: var(--ds-gray-800);
+  }
+
+  .new-players-landing__banner.ds-angled-heading {
+    --ds-angled-heading-inset: max(1.25rem, calc((100% - 96rem) / 2 + 1.125rem));
+  }
+
+  .new-players-guide {
     position: relative;
     display: grid;
-    align-items: start;
-    gap: 3.5rem;
-    width: min(100%, 83rem);
+    gap: 2.5rem;
+    width: min(100% - 2.5rem, 79.5rem);
     margin-inline: auto;
-    padding: clamp(3rem, 5vw, 5rem) clamp(1.25rem, 3vw, 1.5rem);
+    padding-block: clamp(1rem, 1.2vw, 1.5rem) clamp(2.5rem, 3.33vw, 4rem);
   }
 
-  .new-player-guide-intro {
-    grid-column: 1 / -1;
-    max-width: 65ch;
+  .new-players-guide__welcome {
+    position: relative;
   }
 
-  .new-player-guide-schedule {
-    min-width: 0;
+  .new-players-guide__intro {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(2.25rem, 3.75vw, 4.5rem) clamp(1.25rem, 2.92vw, 3.5rem);
+    background: linear-gradient(125deg, var(--ds-gray-700), var(--ds-gray-800) 73%);
+    box-shadow: 0 3.5rem 5.5rem rgb(0 0 0 / 25%);
+    color: var(--ds-white);
+    text-align: center;
   }
 
-  .new-player-guide-schedule > h2 {
-    @apply text-h4;
-    margin-block-end: 0.875rem;
-  }
-
-  .new-player-guide-schedule > p {
-    @apply text-body;
-    max-width: 65ch;
-    margin-block-end: 2rem;
-  }
-
-  .season-timeline-title {
-    @apply text-ds-h5 font-ui font-bold;
-    margin-block-start: 0.75rem;
-  }
-
-  .season-timeline-note {
-    @apply text-small;
-    max-width: 65ch;
-    margin-block-start: 0.875rem;
-    color: var(--ds-color-text-muted);
-  }
-
-  .season-timeline-note a {
-    color: var(--ds-color-interaction-primary);
-    font-weight: 600;
+  .new-players-seasons__questions a {
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 
-  .season-timeline {
-    --timeline-stage-gap: clamp(1.75rem, 3vw, 2.5rem);
-    --timeline-marker-center: clamp(2.125rem, 3.5vw, 2.5rem);
-
-    margin-block-start: clamp(2.25rem, 4vw, 3rem);
-    padding: 0;
-    list-style: none;
+  .new-players-guide__court {
+    display: none;
   }
 
-  .season-timeline-stage {
+  .new-players-guide__topics {
+    display: grid;
+    align-content: start;
+    gap: clamp(2.5rem, 3.33vw, 4rem);
+  }
+
+  .new-players-guide__links {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: 0.625rem;
+  }
+
+  .new-players-seasons {
     position: relative;
-    padding-inline-start: clamp(1.625rem, 3.5vw, 2.5rem);
+    color: var(--ds-white);
   }
 
-  .season-timeline-stage + .season-timeline-stage {
-    margin-block-start: var(--timeline-stage-gap);
+  .new-players-seasons__top,
+  .new-players-seasons__stripes {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .season-timeline-stage:not(:last-child)::before,
-  .season-timeline-stage::after {
-    position: absolute;
+  .new-players-seasons__top {
+    rotate: 180deg;
+  }
+
+  .new-players-seasons__stripes {
+    position: relative;
+    left: 50%;
+    width: max(1024px, 100%);
+    max-width: none;
+    translate: -50% 0;
+  }
+
+  .new-players-seasons__content {
+    display: grid;
+    gap: clamp(2.5rem, 3.75vw, 4.5rem);
+    margin-block: -1px;
+    padding: clamp(2.25rem, 3vw, 3.5rem) max(1.25rem, calc((100% - 96rem) / 2)) clamp(3rem, 5vw, 6rem);
+    background: var(--ds-gray-800);
+  }
+
+  .new-players-seasons__summary,
+  .new-players-seasons__questions {
+    width: min(100%, 63.25rem);
+    margin-inline: auto;
+  }
+
+  .new-players-seasons__summary {
+    display: grid;
+    gap: clamp(1.75rem, 2.5vw, 3rem);
+    text-align: center;
+  }
+
+  .new-players-seasons__calendar {
+    display: grid;
+    border: 1px solid rgb(255 255 255 / 20%);
+  }
+
+  .new-players-seasons__calendar > div {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem;
+  }
+
+  .new-players-seasons__calendar > div + div {
+    border-block-start: 1px solid rgb(255 255 255 / 20%);
+  }
+
+  .new-players-seasons__calendar dd:last-child {
+    color: var(--ds-gray-300);
+  }
+
+  .new-players-seasons__timeline {
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.75rem, 3vw, 3.5rem);
+    text-align: center;
+  }
+
+  .new-players-seasons__timeline h3,
+  .new-players-seasons__more {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    width: 100%;
+  }
+
+  .new-players-seasons__timeline h3::before,
+  .new-players-seasons__timeline h3::after,
+  .new-players-seasons__more::before,
+  .new-players-seasons__more::after {
+    flex: 1 1 0;
+    height: 1px;
+    background: url("./assets/new-players/season-rule.svg") left center / 200% 100% no-repeat;
     content: "";
   }
 
-  .season-timeline-stage:not(:last-child)::before {
-    inset-block-start: var(--timeline-marker-center);
-    inset-block-end: calc(-1 * (var(--timeline-stage-gap) + var(--timeline-marker-center)));
-    inset-inline-start: 0.3125rem;
-    width: 2px;
-    background: var(--ds-color-border-subtle);
+  .new-players-seasons__timeline h3::after,
+  .new-players-seasons__more::after {
+    background-position: right center;
   }
 
-  .season-timeline-stage::after {
-    inset-block-start: calc(var(--timeline-marker-center) - 0.375rem);
-    inset-inline-start: 0;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: var(--ds-color-interaction-primary);
-    box-shadow: 0 0 0 3px var(--ds-color-surface-default);
+  .new-players-seasons__stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: clamp(1.25rem, 2.08vw, 2.5rem);
   }
 
-  .season-timeline-stage[data-break]::after {
-    border: 2px solid var(--ds-color-border-default);
-    background: var(--ds-color-surface-default);
+  .new-players-seasons__stages li {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
   }
 
-  .season-timeline-card {
-    --timeline-card-padding: clamp(1rem, 2.7vw, 1.75rem);
-
-    border: 1px solid var(--ds-color-border-subtle);
-    border-radius: 1rem;
-    background: var(--ds-color-surface-default);
+  .new-players-seasons__number {
+    margin-block-end: 0.5rem;
+    overflow: clip;
+    background: linear-gradient(to bottom, var(--ds-brand-primary-800), var(--ds-gray-800));
+    background-clip: text;
+    color: transparent;
   }
 
-  .season-timeline-stage[data-break] .season-timeline-card {
-    background: var(--ds-color-surface-sunken);
+  .new-players-seasons__questions,
+  .new-players-training__activities {
+    display: grid;
+    gap: clamp(1.75rem, 2.08vw, 2.5rem);
   }
 
-  .season-timeline-card:is([data-stage="tryouts"], [data-stage="grading"]) {
-    background: var(--ds-brand-primary-50);
-    color: var(--ds-color-text-primary);
+  .new-players-training {
+    display: grid;
+    justify-items: center;
+    width: min(100% - 2.5rem, 63.25rem);
+    gap: clamp(1.75rem, 2.92vw, 3.5rem);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 3.33vw, 4rem) clamp(3rem, 4.17vw, 5rem);
+    scroll-margin-block-start: calc(var(--club-header-mobile-bar-height) + 1rem);
   }
 
-  .season-timeline-stage-heading,
-  .season-timeline-round,
-  .season-timeline-round-details,
-  .new-player-guide-links a {
-    display: flex;
-    align-items: center;
+  .new-players-training__placeholder {
+    aspect-ratio: 485 / 518;
+    background: #e8e8e8;
   }
 
-  .season-timeline-stage-heading,
-  .season-timeline-round,
-  .new-player-guide-links a {
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
+  .new-players-landing .new-players-landing__signup {
+    background-image: url("./assets/new-players/signup-pattern.svg");
+    background-position: calc(50% - 3.33rem) -40.6rem;
+    margin: 0 auto clamp(1.25rem, 2.5vw, 3rem);
+    width: calc(100% - clamp(2.5rem, 5vw, 6rem));
   }
 
-  .season-timeline-stage-heading {
-    padding: clamp(1.25rem, 2.6vw, 1.625rem) var(--timeline-card-padding);
+  .new-players-landing__signup h2 > span {
+    display: inline-block;
   }
 
-  .season-timeline-stage-heading h4,
-  .new-player-guide-links > h2 {
-    @apply text-h6;
-  }
-
-  .season-timeline-date {
-    @apply text-caption;
-    color: var(--ds-color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .season-timeline-stage-heading .season-timeline-date {
-    margin-block-start: 0.5rem;
-  }
-
-  .season-timeline-rounds,
-  .new-player-guide-links ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .season-timeline-rounds {
-    border-block-start: 1px solid var(--ds-color-border-subtle);
-    padding: 0.5rem var(--timeline-card-padding);
-  }
-
-  .season-timeline-round {
-    @apply text-ds-small;
-    min-height: 3.5rem;
-    flex-wrap: wrap;
-    padding-block: 0.75rem;
-    font-weight: 500;
-  }
-
-  .season-timeline-round + .season-timeline-round,
-  .new-player-guide-links li + li {
-    border-block-start: 1px solid var(--ds-color-border-subtle);
-  }
-
-  .season-timeline-round-details {
-    gap: 0.5rem;
-  }
-
-  .new-player-guide-links {
-    padding: 1.625rem clamp(1.25rem, 3vw, 1.75rem) 1rem;
-    border: 1px solid var(--ds-color-border-subtle);
-    border-radius: 1rem;
-    background: var(--ds-color-surface-sunken);
-  }
-
-  .new-player-guide-links > h2 {
-    margin-block-end: 0.75rem;
-    color: var(--ds-color-text-heading);
-  }
-
-  .new-player-guide-links a {
-    @apply text-ds-small;
-    min-height: 3.5rem;
-    padding-block: 0.75rem;
-    font-weight: 600;
-  }
-
-  .new-player-guide-links a:hover {
-    color: var(--ds-color-interaction-primary);
-    text-decoration: underline;
-  }
-
-  .new-player-guide-links a:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
-    outline-offset: 2px;
-  }
-
-  .new-player-guide-links svg {
-    flex-shrink: 0;
-    color: var(--ds-color-interaction-primary);
-  }
-
-  @media (min-width: 56rem) {
-    .new-player-guide {
-      grid-template-columns: minmax(0, 1fr) minmax(15rem, 25%);
-      gap: clamp(3rem, 6vw, 5rem);
-    }
-
-    .new-player-guide-links {
-      position: sticky;
-      inset-block-start: 2rem;
+  @media (width < 40rem) {
+    .new-players-guide__intro {
+      padding: 2.75rem clamp(1.5rem, 7.5vw, 2rem);
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    [data-timeline-entry][data-revealed] {
-      transition: opacity 420ms ease, transform 420ms ease;
+  @media (width >= 40rem) {
+    .new-players-seasons__calendar,
+    .new-players-seasons__questions,
+    .new-players-training__activities {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    [data-timeline-entry][data-pending]:not(:focus-within) {
-      opacity: 0;
-      transform: translateY(0.5rem);
+    .new-players-seasons__calendar > div + div {
+      border-block-start: 0;
+      border-inline-start: 1px solid rgb(255 255 255 / 20%);
+    }
+
+    .new-players-seasons__stages {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 52rem) {
+    .new-players-guide {
+      grid-template-columns: minmax(0, 617fr) minmax(0, 486fr);
+      gap: clamp(3rem, 8.85vw, 10.625rem);
+    }
+
+    .new-players-guide__topics {
+      padding-block-start: clamp(3rem, 6.67vw, 8rem);
+    }
+
+    .new-players-guide__welcome {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .new-players-guide__court {
+      position: relative;
+      display: grid;
+      place-items: start center;
+      flex: 1;
+      width: 120%;
+      margin-inline: -10%;
+    }
+
+    .new-players-guide__court::before,
+    .new-players-guide__court::after {
+      position: absolute;
+      inset: 0;
+      border: 0.5rem solid var(--ds-gray-800);
+      mask-image: linear-gradient(black 30%, transparent);
+      opacity: 0.05;
+      content: "";
+    }
+
+    .new-players-guide__court::after {
+      inset-inline: 9%;
+      opacity: 0.1;
+    }
+
+    .new-players-guide__court img {
+      position: absolute;
+      inset-block-start: 0;
+      width: min(65%, 29.75rem);
+      translate: 0 -50%;
+    }
+  }
+
+  @media (width >= 68rem) {
+    .new-players-seasons__stages {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .new-players-training {
+      scroll-margin-block-start: calc(var(--club-header-desktop-bar-height) + 1rem);
     }
   }
 }

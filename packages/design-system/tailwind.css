@@ -72,6 +72,28 @@
   --text-ds-h5--line-height: 1.75rem;
   --text-ds-h6: 1.375rem;
   --text-ds-h6--line-height: 1.75rem;
+
+  --text-ds-barlow-display: 4.5rem;
+  --text-ds-barlow-display--line-height: 4.75rem;
+  --text-ds-barlow-display-wide: 4.75rem;
+  --text-ds-barlow-display-wide--line-height: 5rem;
+  --text-ds-barlow-h1: 3.25rem;
+  --text-ds-barlow-h1--line-height: 3.5rem;
+  --text-ds-barlow-h1-wide: 3.5rem;
+  --text-ds-barlow-h1-wide--line-height: 3.75rem;
+  --text-ds-barlow-h2: 2.75rem;
+  --text-ds-barlow-h2--line-height: 3rem;
+  --text-ds-barlow-h2-wide: 3rem;
+  --text-ds-barlow-h2-wide--line-height: 3.25rem;
+  --text-ds-barlow-h3: 2.5rem;
+  --text-ds-barlow-h3--line-height: 2.75rem;
+  --text-ds-barlow-h4: 2.25rem;
+  --text-ds-barlow-h4--line-height: 2.5rem;
+  --text-ds-barlow-h5: 2rem;
+  --text-ds-barlow-h5--line-height: 2.25rem;
+  --text-ds-barlow-h6: 1.75rem;
+  --text-ds-barlow-h6--line-height: 2rem;
+
   --text-ds-lead: 1.375rem;
   --text-ds-lead--line-height: 2rem;
   --text-ds-body-relaxed: 1.125rem;
@@ -110,8 +132,14 @@
   --text-ds-club-section--line-height: 1;
   --text-ds-club-section-wide: 3rem;
   --text-ds-club-section-wide--line-height: 1;
+  --text-ds-club-season-number: 5rem;
+  --text-ds-club-season-number--line-height: 4rem;
   --text-ds-club-form-title: 3.5rem;
   --text-ds-club-form-title--line-height: 3rem;
+  --text-ds-club-stat: 2rem;
+  --text-ds-club-stat--line-height: 2rem;
+  --text-ds-club-stat-wide: 3.5rem;
+  --text-ds-club-stat-wide--line-height: 3.5rem;
   --text-ds-club-kicker: 2rem;
   --text-ds-club-kicker--line-height: 2.5rem;
   --text-ds-club-heading: 4rem;
@@ -221,6 +249,34 @@
 
 @utility text-h6 {
   @apply text-ds-h6 font-ui font-bold;
+}
+
+@utility text-barlow-display {
+  @apply text-ds-barlow-display font-club-display font-bold md:text-ds-barlow-display-wide;
+}
+
+@utility text-barlow-h1 {
+  @apply text-ds-barlow-h1 font-club-display font-bold md:text-ds-barlow-h1-wide;
+}
+
+@utility text-barlow-h2 {
+  @apply text-ds-barlow-h2 font-club-display font-bold md:text-ds-barlow-h2-wide;
+}
+
+@utility text-barlow-h3 {
+  @apply text-ds-barlow-h3 font-club-display font-bold md:text-ds-barlow-h2;
+}
+
+@utility text-barlow-h4 {
+  @apply text-ds-barlow-h4 font-club-display font-bold md:text-ds-barlow-h3;
+}
+
+@utility text-barlow-h5 {
+  @apply text-ds-barlow-h5 font-club-display font-bold md:text-ds-barlow-h4;
+}
+
+@utility text-barlow-h6 {
+  @apply text-ds-barlow-h6 font-club-display font-bold md:text-ds-barlow-h5;
 }
 
 @utility text-lead {

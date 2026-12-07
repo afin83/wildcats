@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from 'react'
+import textButtonArrow from './assets/icons/text-button-arrow.svg'
 import { Icon, type IconProps } from './icon'
 import './button.css'
 
@@ -19,6 +20,8 @@ type ButtonOptions = {
 export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'dangerouslySetInnerHTML'> & ButtonOptions
 export type ButtonLinkProps = Omit<ComponentPropsWithRef<'a'>, 'dangerouslySetInnerHTML'> & ButtonOptions & { href: string }
 export type ButtonSummaryProps = Omit<ComponentPropsWithRef<'summary'>, 'dangerouslySetInnerHTML'> & ButtonOptions
+export type TextButtonProps = Omit<ButtonProps, 'variant' | 'startIcon' | 'endIcon'>
+export type TextButtonLinkProps = Omit<ButtonLinkProps, 'variant' | 'startIcon' | 'endIcon'>
 
 const sizeClasses: Record<ButtonSize, string> = {
   xs: '[--ds-button-padding-inline:1rem] [--ds-button-padding-block:--spacing(3)] text-ds-caption',
@@ -77,6 +80,18 @@ export function Button({ type = 'button', ...props }: ButtonProps) {
 
 export function ButtonLink(props: ButtonLinkProps) {
   return <a {...getButtonAttributes(props)} />
+}
+
+function TextButtonArrow() {
+  return <span aria-hidden="true" className="ds-text-button-arrow" style={{ maskImage: `url("${textButtonArrow}")` }} />
+}
+
+export function TextButton({ children, ...props }: TextButtonProps) {
+  return <Button {...props} variant="text" data-text-button="">{children}<TextButtonArrow /></Button>
+}
+
+export function TextButtonLink({ children, ...props }: TextButtonLinkProps) {
+  return <ButtonLink {...props} variant="text" data-text-button="">{children}<TextButtonArrow /></ButtonLink>
 }
 
 export function ButtonSummary(props: ButtonSummaryProps) {

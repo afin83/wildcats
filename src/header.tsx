@@ -6,21 +6,27 @@ import {
   EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
 import { PlayerSearchDialog } from './player-search'
-import { sitePages } from './site-pages'
+import { newPlayerPages, sitePages } from './site-pages'
 import './header.css'
 
 type NavLink = { label: string; path: string; icon: IconProps['icon'] }
-type MenuName = 'Teams' | 'About us'
-
 const home: NavLink = { label: 'Home', path: '/', icon: HouseIcon }
-const newPlayers: NavLink = { ...sitePages.newToBasketball, label: 'New Players', icon: UserCirclePlusIcon }
 const costs: NavLink = { ...sitePages.costs, icon: CurrencyCircleDollarIcon }
 const uniforms: NavLink = { ...sitePages.uniforms, icon: TShirtIcon }
 const contact: NavLink = { ...sitePages.contact, label: 'Contact', icon: EnvelopeSimpleIcon }
 const menus = {
+  'New Players': {
+    icon: UserCirclePlusIcon,
+    links: [
+      { ...sitePages.newToBasketball, icon: BasketballIcon },
+      { ...newPlayerPages.ageGroups, icon: UsersFourIcon },
+      { ...newPlayerPages.seasons, icon: CalendarBlankIcon },
+      { ...newPlayerPages.trainingAndGames, icon: CourtBasketballIcon },
+    ],
+  },
   Teams: {
     icon: BasketballIcon,
     links: [
@@ -39,6 +45,8 @@ const menus = {
     ],
   },
 }
+
+type MenuName = keyof typeof menus
 
 function DesktopMenu({ name, group, appearance, renderLink }: { name: MenuName; group: string; appearance: ButtonAppearance; renderLink: (link: NavLink) => ReactNode }) {
   return (
@@ -138,7 +146,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         <a href={homeHref} className="club-header__logo" aria-label="Capalaba Wildcats home"><Logo alt="" /></a>
         <nav aria-label="Main navigation" className="club-header__desktop">
           <div className="club-header__main-links">
-            {desktopLink(newPlayers)}
+            <DesktopMenu name="New Players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
             <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} renderLink={link => menuLink(link, 'regular')} />
             {desktopLink(costs)}
             {desktopLink(uniforms)}
@@ -173,7 +181,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             {menu ? menus[menu].links.map(link => menuLink(link)) : (
               <>
                 {menuLink(home)}
-                {menuLink(newPlayers)}
+                {drawerMenu('New Players')}
                 {drawerMenu('Teams')}
                 {menuLink(costs)}
                 {menuLink(uniforms)}

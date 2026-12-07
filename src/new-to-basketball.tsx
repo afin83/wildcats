@@ -1,191 +1,223 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { IconButton } from '../packages/design-system/button'
-import { CaretRightIcon, Icon, InfoIcon } from '../packages/design-system/icon'
+import { useId, useState } from 'react'
+import { Button, ButtonLink, TextButton, TextButtonLink } from '../packages/design-system/button'
 import { Modal } from '../packages/design-system/modal'
-import { Tabs } from '../packages/design-system/tabs'
-import { getTimeline, seasons, type DateRange, type Season } from './season-schedule'
+import courtCircle from './assets/new-players/court-circle.png'
+import seasonStripes from './assets/new-players/season-stripes.svg'
+import seasonTop from './assets/new-players/season-top.svg'
+import { ClubSignup } from './club-signup'
+import { PlayerInfo } from './player-info'
+import { getTimeline, seasons } from './season-schedule'
 import { sitePages } from './site-pages'
-import { useReducedMotion } from './use-reduced-motion'
+import { WildcatsBanner } from './teams-landing-page'
 import './new-to-basketball.css'
 
-const details = {
-  tryouts: {
-    title: 'How tryouts work',
-    text: 'Tryouts give coaches a chance to meet players and see them take part in drills and short games. Bring a water bottle and shoes you can play in. The club will share the session for your age group and let you know what happens next.',
+const joiningTopics: { title: string; description: string; links: { label: string; href?: string }[] }[] = [
+  {
+    title: 'Brand new or seasoned player',
+    description: 'Anyone can play basketball. You don’t have to be big, tall or athletic to enjoy the game. We have teams for all different skills and abilities. Sign up and we’ll help you find the right spot for you.',
+    links: [{ label: 'Sign up online', href: sitePages.signUp.path }],
   },
-  grading: {
-    title: 'How grading works',
-    text: 'Your team plays four grading games. RedCity Roar reviews how teams perform and can move them between divisions so they play against teams of a similar level.',
+  {
+    title: 'What do you need?',
+    description: 'When you start, you’ll need the club uniform (singlet and shorts), a basketball and a comfortable pair of sneakers. You don’t need much to play ball.',
+    links: [
+      { label: 'Club uniforms', href: sitePages.uniforms.path },
+      { label: 'What size ball do I need?' },
+    ],
   },
-  regularSeason: {
-    title: 'The regular season',
-    text: 'After grading, your team begins playing regular games in its division. Results count towards the ladder, which ranks teams in that division. Check your team’s fixture for the time and venue each week.',
+  {
+    title: 'What age group?',
+    description: 'Figuring out what age group your child is in can be a little confusing to start with. Simply enter their date of birth into our age group calculator to find out.',
+    links: [{ label: 'Age group calculator' }],
   },
-  restart: {
-    title: 'Returning after the break',
-    text: 'Games resume after the school holidays and regular-season results continue to count towards the ladder. Check the new fixtures and confirm your training time with your coach before you return.',
+  {
+    title: 'How much time and money?',
+    description: 'Throughout the season, teams train for an hour and play for 40 minutes each week. Training times are set at the start of the season. Games are played on the same day each week for your age group, but times may vary.',
+    links: [
+      { label: 'Games and training', href: '#training-and-game-day' },
+      { label: 'Costs', href: sitePages.costs.path },
+    ],
   },
-  finals: {
-    title: 'How finals work',
-    text: 'The top four teams on the ladder qualify for finals. In round 1, the first-placed team plays fourth and the second-placed team plays third.',
+]
+
+const seasonOverview = [
+  { title: 'Summer season', terms: 'School terms 4–1', dates: 'October to March' },
+  { title: 'Winter season', terms: 'School terms 2–3', dates: 'April to September' },
+]
+
+const seasonStages = [
+  { title: 'Tryouts', description: 'One-hour tryouts for each age group help us place players in suitable teams.' },
+  { title: 'Grading', description: 'The first four games help place teams in competitive divisions.' },
+  { title: 'Season', description: 'Regular season games continue until the school term ends.' },
+  { title: 'Break', description: 'Basketball breaks for the June and Christmas school holidays.' },
+  { title: 'Season', description: 'The season resumes when school returns.' },
+  { title: 'Finals', description: 'The top four teams compete in the finals for gold, silver and bronze.' },
+]
+
+const weeklyActivities = [
+  {
+    title: 'Training',
+    description: 'Each week, teams spend an hour training with their coach, developing skills, building confidence and learning to play together. Discover what happens at training and how players grow throughout the season.',
   },
-  medals: {
-    title: 'Finals round 2',
-    text: 'The two winners from round 1 play for gold. The two teams that lost in round 1 play for bronze.',
+  {
+    title: 'Game day',
+    description: 'Each week, players come together for a 40-minute competitive game, with parents and carers cheering from the sidelines. From pre-game warm-ups to post-game team chats, find out what to expect on game day.',
   },
-}
+]
 
-type InfoTopic = keyof typeof details
+const sectionHeading = 'font-club-display text-ds-club-section md:text-ds-club-section-wide xl:text-ds-club-heading font-bold uppercase'
+const seasonDateFormat = new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' })
 
-const dateFormat = new Intl.DateTimeFormat('en-AU', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-function formatDates([start, end]: DateRange) {
-  return dateFormat.formatRange(new Date(start), new Date(end))
-}
-
-function SeasonTimeline({ season }: { season: Season }) {
-  const timeline = useRef<HTMLOListElement>(null)
-  const dialogId = useId()
-  const reducedMotion = useReducedMotion()
-  const [info, setInfo] = useState<{ topic: InfoTopic; open: boolean }>({ topic: 'tryouts', open: false })
-
-  useEffect(() => {
-    if (!timeline.current || reducedMotion || !('IntersectionObserver' in window)) return
-    const entries = Array.from(timeline.current.querySelectorAll<HTMLElement>('[data-timeline-entry]'))
-      .filter(entry => entry.getBoundingClientRect().top >= window.innerHeight)
-
-    const observer = new IntersectionObserver(changes => {
-      for (const { isIntersecting, target } of changes) {
-        if (!isIntersecting) continue
-        target.setAttribute('data-revealed', '')
-        target.removeAttribute('data-pending')
-        observer.unobserve(target)
-      }
-    })
-
-    for (const entry of entries) {
-      entry.setAttribute('data-pending', '')
-      observer.observe(entry)
-    }
-    return () => {
-      observer.disconnect()
-      for (const entry of entries) {
-        entry.removeAttribute('data-pending')
-        entry.removeAttribute('data-revealed')
-      }
-    }
-  }, [reducedMotion])
-
-  function infoButton(topic: InfoTopic, label: string) {
-    return (
-      <IconButton
-        icon={InfoIcon}
-        label={label}
-        size="xs"
-        variant="text"
-        shape="circle"
-        aria-haspopup="dialog"
-        aria-controls={dialogId}
-        onClick={() => setInfo({ topic, open: true })}
-      />
-    )
-  }
+function JoiningGuide() {
+  const calculatorId = useId()
+  const [calculatorOpen, setCalculatorOpen] = useState(false)
 
   return (
-    <>
-      <h3 className="season-timeline-title">{season.title}</h3>
-      <p className="season-timeline-note">
-        These guide dates follow Queensland state school terms. Check your team’s game day, time and venue in{' '}
-        <a href="https://www.queensland.basketball/resources/basketball-connect">BasketballConnect</a>.
-      </p>
-      <ol ref={timeline} className="season-timeline" role="list" aria-label={`${season.title} timeline`}>
-        {getTimeline(season).map(stage => (
-          <li key={stage.title} className="season-timeline-stage" data-break={stage.info ? undefined : ''}>
-            <div
-              className="season-timeline-card"
-              data-stage={stage.info}
-              data-theme={stage.info === 'tryouts' || stage.info === 'grading' ? 'light' : undefined}
-              data-timeline-entry
-            >
-              <div className="season-timeline-stage-heading">
-                <div>
-                  <h4>{stage.title}</h4>
-                  <p className="season-timeline-date">{formatDates(stage.dates)}</p>
-                </div>
-                {stage.info && infoButton(stage.info, `About ${stage.title.toLowerCase()}`)}
-              </div>
-              {stage.rounds && (
-                <ol className="season-timeline-rounds" role="list">
-                  {stage.rounds.map(round => (
-                    <li key={round.label} className="season-timeline-round">
-                      <span>{round.label}</span>
-                      <div className="season-timeline-round-details">
-                        <span className="season-timeline-date">{formatDates(round.dates)}</span>
-                        {round.info && infoButton(round.info, 'About finals round 2')}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </li>
+    <div className="new-players-guide">
+      <div className="new-players-guide__welcome">
+        <section className="new-players-guide__intro" aria-labelledby="joining-guide-title">
+          <h2 id="joining-guide-title" className={sectionHeading}>New to the world of basketball?</h2>
+          <p className="text-body md:text-lead">
+            Not sure where to start? We’ve tried to address the most common questions and the important things to know when thinking of starting club basketball. If there’s something we missed, please contact us. We’ll be happy to help.
+          </p>
+        </section>
+        <div className="new-players-guide__court" aria-hidden="true">
+          <img src={courtCircle} width="476" height="476" alt="" />
+        </div>
+      </div>
+      <div className="new-players-guide__topics">
+        {joiningTopics.map(({ title, description, links }) => (
+          <section key={title} className="grid justify-items-start gap-3">
+            <h2 className="text-ds-club-intro font-bold">{title}</h2>
+            <p className="text-body">{description}</p>
+            <ul className="new-players-guide__links" role="list">
+              {links.map(({ label, href }) => (
+                <li key={label}>
+                  {href ? (
+                    <TextButtonLink href={href}>{label}</TextButtonLink>
+                  ) : (
+                    <TextButton aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>{label}</TextButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ol>
-      <Modal
-        id={dialogId}
-        open={info.open}
-        onClose={() => setInfo(current => ({ ...current, open: false }))}
-        title={details[info.topic].title}
-      >
-        <p>{details[info.topic].text}</p>
+      </div>
+      <Modal id={calculatorId} className="player-info-dialog" open={calculatorOpen} onClose={() => setCalculatorOpen(false)} title="Age group calculator">
+        <div className="grid gap-5">
+          <p>Find your child’s age group, ball size and usual game day for this season and next. The calculator uses their age on 31 December of the competition year.</p>
+          <PlayerInfo />
+        </div>
       </Modal>
-    </>
+    </div>
   )
 }
 
-const quickLinks = [sitePages.costs, sitePages.uniforms, sitePages.training, sitePages.locations]
-
-export function NewToBasketball() {
-  const [activeSeason, setActiveSeason] = useState<Season['id']>('summer')
+function BasketballSeasons() {
+  const scheduleId = useId()
+  const [scheduleOpen, setScheduleOpen] = useState(false)
 
   return (
-    <div className="new-player-guide">
-      <p className="new-player-guide-intro text-body">{sitePages.newToBasketball.intro}</p>
-      <section aria-labelledby="season-heading" className="new-player-guide-schedule">
-        <h2 id="season-heading">What a season looks like</h2>
-        <p>
-          Wildcats basketball runs year-round, with a summer season from October to March and a winter season from April to September.
-          Games pause during the school holidays.
-        </p>
-        <Tabs
-          label="Season schedule"
-          value={activeSeason}
-          onValueChange={setActiveSeason}
-          tabs={seasons.map(season => ({
-            value: season.id,
-            label: season.label,
-            content: season.id === activeSeason ? <SeasonTimeline season={season} /> : null,
-          }))}
-        />
-      </section>
-      <aside aria-labelledby="quick-links-heading" className="new-player-guide-links">
-        <h2 id="quick-links-heading">Quick links</h2>
-        <ul role="list">
-          {quickLinks.map(({ label, path }) => (
-            <li key={path}>
-              <a href={path}>
-                {label}
-                <Icon icon={CaretRightIcon} />
-              </a>
-            </li>
+    <section className="new-players-seasons" aria-labelledby="basketball-seasons-title">
+      <img className="new-players-seasons__top" src={seasonTop} alt="" />
+      <div className="new-players-seasons__content">
+        <div className="new-players-seasons__summary">
+          <div className="grid gap-4">
+            <h2 id="basketball-seasons-title" className={sectionHeading}>Basketball seasons</h2>
+            <p className="text-body">Juniors can enjoy basketball all year round, with both Summer and Winter seasons.</p>
+          </div>
+          <dl className="new-players-seasons__calendar">
+            {seasonOverview.map(({ title, terms, dates }) => (
+              <div key={title}>
+                <dt className="text-h6">{title}</dt>
+                <dd className="text-body">{terms}</dd>
+                <dd className="text-small">{dates}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="new-players-seasons__timeline">
+          <h3 className="text-h6">How the season runs</h3>
+          <ol className="new-players-seasons__stages" role="list">
+            {seasonStages.map(({ title, description }, index) => (
+              <li key={description}>
+                <span className="new-players-seasons__number font-club-display text-ds-club-season-number font-bold" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h4 className="text-ds-body font-bold">{title}</h4>
+                <p className="text-small">{description}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="new-players-seasons__more">
+            <Button size="lg" variant="outline" appearance="inverse" aria-haspopup="dialog" aria-controls={scheduleId} onClick={() => setScheduleOpen(true)}>
+              More about our seasons
+            </Button>
+          </div>
+        </div>
+        <div className="new-players-seasons__questions">
+          <section className="grid content-start gap-3">
+            <h3 className="text-ds-club-intro font-bold">Can I join if the season is underway?</h3>
+            <p className="text-body">Absolutely, if we have spots available! Complete our <a href={sitePages.signUp.path}>sign-up form</a> and we’ll be in touch to discuss your options.</p>
+          </section>
+          <section className="grid content-start gap-3">
+            <h3 className="text-ds-club-intro font-bold">Do we have to play both seasons?</h3>
+            <p className="text-body">You can play in either the Summer or Winter season, or both if you like. Choose what works best for your family.</p>
+          </section>
+        </div>
+      </div>
+      <img className="new-players-seasons__stripes" src={seasonStripes} alt="" />
+      <Modal id={scheduleId} open={scheduleOpen} onClose={() => setScheduleOpen(false)} title="Season schedule">
+        <div className="grid gap-6">
+          <p className="text-small">Check your team’s fixtures for the game time and venue.</p>
+          {seasons.map(season => (
+            <section key={season.id} className="grid gap-3">
+              <h3 className="text-h6">{season.title}</h3>
+              <dl className="grid gap-2">
+                {getTimeline(season).map(({ title, dates: [start, end] }) => (
+                  <div key={title} className="flex flex-wrap justify-between gap-x-4 text-small">
+                    <dt className="font-semibold">{title}</dt>
+                    <dd>{seasonDateFormat.formatRange(new Date(start), new Date(end))}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           ))}
-        </ul>
-      </aside>
+          <ButtonLink className="justify-self-start" href={sitePages.teams.path} variant="outline">Find your team</ButtonLink>
+        </div>
+      </Modal>
+    </section>
+  )
+}
+
+export function NewToBasketball() {
+  return (
+    <div className="new-players-landing">
+      <WildcatsBanner title={sitePages.newToBasketball.title} mobileTitleLines={['New', 'Players']} className="new-players-landing__banner" />
+      <JoiningGuide />
+      <BasketballSeasons />
+      <section id="training-and-game-day" className="new-players-training" aria-labelledby="training-and-game-day-title">
+        <h2 id="training-and-game-day-title" className={sectionHeading}>Training and game day</h2>
+        <div className="new-players-training__activities">
+          {weeklyActivities.map(({ title, description }) => (
+            <section key={title} className="grid content-start gap-5 lg:gap-8">
+              <div className="new-players-training__placeholder" aria-hidden="true" />
+              <div className="grid gap-2">
+                <h3 className="text-ds-club-intro font-bold">{title}</h3>
+                <p className="text-body">{description}</p>
+              </div>
+            </section>
+          ))}
+        </div>
+        <ButtonLink href={sitePages.teams.path} size="lg" variant="outline">
+          Find your team’s schedule
+        </ButtonLink>
+      </section>
+      <ClubSignup
+        className="new-players-landing__signup"
+        heading={<>Run wild! <span><mark className="club-signup__highlight">Sign up</mark> today</span></>}
+        description="Get in on the action and become a Wildcat! Discover the excitement of basketball, make new friends, develop your game and be part of a club that brings out the best in every player."
+        actionLabel="Sign up to the Wildcats today!"
+      />
     </div>
   )
 }

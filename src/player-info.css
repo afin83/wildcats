@@ -1,0 +1,110 @@
+@reference "./styles.css";
+
+@layer components {
+  .player-info-dialog {
+    --ds-modal-panel-width: min(100%, 50rem);
+    --ds-modal-panel-padding: 3rem;
+    --ds-modal-panel-radius: 2rem;
+  }
+
+  .player-info-dialog .ds-modal__panel,
+  .player-info,
+  .player-info__results {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .player-info-dialog .ds-modal__header {
+    align-items: center;
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .player-info-dialog .ds-modal__header h2 {
+    @apply text-ds-club-intro!;
+  }
+
+  .player-info-dialog .ds-modal__header button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    background: var(--ds-color-surface-sunken);
+  }
+
+  .player-info-dialog .ds-modal__header button:hover {
+    background: var(--ds-color-surface-raised);
+  }
+
+  .player-info .ds-field__label {
+    @apply text-ds-club-action! font-bold!;
+    margin-block-end: 0.75rem;
+  }
+
+  .player-info .ds-field__control {
+    @apply text-ds-club-action!;
+    min-block-size: 3.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.75rem;
+    corner-shape: round;
+  }
+
+  .player-info .ds-field__control::placeholder {
+    color: var(--ds-color-text-primary);
+  }
+
+  .player-info:has(.player-info__results:empty) {
+    row-gap: 0;
+  }
+
+  .player-info__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .player-info__stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    padding: 1.5rem;
+    background: var(--ds-color-surface-sunken);
+    text-align: center;
+  }
+
+  .player-info__value {
+    @apply text-ds-club-stat-wide;
+  }
+
+  .player-info__detail {
+    display: block;
+  }
+
+  @media (width < 40rem) {
+    .player-info-dialog .ds-modal__panel,
+    .player-info,
+    .player-info__results {
+      gap: 1.5rem;
+    }
+
+    .player-info__stats {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .player-info__stat {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem;
+      text-align: start;
+    }
+
+    .player-info__value {
+      @apply text-ds-club-stat;
+      text-align: end;
+    }
+  }
+}
