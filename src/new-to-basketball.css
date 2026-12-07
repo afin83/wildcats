@@ -34,11 +34,6 @@
     text-align: center;
   }
 
-  .new-players-seasons__questions a {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
   .new-players-guide__court {
     display: none;
   }
@@ -148,9 +143,12 @@
     background-position: right center;
   }
 
+  .new-players-seasons__action {
+    min-inline-size: min(100%, 16rem);
+  }
+
   .new-players-seasons__stages {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: clamp(1.25rem, 2.08vw, 2.5rem);
   }
@@ -204,6 +202,56 @@
   @media (width < 40rem) {
     .new-players-guide__intro {
       padding: 2.75rem clamp(1.5rem, 7.5vw, 2rem);
+      box-shadow: none;
+    }
+
+    .new-players-guide__topics {
+      gap: 3.5rem;
+    }
+
+    .new-players-seasons__stages {
+      gap: 2.5rem;
+      text-align: start;
+    }
+
+    .new-players-seasons__stages li {
+      grid-template-columns: 3.75rem minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .new-players-seasons__number {
+      margin-block-end: 0;
+      text-align: center;
+    }
+
+    .new-players-seasons__stages li:first-child .new-players-seasons__number {
+      min-block-size: 4rem;
+    }
+
+    .new-players-seasons__more {
+      margin-block: 1rem;
+    }
+
+    .new-players-seasons__more::before,
+    .new-players-seasons__more::after {
+      content: none;
+    }
+
+    .new-players-seasons__action {
+      inline-size: 100%;
+    }
+
+    .new-players-seasons__questions {
+      gap: 2.5rem;
+    }
+
+    .new-players-training__activities {
+      gap: 2.5rem;
+    }
+
+    .new-players-training__placeholder {
+      aspect-ratio: 3 / 2;
     }
   }
 
