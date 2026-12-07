@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import caret from './assets/costs-caret.svg'
 import shirt from './assets/costs-shirt.svg'
+import { ClubInfoIntro } from './club-info-intro'
 import { ClubSignup } from './club-signup'
 import { sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
@@ -39,12 +40,9 @@ function FeeSection({ id, title, description, children }: {
 export function CostsPage() {
   return (
     <>
-      <WildcatsBanner title={sitePages.costs.label} className="costs-page__banner" />
-      <div className="costs-page__content">
-        <div className="costs-page__intro grid gap-4">
-          <h2 className="font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide">What to budget for</h2>
-          <p className="text-body sm:text-lead">{sitePages.costs.intro}</p>
-        </div>
+      <WildcatsBanner title={sitePages.costs.label} className="club-info-banner" />
+      <div className="club-info-content">
+        <ClubInfoIntro title="What to budget for" description={sitePages.costs.intro} />
 
         <FeeSection id="club-fees" title="Season club fees" description="As a not-for-profit club, our season fees go towards training, games, equipment and running the Wildcats.">
           <div className="costs-page__fees text-body">

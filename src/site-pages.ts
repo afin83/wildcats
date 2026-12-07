@@ -8,8 +8,8 @@ export const sitePages = {
     intro: 'Planning a season with the Wildcats? See what club fees cover, when Basketball Queensland and RedCity Roar fees are due, and what to budget for a uniform.',
   },
   uniforms: {
-    path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms', eyebrow: 'Player gear',
-    intro: 'Find out what Wildcats players wear on game day and what to bring to training.',
+    path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms',
+    intro: 'A Wildcats singlet and shorts make up the club’s playing uniform. Here’s what to wear on game day and what to bring to training.',
   },
   training: {
     path: '/new-players/training', label: 'Training', title: 'Wildcats training', eyebrow: 'New players',

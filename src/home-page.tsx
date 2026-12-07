@@ -1,6 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ButtonLink } from '../packages/design-system/button'
-import { Modal } from '../packages/design-system/modal'
 import gamePhoto from './assets/home/game-desktop.png'
 import gameHeroPhoto from './assets/home/game-desktop-hero.webp'
 import voucherPhoto from './assets/home/voucher-game.png'
@@ -11,7 +10,6 @@ import teamHeroPhoto from './assets/home/team-under-18-hero.webp'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
 import { ClubSignup } from './club-signup'
-import { PlayerInfo } from './player-info'
 import { sitePages } from './site-pages'
 import { teamGroupPath, teamGroups } from './team-groups'
 import { useReducedMotion } from './use-reduced-motion'
@@ -298,9 +296,6 @@ function SectionLettering({ title, id }: { title: string; id?: string }) {
 }
 
 function HomeTeams() {
-  const [playerInfoOpen, setPlayerInfoOpen] = useState(false)
-  const playerInfoId = useId()
-
   return (
     <section className="home-teams" aria-labelledby="home-teams-title">
       <SectionLettering title="Teams." id="home-teams-title" />
@@ -325,23 +320,14 @@ function HomeTeams() {
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="home-teams__help w-full cursor-pointer text-start"
-          aria-haspopup="dialog"
-          aria-controls={playerInfoId}
-          onClick={() => setPlayerInfoOpen(true)}
-        >
+        <a className="home-teams__help w-full text-start" href={sitePages.newToBasketball.path}>
           <span>
             <span className="mb-2 block font-club-display text-ds-club-callout min-[64rem]:text-ds-club-section font-bold uppercase">New &amp; not sure which team?</span>
             <span className="block text-body">Find out the right age group for you and more</span>
           </span>
           <span className="home-arrow" aria-hidden="true" />
-        </button>
+        </a>
       </div>
-      <Modal id={playerInfoId} open={playerInfoOpen} onClose={() => setPlayerInfoOpen(false)} title="Player info" className="player-info-dialog">
-        <PlayerInfo />
-      </Modal>
     </section>
   )
 }

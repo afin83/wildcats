@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PageHeading } from '../packages/design-system/page-heading'
+import { ClubInfoIntro } from './club-info-intro'
 import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
@@ -10,7 +11,7 @@ import { RegistrationPage } from './registration-page'
 import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
-import { TeamsLandingPage } from './teams-landing-page'
+import { TeamsLandingPage, WildcatsBanner } from './teams-landing-page'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
@@ -109,6 +110,13 @@ function App() {
               <RegistrationPage />
             ) : isCosts ? (
               <CostsPage />
+            ) : page === sitePages.uniforms ? (
+              <>
+                <WildcatsBanner title={page.label} className="club-info-banner" />
+                <div className="club-info-content">
+                  <ClubInfoIntro title="What you’ll need" description={page.intro} />
+                </div>
+              </>
             ) : isNewPlayers ? (
               <NewToBasketball />
             ) : newPlayerSubpage ? (

@@ -1,24 +1,15 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  .costs-page__banner.teams-landing__banner.ds-angled-heading {
+  .club-info-banner.teams-landing__banner.ds-angled-heading {
     --ds-angled-heading-bleed: clamp(3rem, 12.25vw, 14.6875rem);
     --ds-angled-heading-accent: var(--ds-color-interaction-primary);
     --ds-angled-heading-row-step: 0.8em;
     --ds-angled-heading-row-offset: -1.25em;
   }
 
-  .costs-page__banner .ds-angled-heading__row.ds-angled-heading__row--above {
+  .club-info-banner .ds-angled-heading__row.ds-angled-heading__row--above {
     inset-inline-end: -6.7em;
-  }
-
-  .costs-page__content {
-    position: relative;
-    display: grid;
-    gap: clamp(2rem, 3vw, 3.5rem);
-    width: min(100% - 2.5rem, 46.3125rem);
-    margin-inline: auto;
-    padding-block-end: clamp(3rem, 4.27vw, 5.125rem);
   }
 
   .costs-page__fees {
