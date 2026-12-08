@@ -47,7 +47,7 @@ function App() {
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.label ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.title ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
@@ -120,7 +120,7 @@ function App() {
             ) : isNewPlayers ? (
               <NewToBasketball />
             ) : newPlayerSubpage ? (
-              <h1 className="sr-only">{title}</h1>
+              <WildcatsBanner title={newPlayerSubpage.title} />
             ) : (
               <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}

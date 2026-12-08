@@ -55,6 +55,22 @@ begin
 end;
 $$;
 
+insert into wildcats_private.players (id, first_name, last_name)
+values ('00000000-0000-4000-8000-000000000001', 'Drew', 'Hart'),
+       ('00000000-0000-4000-8000-000000000002', 'Drew', 'Hartley'),
+       ('00000000-0000-4000-8000-000000000003', 'Drew', 'Harris'),
+       ('00000000-0000-4000-8000-000000000004', 'Drew', 'Hudson'),
+       ('00000000-0000-4000-8000-000000000005', 'Sam', 'Example'),
+       ('00000000-0000-4000-8000-000000000006', 'Sam', 'Example');
+
+insert into wildcats_private.roster_memberships (team_entry_id, player_id)
+select '99a13073-8a6a-4e6f-b196-5f7747ba6a40', id
+from wildcats_private.players
+where id between '00000000-0000-4000-8000-000000000001' and '00000000-0000-4000-8000-000000000006';
+
+insert into wildcats_private.roster_memberships (team_entry_id, player_id)
+values ('160499b9-1739-4c57-9e5e-ab1a0ffa773b', '00000000-0000-4000-8000-000000000002');
+
 set local role anon;
 
 do $$
@@ -69,15 +85,20 @@ begin
   if not exists (
     select 1 from public.wildcats_team_directory
     where season_id = 'directory-check' and outcome = 'gold'
-      and cardinality(array_positions(player_names, 'Zéno’x H.')) = 2
-      and 'Late E.' = any(player_names)
+      and player_names @> array['Zéno’x Hi.', 'Zéno’x He.', 'Late E.',
+                                'Drew Hart.', 'Drew Hartl.', 'Drew Harr.', 'Drew Hu.']
+      and cardinality(array_positions(player_names, 'Sam E.')) = 2
+      and cardinality(player_names) = 9
   ) then
-    raise exception 'The anonymous roster is missing the gold medal or masked display name';
+    raise exception 'The anonymous roster is missing the gold medal or the shortest distinguishing labels';
   end if;
 
-  if (select outcome from public.wildcats_team_directory
-      where id = '160499b9-1739-4c57-9e5e-ab1a0ffa773b') is distinct from 'none' then
-    raise exception 'The anonymous roster is missing the no-medal outcome';
+  if not exists (
+    select 1 from public.wildcats_team_directory
+    where id = '160499b9-1739-4c57-9e5e-ab1a0ffa773b' and outcome = 'none'
+      and player_names = array['Drew H.', 'Rostered E.']
+  ) then
+    raise exception 'The other roster is missing its no-medal outcome or gives a player a label from another team';
   end if;
 
   if exists (select 1 from public.wildcats_search_players('HiddenSurname')) then
