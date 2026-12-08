@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import caret from './assets/costs-caret.svg'
+import playOnLogo from './assets/costs-play-on-logo.svg'
 import shirt from './assets/costs-shirt.svg'
 import { ClubInfoIntro } from './club-info-intro'
 import { ClubSignup } from './club-signup'
@@ -44,20 +45,31 @@ export function CostsPage() {
       <div className="club-info-content">
         <ClubInfoIntro title="What to budget for" description={sitePages.costs.intro} />
 
-        <FeeSection id="club-fees" title="Season club fees" description="As a not-for-profit club, our season fees go towards training, games, equipment and running the Wildcats.">
+        <section className="grid gap-4" aria-labelledby="play-on-vouchers">
+          <div className="costs-page__voucher">
+            <img className="shrink-0" src={playOnLogo} width="183" height="51" alt="" />
+            <div className="grid gap-1">
+              <h2 id="play-on-vouchers" className="text-ds-body font-bold">We accept Play On! Sports Vouchers</h2>
+              <p className="text-small">Email us your voucher before you pay. We’ll send you a promo code to use at checkout to take the voucher amount off your fees.</p>
+            </div>
+          </div>
+          <p className="text-caption">
+            New to Play On? Visit the{' '}
+            <a className="text-interaction-link underline underline-offset-2 hover:text-interaction-link-hover" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">Qld Gov website</a>{' '}
+            for more information.
+          </p>
+        </section>
+
+        <FeeSection id="club-fees" title="Season club fees" description="As a not-for-profit, your fees go towards training, equipment and running the club.">
           <div className="costs-page__fees text-body">
             <FeeList fees={[
               ['Under 10s', '$285'],
               ['Under 12s and older', '$380'],
             ]} />
           </div>
-          <p className="text-small text-text-muted">
-            For younger players who are new to basketball, RedCity Roar runs a{' '}
-            <a className="text-interaction-link underline underline-offset-2 hover:text-interaction-link-hover" href="https://www.redcityroar.com.au/cubs/">Cubs program for ages 4–8</a>.
-          </p>
         </FeeSection>
 
-        <FeeSection id="association-fees" title="State and association fees" description="All players need to be registered with Basketball Queensland and RedCity Roar. These fees provide insurance cover and help support the growth and development of our basketball community.">
+        <FeeSection id="association-fees" title="State and association fees" description="These fees provide insurance cover and help support our basketball community.">
           <div className="costs-page__fees text-body">
             <FeeList fees={[
               ['Basketball Queensland Annual Fee', '$92', 1],
@@ -71,7 +83,7 @@ export function CostsPage() {
           </ol>
         </FeeSection>
 
-        <FeeSection id="uniform-fees" title="Uniforms" description="All players need a Wildcats playing uniform, which can be worn season after season. If your child outgrows their uniform, our swap program allows you to exchange it for another size at no cost, provided it’s in good condition.">
+        <FeeSection id="uniform-fees" title="Uniforms" description="If your child outgrows their uniform, you can swap it for another size for free if it’s in good condition.">
           <div className="costs-page__fees text-body">
             <FeeList fees={[
               ['Wildcats reversible club singlet', '$62'],

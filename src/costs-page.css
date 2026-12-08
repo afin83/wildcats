@@ -12,6 +12,25 @@
     inset-inline-end: -6.7em;
   }
 
+  .costs-page__voucher {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--ds-gray-800) url('./assets/costs-play-on-pattern.svg') no-repeat calc(50% + 28px) -428px;
+    color: var(--ds-white);
+  }
+
+  @media (width >= 40rem) {
+    .costs-page__voucher {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.875rem;
+      padding: 2rem clamp(1.5rem, 5vw, 3rem);
+    }
+  }
+
   .costs-page__fees {
     border: 1px solid var(--ds-color-border-subtle);
     border-radius: 1rem;
