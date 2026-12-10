@@ -1,13 +1,12 @@
 import { useId, useState } from 'react'
-import { Button, ButtonLink, TextButton, TextButtonLink } from '../packages/design-system/button'
+import { ButtonLink, TextButton, TextButtonLink } from '../packages/design-system/button'
 import { Modal } from '../packages/design-system/modal'
 import courtCircle from './assets/new-players/court-circle.png'
 import seasonStripes from './assets/new-players/season-stripes.svg'
 import seasonTop from './assets/new-players/season-top.svg'
 import { ClubSignup } from './club-signup'
 import { PlayerInfo } from './player-info'
-import { getTimeline, seasons } from './season-schedule'
-import { sitePages } from './site-pages'
+import { newPlayerPages, sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
 import './new-to-basketball.css'
 
@@ -47,7 +46,7 @@ const seasonOverview = [
 
 const seasonStages = [
   { title: 'Tryouts', description: 'One-hour tryouts for each age group help us place players in suitable teams.' },
-  { title: 'Grading', description: 'The first four games help place teams in competitive divisions.' },
+  { title: 'Grading', description: 'The club chooses a starting division for each team. The first four games help confirm it’s the right fit.' },
   { title: 'Season', description: 'Regular season games continue until the school term ends.' },
   { title: 'Break', description: 'Basketball breaks for the June and Christmas school holidays.' },
   { title: 'Season', description: 'The season resumes when school returns.' },
@@ -66,7 +65,6 @@ const weeklyActivities = [
 ]
 
 const sectionHeading = 'font-club-display text-ds-club-section md:text-ds-club-section-wide xl:text-ds-club-heading font-bold uppercase'
-const seasonDateFormat = new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' })
 
 function JoiningGuide() {
   const calculatorId = useId()
@@ -115,9 +113,6 @@ function JoiningGuide() {
 }
 
 function BasketballSeasons() {
-  const scheduleId = useId()
-  const [scheduleOpen, setScheduleOpen] = useState(false)
-
   return (
     <section className="new-players-seasons" aria-labelledby="basketball-seasons-title">
       <img className="new-players-seasons__top" src={seasonTop} alt="" />
@@ -151,9 +146,9 @@ function BasketballSeasons() {
             ))}
           </ol>
           <div className="new-players-seasons__more">
-            <Button className="new-players-seasons__action" size="lg" variant="outline" appearance="inverse" aria-haspopup="dialog" aria-controls={scheduleId} onClick={() => setScheduleOpen(true)}>
+            <ButtonLink className="new-players-seasons__action" href={newPlayerPages.seasons.path} size="lg" variant="outline" appearance="inverse">
               More about our seasons
-            </Button>
+            </ButtonLink>
           </div>
         </div>
         <div className="new-players-seasons__questions">
@@ -171,25 +166,6 @@ function BasketballSeasons() {
         </div>
       </div>
       <img className="new-players-seasons__stripes" src={seasonStripes} alt="" />
-      <Modal id={scheduleId} open={scheduleOpen} onClose={() => setScheduleOpen(false)} title="Season schedule">
-        <div className="grid gap-6">
-          <p className="text-small">Check your team’s fixtures for the game time and venue.</p>
-          {seasons.map(season => (
-            <section key={season.id} className="grid gap-3">
-              <h3 className="text-h6">{season.title}</h3>
-              <dl className="grid gap-2">
-                {getTimeline(season).map(({ title, dates: [start, end] }) => (
-                  <div key={title} className="flex flex-wrap justify-between gap-x-4 text-small">
-                    <dt className="font-semibold">{title}</dt>
-                    <dd>{seasonDateFormat.formatRange(new Date(start), new Date(end))}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
-          <ButtonLink className="justify-self-start" href={sitePages.teams.path} variant="outline">Find your team</ButtonLink>
-        </div>
-      </Modal>
     </section>
   )
 }

@@ -1,0 +1,60 @@
+@layer components {
+  .teams-landing__directory:has(> .season-timeline) > .teams-landing__tools {
+    width: 100%;
+  }
+
+  .season-timeline {
+    --marker-size: 0.625rem;
+    --marker-offset: calc((var(--text-ds-club-intro--line-height) - var(--marker-size)) / 2);
+    margin-block-start: clamp(0.75rem, 2vw, 1.5rem);
+    margin-inline-start: 8px;
+  }
+
+  .season-timeline__stage {
+    position: relative;
+    display: flow-root;
+    padding-inline-start: clamp(2.25rem, 5vw, 4rem);
+  }
+
+  .season-timeline__stage:not(:last-child) {
+    padding-block-end: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .season-timeline__stage:not(:last-child)::before {
+    position: absolute;
+    inset-block: var(--marker-offset) calc(-1 * var(--marker-offset));
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--ds-color-border-subtle);
+    content: '';
+  }
+
+  .season-timeline__stage::after {
+    position: absolute;
+    inset-block-start: var(--marker-offset);
+    inset-inline-start: calc((1px - var(--marker-size)) / 2);
+    inline-size: var(--marker-size);
+    block-size: var(--marker-size);
+    border: 2px solid var(--ds-color-interaction-primary);
+    border-radius: 50%;
+    background: var(--ds-color-interaction-primary);
+    content: '';
+  }
+
+  .season-timeline__stage-copy {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .season-timeline__stage[data-highlighted] > .season-timeline__stage-copy {
+    --panel-padding: clamp(1.25rem, 3vw, 2rem);
+    margin-block-start: calc(-1 * var(--panel-padding));
+    margin-inline-start: calc(-1 * var(--panel-padding));
+    padding: var(--panel-padding);
+    background: color-mix(in srgb, var(--ds-color-interaction-primary) 7%, var(--ds-color-surface-default));
+  }
+
+  .season-timeline__stage[data-highlighted]::after {
+    background: var(--ds-color-surface-default);
+  }
+}

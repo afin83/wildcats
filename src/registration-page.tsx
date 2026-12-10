@@ -5,6 +5,7 @@ import { Checkbox, DateOfBirthInput, NativeSelect, PhoneInput, RadioGroup, TextA
 import { InfoIcon, PlusIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { competitionAgeGroup } from './competition-age'
+import { RegistrationHeading } from './registration-heading'
 import { seasons } from './season-schedule'
 import { sitePages } from './site-pages'
 import { teamGroups } from './team-groups'
@@ -298,17 +299,13 @@ export function RegistrationPage() {
 
   return (
     <div key={step} className="registration-page" data-step={step} data-slide={direction}>
-      <header className="registration-heading">
+      <RegistrationHeading eyebrow={sitePages.signUp.label} title={titles[step]} headingRef={heading}>
         {step > 0 && (
           <div className="registration-progress" role="img" aria-label={`Step ${step} of 3`}>
             {[1, 2, 3].map(item => <span key={item} data-current={item === step || undefined} />)}
           </div>
         )}
-        <div className="registration-heading-text">
-          <p className="text-ds-club-action uppercase">{sitePages.signUp.label}</p>
-          <h1 ref={heading} tabIndex={-1} className="font-club-display text-ds-club-section sm:text-ds-club-form-title font-bold uppercase">{titles[step]}</h1>
-        </div>
-      </header>
+      </RegistrationHeading>
       {step === 0 ? <RegistrationIntro start={() => goTo(1)} /> : (
         <form className="registration-form" autoComplete="on" onSubmit={advance}>
           {step === 1 && (

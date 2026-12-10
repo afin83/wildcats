@@ -1,0 +1,74 @@
+@layer components {
+  .registration-guide {
+    width: min(100% - 2rem, 48rem);
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+  }
+
+  .registration-guide__heading {
+    max-width: 42.125rem;
+    margin-inline: auto;
+  }
+
+  .registration-guide__section {
+    scroll-margin-block-start: calc(var(--club-header-mobile-bar-height) + 1rem);
+  }
+
+  .registration-guide__steps {
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: 1rem;
+    background: var(--ds-color-surface-default);
+  }
+
+  .registration-guide__step {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem clamp(0.625rem, 2vw, 1rem);
+    padding: clamp(0.875rem, 2.5vw, 1.25rem);
+  }
+
+  .registration-guide__step + .registration-guide__step {
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .registration-guide__number {
+    display: grid;
+    place-items: center;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--ds-color-interaction-primary);
+    color: var(--ds-color-interaction-primary-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .registration-guide__instruction > p + p {
+    margin-block-start: 0.5rem;
+  }
+
+  .registration-guide__screenshot {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-inline-size: 22rem;
+  }
+
+  @media (width >= 48rem) {
+    .registration-guide {
+      padding-block: clamp(3rem, 7vw, 4rem) clamp(4rem, 8vw, 9rem);
+    }
+
+    .registration-guide__step {
+      grid-template-columns: 2rem minmax(0, 1fr) minmax(12rem, min(42%, 17.5rem));
+    }
+
+    .registration-guide__screenshot {
+      grid-column: 3;
+    }
+  }
+
+  @media (width >= 68rem) {
+    .registration-guide__section {
+      scroll-margin-block-start: calc(var(--club-header-desktop-bar-height) + 1rem);
+    }
+  }
+}

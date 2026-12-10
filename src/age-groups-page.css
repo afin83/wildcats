@@ -1,0 +1,46 @@
+@layer components {
+  .age-groups__input {
+    max-inline-size: 21rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .age-groups__change {
+    color: var(--ds-color-interaction-primary);
+  }
+
+  .age-groups__timeline {
+    --change-note-offset: calc(var(--text-ds-small--line-height) + 0.75rem);
+  }
+
+  .age-groups__timeline .season-timeline__stage[data-highlighted]::before,
+  .age-groups__timeline .season-timeline__stage[data-highlighted]::after {
+    inset-block-start: calc(var(--marker-offset) + var(--change-note-offset));
+  }
+
+  .age-groups__timeline .season-timeline__stage:has(+ .season-timeline__stage[data-highlighted])::before {
+    inset-block-end: calc(-1 * (var(--marker-offset) + var(--change-note-offset)));
+  }
+
+  .age-groups__details {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .age-groups__details > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: baseline;
+    gap: 0.375rem 0.75rem;
+  }
+
+  @media (width >= 40rem) {
+    .age-groups__details {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .age-groups__details > div {
+      grid-template-columns: 1fr;
+    }
+  }
+}

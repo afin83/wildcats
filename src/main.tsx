@@ -1,6 +1,8 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PageHeading } from '../packages/design-system/page-heading'
+import { AgeGroupsPage } from './age-groups-page'
+import { BasketballSeasonsPage } from './basketball-seasons-page'
 import { ClubInfoIntro } from './club-info-intro'
 import { CostsPage } from './costs-page'
 import { Footer } from './footer'
@@ -19,7 +21,10 @@ const pages = Object.values(sitePages)
 const newPlayerSubpages = Object.values(newPlayerPages)
 const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
 const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))
-const publicPaths = new Set<string>(['/', ...pages.map(page => page.path), ...newPlayerSubpages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const basketballConnectGuidePath = '/basketballconnect-registration'
+const basketballConnectGuideTitle = 'How to register in BasketballConnect'
+const publicPaths = new Set<string>(['/', basketballConnectGuidePath, ...pages.map(page => page.path), ...newPlayerSubpages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const BasketballConnectGuide = lazy(() => import('./basketballconnect-guide'))
 const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
 
@@ -39,6 +44,7 @@ function App() {
   const isNewPlayers = page === sitePages.newToBasketball
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
+  const isBasketballConnectGuide = path === basketballConnectGuidePath
   const isCosts = page === sitePages.costs
   const teamGroup = groupsByPath.get(path)
   const hallAge = hallGroupsByPath.get(path)
@@ -47,7 +53,7 @@ function App() {
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.title ?? (hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.title ?? (isBasketballConnectGuide ? basketballConnectGuideTitle : hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
@@ -108,6 +114,10 @@ function App() {
               <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
             ) : isRegistration ? (
               <RegistrationPage />
+            ) : isBasketballConnectGuide ? (
+              <Suspense fallback={<div className="min-h-[24rem]" aria-busy="true" />}>
+                <BasketballConnectGuide />
+              </Suspense>
             ) : isCosts ? (
               <CostsPage />
             ) : page === sitePages.uniforms ? (
@@ -119,13 +129,17 @@ function App() {
               </>
             ) : isNewPlayers ? (
               <NewToBasketball />
+            ) : newPlayerSubpage === newPlayerPages.seasons ? (
+              <BasketballSeasonsPage />
+            ) : newPlayerSubpage === newPlayerPages.ageGroups ? (
+              <AgeGroupsPage />
             ) : newPlayerSubpage ? (
               <WildcatsBanner title={newPlayerSubpage.title} />
             ) : (
               <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}
           </main>
-          <Footer homeLayout={isHome || isNewPlayers || isTeamsLanding || isHallOfFame || isRegistration || isCosts || Boolean(teamGroup)} />
+          <Footer homeLayout={isHome || isNewPlayers || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
         </>
       )}
     </div>

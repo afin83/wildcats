@@ -237,6 +237,6 @@ Privacy Policy and Terms of service link to `#` until their destinations are ava
 
 The public navigation and page heading copy are defined in `src/site-pages.ts`. Each content page uses the shared site header, PageHeading, and footer. The homepage uses the Brand surface. The Contact and Sign up pages currently contain their page headings and introductions.
 
-The New to basketball page at `/new-players` shows indicative playing weeks for Summer 2026–27 and Winter 2027. Update the season dates in `src/season-schedule.ts` when rolling the schedule forward. The school holiday intervals come from Queensland’s published state school calendar. Families can check team fixtures in BasketballConnect. [2026 school dates](https://education.qld.gov.au/about/Pages/termDates.aspx) · [2027 school dates](https://education.qld.gov.au/about/Pages/futureDates.aspx)
+The Basketball seasons page at `/new-players/basketball-seasons` describes the stages of a junior season. The age-group calculator uses the season dates in `src/season-schedule.ts`. Families can check team fixtures in BasketballConnect.
 
 Vercel can import the future GitHub repository using the root `vercel.json`, which builds and deploys `dist/`. Set the Vercel runtime to Node 22 or 24. Supabase can be added to the app once it needs auth or data. Keep Supabase client setup in the app and store any server credentials in server-side environment variables.

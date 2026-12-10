@@ -16,6 +16,7 @@
     { "source": "/hall-of-fame/:path*", "destination": "/index.html" },
     { "source": "/about-us/:path*", "destination": "/index.html" },
     { "source": "/contact", "destination": "/index.html" },
-    { "source": "/sign-up", "destination": "/index.html" }
+    { "source": "/sign-up", "destination": "/index.html" },
+    { "source": "/basketballconnect-registration", "destination": "/index.html" }
   ]
 }

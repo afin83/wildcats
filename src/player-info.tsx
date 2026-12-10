@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { TextInput } from '../packages/design-system/form-controls'
 import { competitionAgeGroup } from './competition-age'
-import { playerInfoSeasons } from './season-schedule'
+import { playerInfoSeasons, type PlayerSeason } from './season-schedule'
 import './player-info.css'
 
 const dateFormat = /^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})$|^(\d{2})(\d{2})(\d{4})$/
@@ -22,6 +22,22 @@ function readBirthDate(value: string, today: string) {
   return { iso, display: `${day} / ${month} / ${year}` }
 }
 
+export function playerSeasonGroup(birthDate: string, season: PlayerSeason) {
+  const { group } = competitionAgeGroup(birthDate, season.competitionYear) ?? {}
+  const fifthBirthday = `${Number(birthDate.slice(0, 4)) + 5}${birthDate.slice(4)}`
+  if (fifthBirthday > season.end) {
+    return { message: 'Players must turn five by the end of the season.' }
+  }
+  return group ? { group } : { message: 'This player is above the Wildcats junior age range.' }
+}
+
+export function playerBallSize(ageGroup: number) {
+  if (ageGroup <= 12) return '5'
+  if (ageGroup === 14) return '6'
+  if (ageGroup <= 18) return '6 / 7'
+  return undefined
+}
+
 function PlayerStat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="player-info__stat">
@@ -33,23 +49,22 @@ function PlayerStat({ label, children }: { label: string; children: ReactNode })
 
 function SeasonResult({ heading, season, birthDate }: {
   heading: string
-  season: ReturnType<typeof playerInfoSeasons>['current']
+  season: PlayerSeason
   birthDate: string
 }) {
-  const { group } = competitionAgeGroup(birthDate, season.competitionYear) ?? {}
-  const fifthBirthday = `${Number(birthDate.slice(0, 4)) + 5}${birthDate.slice(4)}`
-  const tooYoung = fifthBirthday > season.end
+  const { group, message } = playerSeasonGroup(birthDate, season)
+  const ballSize = group && playerBallSize(group.age)
 
   return (
     <section className="grid gap-4">
       <h3 className="text-ds-small font-bold">{heading}: {season.title}</h3>
-      {group && !tooYoung ? (
+      {group ? (
         <dl className="player-info__stats">
           <PlayerStat label="Age group">U{group.age}</PlayerStat>
           <PlayerStat label="Ball size">
-            {group.age <= 14 ? (group.age <= 12 ? 5 : 6) : group.age <= 18 ? (
+            {ballSize === '6 / 7' ? (
               <>6 / 7<span className="player-info__detail text-caption">Girls / Boys</span></>
-            ) : <span className="text-ds-small font-ui font-semibold">Check with the club</span>}
+            ) : ballSize ?? <span className="text-ds-small font-ui font-semibold">Check with the club</span>}
           </PlayerStat>
           <PlayerStat label={group.gameDay.endsWith('nights') ? 'Game night' : 'Game day'}>
             <span aria-hidden="true">{group.gameDay.slice(0, 3).toUpperCase()}</span>
@@ -57,7 +72,7 @@ function SeasonResult({ heading, season, birthDate }: {
           </PlayerStat>
         </dl>
       ) : (
-        <p className="text-small">{tooYoung ? 'Players must turn five by the end of the season.' : 'This player is above the Wildcats junior age range.'}</p>
+        <p className="text-small">{message}</p>
       )}
     </section>
   )
@@ -68,6 +83,11 @@ export function PlayerInfo() {
   const [showError, setShowError] = useState(false)
   const { today, current, next } = playerInfoSeasons()
   const birth = readBirthDate(value, today)
+
+  function confirmDate() {
+    if (birth.display) setValue(birth.display)
+    setShowError(true)
+  }
 
   return (
     <div className="player-info">
@@ -83,15 +103,9 @@ export function PlayerInfo() {
           setValue(event.currentTarget.value)
           setShowError(false)
         }}
-        onBlur={() => {
-          if (birth.display) setValue(birth.display)
-          setShowError(true)
-        }}
+        onBlur={confirmDate}
         onKeyDown={event => {
-          if (event.key === 'Enter') {
-            if (birth.display) setValue(birth.display)
-            setShowError(true)
-          }
+          if (event.key === 'Enter') confirmDate()
         }}
       />
       <div className="player-info__results" aria-live="polite" aria-atomic="true">
