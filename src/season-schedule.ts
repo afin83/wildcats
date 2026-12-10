@@ -67,11 +67,9 @@ export function playerInfoSeasons(now = new Date()) {
   return { today, current, next: offsetSeason(current, 1) }
 }
 
-export function playerSeasonTimeline(now = new Date()) {
-  const { today, current } = playerInfoSeasons(now)
-  return {
-    today,
-    seasons: Array.from({ length: 6 }, (_, index) => offsetSeason(current, index - 1)),
+export function* upcomingPlayerSeasons(current: PlayerSeason) {
+  for (let offset = 0; ; offset++) {
+    yield offsetSeason(current, offset)
   }
 }
 

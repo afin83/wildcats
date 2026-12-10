@@ -1,46 +1,120 @@
 @layer components {
-  .age-groups__input {
-    max-inline-size: 21rem;
-    margin-block-start: 0.5rem;
+  .age-groups .teams-landing__directory {
+    inline-size: min(100% - 2.5rem, 46.3125rem);
+  }
+
+  .age-groups .teams-landing__tools {
+    gap: 1.5rem;
+  }
+
+  .age-groups__summary:empty {
+    display: none;
+  }
+
+  .age-groups__summary + p a {
+    color: var(--ds-color-interaction-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .age-groups__results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 3vw, 3.5rem);
+  }
+
+  .age-groups__divider {
+    overflow: clip;
+  }
+
+  .age-groups__divider img {
+    max-inline-size: none;
+  }
+
+  .age-groups__calendar {
+    --year-inset: calc(var(--club-header-mobile-bar-height) + 1.75rem);
+    --season-height: 12.5rem;
+    --summer-half: minmax(calc(var(--season-height) / 2), auto);
+    display: grid;
+    grid-template-columns: clamp(3rem, 12.15%, 5.625rem) minmax(0, 1fr);
+  }
+
+  .age-groups__year-track {
+    grid-column: 1;
+  }
+
+  .age-groups__year {
+    position: sticky;
+    inset-block-start: var(--year-inset);
+    display: block;
+    inline-size: max-content;
+    background: var(--ds-color-surface-default);
+  }
+
+  .age-groups__seasons,
+  .age-groups__season {
+    display: contents;
+  }
+
+  .age-groups__season {
+    --season-accent: var(--ds-color-text-primary);
+  }
+
+  .age-groups__season[data-accent] {
+    --season-accent: var(--ds-color-interaction-primary);
+  }
+
+  .age-groups__card,
+  .age-groups__break,
+  .age-groups__change {
+    grid-column: 2;
+  }
+
+  .age-groups__card {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-block-size: var(--season-height);
+    padding: 1.5rem clamp(0.875rem, 3vw, 2rem);
+    background: color-mix(in srgb, var(--season-accent) 10%, var(--ds-color-surface-default));
+  }
+
+  .age-groups__card[data-change] {
+    box-shadow: inset 0 0 0 2px var(--season-accent);
+  }
+
+  .age-groups__break {
+    padding-block: 1.5rem;
   }
 
   .age-groups__change {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.5rem;
+    justify-self: start;
+    padding: 0.5rem 1rem;
+    background: var(--season-accent);
+    color: var(--ds-color-surface-default);
+  }
+
+  .age-groups__current {
     color: var(--ds-color-interaction-primary);
   }
 
-  .age-groups__timeline {
-    --change-note-offset: calc(var(--text-ds-small--line-height) + 0.75rem);
+  @media (width >= 68rem) {
+    .age-groups__calendar {
+      --year-inset: calc(var(--club-header-desktop-bar-height) + 0.75rem);
+    }
   }
 
-  .age-groups__timeline .season-timeline__stage[data-highlighted]::before,
-  .age-groups__timeline .season-timeline__stage[data-highlighted]::after {
-    inset-block-start: calc(var(--marker-offset) + var(--change-note-offset));
-  }
-
-  .age-groups__timeline .season-timeline__stage:has(+ .season-timeline__stage[data-highlighted])::before {
-    inset-block-end: calc(-1 * (var(--marker-offset) + var(--change-note-offset)));
-  }
-
-  .age-groups__details {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .age-groups__details > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    align-items: baseline;
-    gap: 0.375rem 0.75rem;
-  }
-
-  @media (width >= 40rem) {
-    .age-groups__details {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (width < 40rem) {
+    .age-groups .teams-landing__tools {
       gap: 1rem;
     }
 
-    .age-groups__details > div {
-      grid-template-columns: 1fr;
+    .age-groups__card {
+      padding-inline: 1.5rem;
     }
   }
 }
