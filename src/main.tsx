@@ -8,7 +8,8 @@ import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
-import { NewToBasketball } from './new-to-basketball'
+import { NewPlayersGuide, TrainingAndGamesPage, TryoutsPage } from './new-to-basketball'
+import { NewPlayersLayout } from './new-players-layout'
 import { RegistrationPage } from './registration-page'
 import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
@@ -18,12 +19,18 @@ import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
 const pages = Object.values(sitePages)
-const newPlayerSubpages = Object.values(newPlayerPages)
+const newPlayersSection = [
+  { ...sitePages.newToBasketball, Content: NewPlayersGuide },
+  { ...newPlayerPages.ageGroups, Content: AgeGroupsPage },
+  { ...newPlayerPages.seasons, Content: BasketballSeasonsPage },
+  { ...newPlayerPages.tryOuts, Content: TryoutsPage },
+  { ...newPlayerPages.trainingAndGames, Content: TrainingAndGamesPage },
+]
 const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
 const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))
 const basketballConnectGuidePath = '/basketballconnect-registration'
 const basketballConnectGuideTitle = 'How to register in BasketballConnect'
-const publicPaths = new Set<string>(['/', basketballConnectGuidePath, ...pages.map(page => page.path), ...newPlayerSubpages.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const publicPaths = new Set<string>(['/', basketballConnectGuidePath, ...pages.map(page => page.path), ...newPlayersSection.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
 const BasketballConnectGuide = lazy(() => import('./basketballconnect-guide'))
 const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
@@ -40,8 +47,7 @@ function App() {
   const [{ path, search, scrollOnTeamReady }, setLocation] = useState(readLocation)
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
-  const newPlayerSubpage = newPlayerSubpages.find(item => item.path === path)
-  const isNewPlayers = page === sitePages.newToBasketball
+  const newPlayersPage = newPlayersSection.find(item => item.path === path)
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
   const isBasketballConnectGuide = path === basketballConnectGuidePath
@@ -53,7 +59,7 @@ function App() {
   const concept = featureConcepts.find(({ slug, animation }) =>
     path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
   )
-  const title = concept?.title ?? page?.title ?? newPlayerSubpage?.title ?? (isBasketballConnectGuide ? basketballConnectGuideTitle : hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = concept?.title ?? page?.title ?? newPlayersPage?.title ?? (isBasketballConnectGuide ? basketballConnectGuideTitle : hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
@@ -127,19 +133,15 @@ function App() {
                   <ClubInfoIntro title="What you’ll need" description={page.intro} />
                 </div>
               </>
-            ) : isNewPlayers ? (
-              <NewToBasketball />
-            ) : newPlayerSubpage === newPlayerPages.seasons ? (
-              <BasketballSeasonsPage />
-            ) : newPlayerSubpage === newPlayerPages.ageGroups ? (
-              <AgeGroupsPage />
-            ) : newPlayerSubpage ? (
-              <WildcatsBanner title={newPlayerSubpage.title} />
+            ) : newPlayersPage ? (
+              <NewPlayersLayout path={path} title={title}>
+                <newPlayersPage.Content />
+              </NewPlayersLayout>
             ) : (
               <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
             )}
           </main>
-          <Footer homeLayout={isHome || isNewPlayers || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
+          <Footer homeLayout={isHome || Boolean(newPlayersPage) || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
         </>
       )}
     </div>

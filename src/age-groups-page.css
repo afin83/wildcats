@@ -1,9 +1,11 @@
 @layer components {
-  .age-groups .teams-landing__directory {
-    inline-size: min(100% - 2.5rem, 46.3125rem);
+  .age-groups {
+    display: grid;
+    gap: clamp(1.75rem, 3vw, 3.1875rem);
   }
 
-  .age-groups .teams-landing__tools {
+  .age-groups__intro {
+    display: grid;
     gap: 1.5rem;
   }
 
@@ -109,7 +111,7 @@
   }
 
   @media (width < 40rem) {
-    .age-groups .teams-landing__tools {
+    .age-groups__intro {
       gap: 1rem;
     }
 

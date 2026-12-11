@@ -56,6 +56,6 @@ export const sitePages = {
 export const newPlayerPages = {
   ageGroups: { path: '/new-players/age-groups', label: 'Age groups', title: 'Age groups' },
   seasons: { path: '/new-players/basketball-seasons', label: 'Basketball seasons', title: 'Seasons' },
-  tryOuts: { path: '/new-players/try-outs', label: 'Try outs', title: 'Try outs' },
-  trainingAndGames: { path: '/new-players/training-and-game-days', label: 'Training and game days', title: 'Court Time' },
+  tryOuts: { path: '/new-players/try-outs', label: 'Tryouts', title: 'Tryouts' },
+  trainingAndGames: { path: '/new-players/training-and-game-days', label: 'Training & games', title: 'Court Time' },
 } as const

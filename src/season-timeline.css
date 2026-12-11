@@ -1,8 +1,4 @@
 @layer components {
-  .teams-landing__directory:has(> .season-timeline) > .teams-landing__tools {
-    width: 100%;
-  }
-
   .season-timeline {
     --marker-size: 0.625rem;
     --marker-offset: calc((var(--text-ds-club-intro--line-height) - var(--marker-size)) / 2);

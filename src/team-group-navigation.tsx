@@ -5,6 +5,7 @@ import { Icon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import '../packages/design-system/form-controls.css'
+import './mobile-page-navigation.css'
 
 type TeamGroupNavigationProps = {
   age: number
@@ -68,10 +69,10 @@ export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGrou
           ))}
         </ul>
       </details>
-      <div className="team-group-navigation__mobile">
+      <div className="team-group-navigation__mobile mobile-page-navigation__body">
         <div className="team-group-navigation__triggers">
           {(['Season', 'Teams'] as const).map(label => (
-            <Button key={label} variant="text" tone="neutral" size="sm" className="text-ds-caption-strong!"
+            <Button key={label} variant="text" tone="neutral" size="sm" className="mobile-page-navigation__trigger text-ds-caption-strong!"
               endIcon={CaretDownIcon} aria-haspopup="dialog" aria-expanded={drawerOpen && drawer === label}
               aria-controls={drawerId} onClick={() => {
                 setDrawer(label)

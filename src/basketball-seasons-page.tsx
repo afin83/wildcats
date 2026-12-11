@@ -1,6 +1,5 @@
 import { TextButtonLink } from '../packages/design-system/button'
 import { newPlayerPages } from './site-pages'
-import { TeamsDirectoryLayout } from './teams-landing-page'
 import './season-timeline.css'
 
 const stages = [
@@ -37,11 +36,11 @@ const stages = [
 
 export function BasketballSeasonsPage() {
   return (
-    <TeamsDirectoryLayout
-      title={newPlayerPages.seasons.title}
-      sectionTitle="How the season runs"
-      tools={<p className="text-body sm:text-lead">What junior players and families can expect from tryouts to finals.</p>}
-    >
+    <section className="grid gap-8" aria-labelledby="basketball-seasons-heading">
+      <div className="grid gap-4">
+        <h2 id="basketball-seasons-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">How the season runs</h2>
+        <p className="text-body sm:text-lead">What junior players and families can expect from tryouts to finals.</p>
+      </div>
       <ol className="season-timeline" aria-label="Season stages" role="list">
         {stages.map(({ title, description, timing, highlighted, link }) => (
           <li key={title} className="season-timeline__stage" data-highlighted={highlighted || undefined}>
@@ -54,6 +53,6 @@ export function BasketballSeasonsPage() {
           </li>
         ))}
       </ol>
-    </TeamsDirectoryLayout>
+    </section>
   )
 }

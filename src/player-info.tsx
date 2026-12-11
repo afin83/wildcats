@@ -78,10 +78,13 @@ function SeasonResult({ heading, season, birthDate }: {
   )
 }
 
-export function PlayerInfo() {
-  const [value, setValue] = useState('')
+export function NumericBirthDateInput({ today, initialDate = '', onDateChange }: {
+  today: string
+  initialDate?: string
+  onDateChange: (date: string) => void
+}) {
+  const [value, setValue] = useState(() => initialDate.split('-').reverse().join(' / '))
   const [showError, setShowError] = useState(false)
-  const { today, current, next } = playerInfoSeasons()
   const birth = readBirthDate(value, today)
 
   function confirmDate() {
@@ -90,29 +93,40 @@ export function PlayerInfo() {
   }
 
   return (
+    <TextInput
+      label="Player’s date of birth"
+      name="birthDate"
+      placeholder="DD / MM / YYYY"
+      inputMode="numeric"
+      autoComplete="off"
+      value={value}
+      error={showError && value.trim() ? birth.error : undefined}
+      onChange={event => {
+        const nextValue = event.currentTarget.value
+        setValue(nextValue)
+        setShowError(false)
+        onDateChange(readBirthDate(nextValue, today).iso ?? '')
+      }}
+      onBlur={confirmDate}
+      onKeyDown={event => {
+        if (event.key === 'Enter') confirmDate()
+      }}
+    />
+  )
+}
+
+export function PlayerInfo() {
+  const [birthDate, setBirthDate] = useState('')
+  const { today, current, next } = playerInfoSeasons()
+
+  return (
     <div className="player-info">
-      <TextInput
-        label="Player’s date of birth"
-        name="birthDate"
-        placeholder="DD / MM / YYYY"
-        inputMode="numeric"
-        autoComplete="off"
-        value={value}
-        error={showError && value.trim() ? birth.error : undefined}
-        onChange={event => {
-          setValue(event.currentTarget.value)
-          setShowError(false)
-        }}
-        onBlur={confirmDate}
-        onKeyDown={event => {
-          if (event.key === 'Enter') confirmDate()
-        }}
-      />
+      <NumericBirthDateInput today={today} onDateChange={setBirthDate} />
       <div className="player-info__results" aria-live="polite" aria-atomic="true">
-        {birth.iso && (
+        {birthDate && (
           <>
-            <SeasonResult heading="Current season" season={current} birthDate={birth.iso} />
-            <SeasonResult heading="Next season" season={next} birthDate={birth.iso} />
+            <SeasonResult heading="Current season" season={current} birthDate={birthDate} />
+            <SeasonResult heading="Next season" season={next} birthDate={birthDate} />
           </>
         )}
       </div>

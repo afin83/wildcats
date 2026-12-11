@@ -1,57 +1,10 @@
-import { useId, useState } from 'react'
-import { ButtonLink, TextButton, TextButtonLink } from '../packages/design-system/button'
+import { useId, useState, type ReactNode } from 'react'
+import { ButtonLink, TextButtonLink } from '../packages/design-system/button'
 import { Modal } from '../packages/design-system/modal'
-import courtCircle from './assets/new-players/court-circle.png'
-import seasonStripes from './assets/new-players/season-stripes.svg'
-import seasonTop from './assets/new-players/season-top.svg'
-import { ClubSignup } from './club-signup'
+import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
-import { newPlayerPages, sitePages } from './site-pages'
-import { WildcatsBanner } from './teams-landing-page'
+import { sitePages } from './site-pages'
 import './new-to-basketball.css'
-
-const joiningTopics: { title: string; description: string; links: { label: string; href?: string }[] }[] = [
-  {
-    title: 'Brand new or seasoned player',
-    description: 'Anyone can play basketball, whatever your height, ability or experience. If you’d like to give it a go, sign up and we’ll help you find the right team for you.',
-    links: [{ label: 'Sign up online', href: sitePages.signUp.path }],
-  },
-  {
-    title: 'What do you need?',
-    description: 'You don’t need much to play basketball. To get started, you’ll need a club singlet and shorts, a basketball and a pair of comfy sneakers.',
-    links: [
-      { label: 'Club uniforms', href: sitePages.uniforms.path },
-      { label: 'What size ball do I need?' },
-    ],
-  },
-  {
-    title: 'What age group?',
-    description: 'It can be tricky to work out which age group your child plays in. Our age group calculator can help you find out.',
-    links: [{ label: 'Age group calculator' }],
-  },
-  {
-    title: 'How much time and money?',
-    description: 'Allow about two hours a week, with an hour for training and about an hour for game day. Training times are set at the start of the season. Games run for 40 minutes and are on the same day each week, though start times can vary. Our costs guide explains what to budget for.',
-    links: [
-      { label: 'Games and training', href: '#training-and-game-day' },
-      { label: 'Costs', href: sitePages.costs.path },
-    ],
-  },
-]
-
-const seasonOverview = [
-  { title: 'Summer season', terms: 'School terms 4–1', dates: 'October to March' },
-  { title: 'Winter season', terms: 'School terms 2–3', dates: 'April to September' },
-]
-
-const seasonStages = [
-  { title: 'Tryouts', description: 'One-hour tryouts for each age group help us place players in suitable teams.' },
-  { title: 'Grading', description: 'The club chooses a starting division for each team. The first four games help confirm it’s the right fit.' },
-  { title: 'Season', description: 'Regular season games continue until the school term ends.' },
-  { title: 'Break', description: 'Basketball breaks for the June and Christmas school holidays.' },
-  { title: 'Season', description: 'The season resumes when school returns.' },
-  { title: 'Finals', description: 'The top four teams compete in the finals for gold, silver and bronze.' },
-]
 
 const weeklyActivities = [
   {
@@ -64,141 +17,89 @@ const weeklyActivities = [
   },
 ]
 
-const sectionHeading = 'font-club-display text-ds-club-section md:text-ds-club-section-wide xl:text-ds-club-heading font-bold uppercase'
+function GuideQuestion({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 gap-y-2">
+      <span className="text-ds-lead font-bold text-interaction-primary" aria-hidden="true">Q.</span>
+      <h3 className="text-ds-lead font-bold">{title}</h3>
+      <span className="text-ds-lead font-bold text-interaction-primary" aria-hidden="true">A.</span>
+      <p className="new-players-guide__answer text-body">{children}</p>
+    </section>
+  )
+}
 
-function JoiningGuide() {
+export function NewPlayersGuide() {
   const calculatorId = useId()
   const [calculatorOpen, setCalculatorOpen] = useState(false)
 
   return (
-    <div className="new-players-guide">
-      <div className="new-players-guide__welcome">
-        <section className="new-players-guide__intro" aria-labelledby="joining-guide-title">
-          <h2 id="joining-guide-title" className={sectionHeading}>Thinking about club basketball?</h2>
-          <p className="text-body md:text-lead">
-            Not sure where to start? We’ve answered the most common questions and covered what you need to know before starting club basketball.
-          </p>
-        </section>
-        <div className="new-players-guide__court" aria-hidden="true">
-          <img src={courtCircle} width="476" height="476" alt="" />
-        </div>
-      </div>
-      <div className="new-players-guide__topics">
-        {joiningTopics.map(({ title, description, links }) => (
-          <section key={title} className="grid justify-items-start gap-3">
-            <h2 className="text-ds-club-intro font-bold">{title}</h2>
-            <p className="text-body">{description}</p>
-            <ul className="new-players-guide__links" role="list">
-              {links.map(({ label, href }) => (
-                <li key={label}>
-                  {href ? (
-                    <TextButtonLink href={href}>{label}</TextButtonLink>
-                  ) : (
-                    <TextButton aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>{label}</TextButton>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+    <>
+      <section className="grid justify-items-start gap-6" aria-labelledby="joining-guide-title">
+        <h2 id="joining-guide-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Brand new or seasoned player?</h2>
+        <p className="text-body sm:text-lead">
+          Anyone can play basketball, whatever your height, ability or experience. If you’d like to give it a go, sign up and we’ll help you find the right team for you.
+        </p>
+        <ButtonLink href={sitePages.signUp.path} size="lg">Sign up today</ButtonLink>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-14" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title" className="font-club-display text-ds-club-section font-bold uppercase">Getting Started</h2>
+        <GuideQuestion title="Where do I start?">
+          The first step is to complete our <a href={sitePages.signUp.path}>Sign up form</a>, this gives us the information we need to get everything underway. Once you’ve filled that out we’ll guide you through the next steps.
+        </GuideQuestion>
+        <GuideQuestion title="What do you need to play?">
+          You don’t need much to play basketball. To start you need a basketball (make sure to get the <button type="button" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>right size ball</button>) and a comfy pair of sneakers or basketball shoes. If you’re trying out this is all you need, once you make a team you’ll need to get a club uniform and training jersey.
+        </GuideQuestion>
+        <GuideQuestion title="How much time and money?">
+          Allow about two hours a week, with an hour for training and about an hour for game day. Training times are set at the start of the season. Games run for 40 minutes but can take up to an hour, and are on the same day each week. Our <a href={sitePages.costs.path}>costs guide</a> explains what to budget for.
+        </GuideQuestion>
+        <GuideQuestion title="How do I join a team?">
+          Once you complete the <a href={sitePages.signUp.path}>Sign up form</a>, depending where we are in the season, we’ll either see if there are spots on existing teams that’ll get you playing straight away (we’ll ask you to attend a training session first) or we’ll register you for tryouts.
+        </GuideQuestion>
+        <GuideQuestion title="How do tryouts work?">
+          Before every season we hold tryouts for each age group, they run for an hour where we get players to run some drills and quick games. Our team of coaches are watching to see how everyone plays, evaluating skill level and team fits. We then take this away and put together our teams for the upcoming season.
+        </GuideQuestion>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-14" aria-labelledby="on-a-team-title">
+        <h2 id="on-a-team-title" className="font-club-display text-ds-club-section font-bold uppercase">I’m on a team, now what?</h2>
+        <GuideQuestion title="Registration and fees">
+          We found you a spot on an existing team or you made a team from tryouts. We’ll send you an email with all the instructions, you’ll need to register with Basketball Queensland
+        </GuideQuestion>
+      </section>
       <Modal id={calculatorId} className="player-info-dialog" open={calculatorOpen} onClose={() => setCalculatorOpen(false)} title="Age group calculator">
         <div className="grid gap-5">
           <p>Find your child’s age group, ball size and usual game day for this season and next. The calculator uses their age on 31 December of the competition year.</p>
           <PlayerInfo />
         </div>
       </Modal>
-    </div>
+    </>
   )
 }
 
-function BasketballSeasons() {
+export function TryoutsPage() {
   return (
-    <section className="new-players-seasons" aria-labelledby="basketball-seasons-title">
-      <img className="new-players-seasons__top" src={seasonTop} alt="" />
-      <div className="new-players-seasons__content">
-        <div className="new-players-seasons__summary">
-          <div className="grid gap-4">
-            <h2 id="basketball-seasons-title" className={sectionHeading}>Basketball seasons</h2>
-            <p className="text-body">Juniors can enjoy basketball all year round, with both Summer and Winter seasons.</p>
-          </div>
-          <dl className="new-players-seasons__calendar">
-            {seasonOverview.map(({ title, terms, dates }) => (
-              <div key={title}>
-                <dt className="text-h6">{title}</dt>
-                <dd className="text-body">{terms}</dd>
-                <dd className="text-small">{dates}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="new-players-seasons__timeline">
-          <h3 className="text-h6">How the season runs</h3>
-          <ol className="new-players-seasons__stages" role="list">
-            {seasonStages.map(({ title, description }, index) => (
-              <li key={description}>
-                <span className="new-players-seasons__number font-club-display text-ds-club-season-number-mobile font-bold sm:text-ds-club-season-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div className="grid content-start gap-1">
-                  <h4 className="text-ds-body font-bold">{title}</h4>
-                  <p className="text-small">{description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="new-players-seasons__more">
-            <ButtonLink className="new-players-seasons__action" href={newPlayerPages.seasons.path} size="lg" variant="outline" appearance="inverse">
-              More about our seasons
-            </ButtonLink>
-          </div>
-        </div>
-        <div className="new-players-seasons__questions">
-          <section className="grid content-start gap-3">
-            <h3 className="text-ds-club-intro font-bold">Can I join if the season is underway?</h3>
-            <p className="text-body">Absolutely, if we have spots available! Complete our sign-up form and we’ll be in touch to discuss your options.</p>
-          </section>
-          <section className="grid content-start gap-3">
-            <h3 className="text-ds-club-intro font-bold">Do we have to play both seasons?</h3>
-            <p className="text-body">You can play in either the Summer or Winter season, or both if you like. Choose what works best for your family.</p>
-          </section>
-          <ButtonLink className="new-players-seasons__action col-span-full justify-self-center" href={sitePages.signUp.path} size="lg" variant="outline" appearance="inverse">
-            Sign up online
-          </ButtonLink>
-        </div>
-      </div>
-      <img className="new-players-seasons__stripes" src={seasonStripes} alt="" />
+    <section className="grid justify-items-start gap-6" aria-labelledby="tryouts-heading">
+      <h2 id="tryouts-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">How do tryouts work?</h2>
+      <p className="text-body">Players attend a one-hour session for their age group. Coaches use drills and short games to get to know the players and help place them in teams that suit their experience.</p>
+      <p className="text-body">Tryouts usually happen just before the school holidays between seasons. Summer season tryouts are usually before the September holidays, and winter season tryouts are usually before Easter.</p>
+      <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
     </section>
   )
 }
 
-export function NewToBasketball() {
+export function TrainingAndGamesPage() {
   return (
-    <div className="new-players-landing">
-      <WildcatsBanner title={sitePages.newToBasketball.title} mobileTitleLines={['New', 'Players']} className="new-players-landing__banner" />
-      <JoiningGuide />
-      <BasketballSeasons />
-      <section id="training-and-game-day" className="new-players-training" aria-labelledby="training-and-game-day-title">
-        <h2 id="training-and-game-day-title" className={sectionHeading}>Training and game day</h2>
-        <div className="new-players-training__activities">
-          {weeklyActivities.map(({ title, description }) => (
-            <section key={title} className="grid content-start gap-5 lg:gap-8">
-              <div className="new-players-training__placeholder" aria-hidden="true" />
-              <div className="grid gap-2">
-                <h3 className="text-ds-club-intro font-bold">{title}</h3>
-                <p className="text-body">{description}</p>
-              </div>
-            </section>
-          ))}
-        </div>
-        <ButtonLink className="text-center max-sm:w-full" href={sitePages.teams.path} size="lg" variant="outline">
-          More about games and training
-        </ButtonLink>
-      </section>
-      <ClubSignup
-        className="new-players-landing__signup"
-        heading={<>Run wild! <span><mark className="club-signup__highlight">Sign up</mark> today</span></>}
-        description="Get in on the action and become a Wildcat! Discover the excitement of basketball, make new friends, develop your game and be part of a club that brings out the best in every player."
-        actionLabel="Sign up to the Wildcats today!"
-      />
-    </div>
+    <section className="grid justify-items-start gap-6" aria-labelledby="training-and-games-heading">
+      <h2 id="training-and-games-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Training and game day</h2>
+      {weeklyActivities.map(({ title, description }) => (
+        <section key={title} className="grid gap-2">
+          <h3 className="text-ds-club-intro font-bold">{title}</h3>
+          <p className="text-body">{description}</p>
+        </section>
+      ))}
+      <TextButtonLink href={sitePages.locations.path}>Where we train and play</TextButtonLink>
+      <TextButtonLink href={sitePages.teams.path}>Find your team’s training and game details</TextButtonLink>
+    </section>
   )
 }

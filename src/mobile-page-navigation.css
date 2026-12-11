@@ -1,0 +1,27 @@
+@layer components {
+  .mobile-page-navigation__body {
+    width: min(100%, 51.5625rem);
+    margin-inline: auto;
+    padding: 2.4375rem 1.25rem 0.75rem;
+  }
+
+  .ds-button.mobile-page-navigation__trigger {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    corner-shape: round;
+    background: var(--ds-gray-100);
+    color: var(--ds-gray-800);
+  }
+
+  .ds-button.mobile-page-navigation__trigger:hover {
+    background: var(--ds-gray-200);
+  }
+
+  .mobile-page-navigation__trigger svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
