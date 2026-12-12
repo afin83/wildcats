@@ -142,6 +142,10 @@
     inset-inline-start: var(--ds-angled-heading-row-offset);
   }
 
+  .ds-angled-heading__row--below span:not(.ds-angled-heading__row) {
+    mask-image: linear-gradient(to bottom, black 20%, transparent 90%);
+  }
+
   .ds-angled-heading__row--before {
     inset-block-start: 0;
     inset-inline-end: calc(100% + 0.04em);
