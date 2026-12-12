@@ -204,12 +204,12 @@
   }
 
   :is(.club-header__drawer-links, .club-header__dropdown-links) :is(a, button):hover,
-  :is(.club-header__drawer-links, .club-header__dropdown-links) a[aria-current="page"],
+  :is(.club-header__drawer-links, .club-header__dropdown-links) [aria-current],
   .club-header__drawer-bottom {
     background: oklch(from var(--ds-color-interaction-primary) l c h / 8%);
   }
 
-  .club-header__drawer-links a[aria-current="page"] {
+  .club-header__drawer-links [aria-current] {
     font-weight: 700;
   }
 
@@ -304,7 +304,8 @@
       transform: rotate(180deg);
     }
 
-    :is(.club-header__main-links, .club-header__secondary-links) > a[aria-current="page"] {
+    :is(.club-header__main-links, .club-header__secondary-links) > a[aria-current="page"],
+    .club-header__dropdown > summary[aria-current="true"] {
       --ds-button-background: var(--ds-button-hover-background);
     }
 

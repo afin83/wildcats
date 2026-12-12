@@ -1,14 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { Button, ButtonLink, IconButton } from '../packages/design-system/button'
 import { Celebration } from '../packages/design-system/celebration'
-import { Checkbox, DateOfBirthInput, NativeSelect, PhoneInput, RadioGroup, TextArea, TextInput } from '../packages/design-system/form-controls'
+import { Checkbox, DateOfBirthPicker, NativeSelect, PhoneInput, RadioGroup, TextArea, TextInput } from '../packages/design-system/form-controls'
 import { InfoIcon, PlusIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { competitionAgeGroup } from './competition-age'
 import { RegistrationHeading } from './registration-heading'
 import { seasons } from './season-schedule'
 import { sitePages } from './site-pages'
-import { teamGroups } from './team-groups'
 import './registration-page.css'
 
 const titles = ['Become a Wildcat', 'Player details', 'Parent/Guardian', 'Review your details'] as const
@@ -20,7 +19,6 @@ const mobilePattern = String.raw`(?:0[ \-]*4|\+?61[ \-]*4)(?:[ \-]*[0-9]){8}`
 const namePattern = String.raw`.*\S.*`
 const dateFormatter = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const competitionDateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' })
-const juniorAgeLimit = Math.max(...teamGroups.map(({ age }) => age))
 
 const emptyGuardian = { firstName: '', lastName: '', email: '', mobile: '', notes: '' }
 const emptyPlayer = {
@@ -127,8 +125,6 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
   const titleId = `registration-player-${player.id}`
   const autofillSection = `section-player${player.id}`
   const ageGroup = competitionAgeGroup(player.birthDate, year)
-  const earliestBirthDate = `${year - juniorAgeLimit + 1}-01-01`
-  const ageError = ageGroup && !ageGroup.group ? 'This player is too old for the Wildcats junior competition.' : undefined
   const field = (name: keyof typeof emptyPlayer) => textField(playerFieldName(player.id, name), player[name], value => update({ [name]: value }))
   return (
     <div className="registration-fields registration-player" role={multiple ? 'group' : undefined} aria-labelledby={multiple ? titleId : undefined}>
@@ -141,7 +137,8 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
       <TextInput label="Player first name" id={`${titleId}-first-name`} autoComplete={`${autofillSection} given-name`} required pattern={namePattern} {...field('firstName')} />
       <TextInput label="Player last name" autoComplete={`${autofillSection} family-name`} required pattern={namePattern} {...field('lastName')} />
       <div className="registration-birth-date">
-        <DateOfBirthInput autoComplete={`${autofillSection} bday`} required min={earliestBirthDate} error={ageError} {...field('birthDate')} />
+        <DateOfBirthPicker name={playerFieldName(player.id, 'birthDate')} required value={player.birthDate}
+          onValueChange={birthDate => update({ birthDate })} />
         <CompetitionAgeGroup result={ageGroup} year={year} />
       </div>
       <RadioGroup label="Team category" name={playerFieldName(player.id, 'category')} options={categories} variant="boxed" value={player.category} onValueChange={category => update({ category })} required />

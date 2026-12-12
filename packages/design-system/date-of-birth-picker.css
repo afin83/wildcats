@@ -1,0 +1,126 @@
+@layer components {
+  .ds-modal.ds-dob {
+    height: var(--ds-dob-viewport-height, 100dvh);
+    inset-block-start: var(--ds-dob-viewport-top, 0px);
+    inset-block-end: auto;
+    --ds-modal-panel-width: min(100%, 25rem);
+    --ds-modal-panel-padding: 0;
+  }
+
+  .ds-dob .ds-modal__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    min-block-size: min(38rem, 100%);
+    --ds-dob-gutter: 1.25rem;
+  }
+
+  .ds-dob .ds-modal__header {
+    flex: none;
+    align-items: center;
+    padding: 12px 12px 0.75rem var(--ds-dob-gutter);
+    border-block-end: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .ds-dob .ds-modal__header > button { align-self: start; }
+
+  .ds-dob .ds-modal__panel > .text-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    padding: 0.875rem var(--ds-dob-gutter) max(0.875rem, env(safe-area-inset-bottom));
+  }
+
+  .ds-dob__parts,
+  .ds-dob__choices {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ds-dob__parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ds-dob__choices[data-step="day"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .ds-dob__part,
+  .ds-dob__choice {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--ds-color-border-default);
+    border-radius: 0.5rem;
+    color: var(--ds-color-text-primary);
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .ds-dob__part {
+    border-color: transparent;
+    background: var(--ds-color-surface-raised);
+  }
+
+  .ds-dob__part[aria-current="step"] {
+    border-color: var(--ds-color-interaction-primary);
+    background: var(--ds-color-surface-default);
+  }
+
+  .ds-dob__choice[aria-pressed="true"] {
+    border-color: var(--ds-color-interaction-primary);
+    background: var(--ds-color-interaction-primary);
+    color: var(--ds-color-interaction-primary-foreground);
+    font-weight: 700;
+  }
+
+  .ds-dob__choice:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .ds-dob__choice:enabled:not([aria-pressed="true"]):hover {
+      background: var(--ds-color-surface-raised);
+    }
+  }
+
+  .ds-dob__choice:focus-visible,
+  .ds-dob__part:focus-visible {
+    outline: 2px solid var(--ds-color-interaction-focus);
+    outline-offset: 2px;
+  }
+
+  .ds-dob__instruction { margin-block: 0.5rem 0.75rem; }
+
+  .ds-dob__options {
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin-inline: -0.25rem;
+    padding: 0.25rem;
+  }
+
+  .ds-dob__error:not(:empty) {
+    margin-block-start: 0.5rem;
+    color: var(--ds-color-validation-error);
+  }
+
+  .ds-dob .ds-modal__actions {
+    flex: none;
+    margin: 0;
+    padding: 0.75rem var(--ds-dob-gutter) max(0.75rem, env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--ds-color-border-subtle);
+  }
+
+  .ds-dob .ds-modal__actions .ds-button { inline-size: 100%; }
+
+  @media (width >= 40rem) {
+    .ds-dob .ds-modal__panel { --ds-dob-gutter: 2rem; }
+
+    .ds-dob .ds-modal__header { padding-block-end: 1.25rem; }
+
+    .ds-dob .ds-modal__actions { padding-block: 1.25rem; }
+
+    .ds-dob .ds-modal__panel > .text-body { padding-block: 1.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-dob__part,
+    .ds-dob__choice { transition: none; }
+  }
+}

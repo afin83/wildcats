@@ -3,7 +3,7 @@ import { ButtonLink, TextButtonLink } from '../packages/design-system/button'
 import { Modal } from '../packages/design-system/modal'
 import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
-import { sitePages } from './site-pages'
+import { newPlayerPages, sitePages } from './site-pages'
 import './new-to-basketball.css'
 
 const weeklyActivities = [
@@ -79,12 +79,45 @@ export function NewPlayersGuide() {
 
 export function TryoutsPage() {
   return (
-    <section className="grid justify-items-start gap-6" aria-labelledby="tryouts-heading">
-      <h2 id="tryouts-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">How do tryouts work?</h2>
-      <p className="text-body">Players attend a one-hour session for their age group. Coaches use drills and short games to get to know the players and help place them in teams that suit their experience.</p>
-      <p className="text-body">Tryouts usually happen just before the school holidays between seasons. Summer season tryouts are usually before the September holidays, and winter season tryouts are usually before Easter.</p>
-      <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
-    </section>
+    <>
+      <section className="grid gap-6" aria-labelledby="tryouts-heading">
+        <h2 id="tryouts-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">What to expect at tryouts</h2>
+        <p className="text-body sm:text-lead">Tryouts help our coaches find a team where each player can build confidence and develop their game. New and experienced players are welcome.</p>
+        <div className="grid gap-2">
+          <h3 className="text-ds-lead font-bold">Before you arrive</h3>
+          <p className="text-body">Register with the Wildcats for a tryout session once we post the confirmed dates and times. You’ll also need to register with Basketball Queensland and pay the required fees for player insurance before you can try out. We’ll email you all the details after you register for a session.</p>
+        </div>
+        <div className="grid gap-2">
+          <h3 className="text-ds-lead font-bold">What to bring</h3>
+          <p className="text-body">Bring a basketball (try to bring the <a href={newPlayerPages.ageGroups.path} className="text-interaction-link underline underline-offset-2 hover:text-interaction-link-hover">right size ball</a> for your child’s age group, but it’s okay if you can’t), a water bottle and comfortable shoes you can play in.</p>
+          <p className="text-body">Wear comfortable sports clothes you can move freely in. If you already play for the Wildcats, wear your club uniform.</p>
+        </div>
+        <div className="grid gap-2">
+          <h3 className="text-ds-lead font-bold">On the court</h3>
+          <p className="text-body">Allow about an hour for drills and short games. Give each activity a go and play with your teammates. The coaches use the session to see how players handle the ball, work together and respond to instructions.</p>
+        </div>
+        <div className="grid gap-2">
+          <h3 className="text-ds-lead font-bold">After tryouts</h3>
+          <p className="text-body">Coaches use what they’ve seen to put teams together for the season. If we can offer you a place, we’ll get in touch with the next steps for joining your team.</p>
+        </div>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
+        <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
+        <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
+        <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-14" aria-labelledby="tryouts-questions-heading">
+        <h2 id="tryouts-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Can’t get to tryouts?</h2>
+        <GuideQuestion title="What if I can’t make tryouts?">
+          That’s okay. Please still <a href={sitePages.signUp.path}>register your interest</a> and let us know in the Additional information field that you can’t attend. If you’ve played before, tell us where you played and at what level, such as school, social basketball or your previous club and division. If you’re new to basketball, just let us know you’re starting out. That helps us look for a team that suits you.
+        </GuideQuestion>
+        <GuideQuestion title="What if I missed tryouts?">
+          You can still get in touch. If you’ve already registered, <a href={sitePages.contact.path}>contact us</a> so we can follow up. If you haven’t, <a href={sitePages.signUp.path}>register your interest</a> and mention that you missed tryouts. We’ll check which teams have room and do our best to find you a spot.
+        </GuideQuestion>
+      </section>
+    </>
   )
 }
 

@@ -7,10 +7,11 @@ import { getTeamSeasons } from './team-data'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import './teams-landing-page.css'
 
-export function WildcatsBanner({ title, mobileTitleLines, className }: {
+export function WildcatsBanner({ title, mobileTitleLines, className, appearance }: {
   title: string
   mobileTitleLines?: readonly [string, string]
   className?: string
+  appearance?: 'light' | 'dark'
 }) {
   return (
     <AngledHeading
@@ -22,7 +23,7 @@ export function WildcatsBanner({ title, mobileTitleLines, className }: {
       ].filter(Boolean).join(' ')}
       title={title}
       mobileTitleLines={mobileTitleLines}
-      backgroundWords={['Wildcats', 'Wildcats']}
+      appearance={appearance}
     />
   )
 }
@@ -38,7 +39,7 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
 }) {
   return (
     <div className="teams-landing" data-theme={theme}>
-      <WildcatsBanner title={title} mobileTitleLines={mobileTitleLines} />
+      <WildcatsBanner title={title} mobileTitleLines={mobileTitleLines} appearance={theme} />
       <section className="teams-landing__directory" aria-labelledby={sectionTitle ? 'teams-landing-season' : undefined} aria-label={sectionTitle ? undefined : `${title} directory`}>
         <div className="teams-landing__tools">
           {(sectionTitle || reserveSeasonTitle) && (

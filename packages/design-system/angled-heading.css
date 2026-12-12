@@ -2,14 +2,15 @@
 
 @layer components {
   .ds-angled-heading {
-    --ds-angled-heading-inset: 1.25rem;
-    --ds-angled-heading-before: 2rem;
-    --ds-angled-heading-after: 2.75rem;
-    --ds-angled-heading-bleed: 0rem;
+    --ds-angled-heading-inset: max(1.75rem, calc((100% - 96.625rem) / 2));
+    --ds-angled-heading-before: clamp(2.5rem, 6.77vw, 8.125rem);
+    --ds-angled-heading-after: clamp(0.75rem, 1.41vw, 1.6875rem);
+    --ds-angled-heading-bleed: clamp(2rem, 10.99vw, 13.1875rem);
     --ds-angled-heading-context: var(--ds-gray-100);
     --ds-angled-heading-accent: var(--ds-brand-primary-800);
-    --ds-angled-heading-row-offset: -2.73em;
-    --ds-angled-heading-shift-y: 0.1em;
+    --ds-angled-heading-row-step: 0.78em;
+    --ds-angled-heading-row-offset: -0.95em;
+    --ds-angled-heading-shift-y: 0em;
     position: relative;
     z-index: 0;
     container-type: inline-size;
@@ -21,19 +22,33 @@
     font-style: italic;
     font-weight: 700;
     letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .ds-angled-heading[data-appearance="dark"] {
+    --ds-angled-heading-context: var(--ds-club-teams-lettering);
+    --ds-angled-heading-accent: var(--ds-white);
+    background: var(--ds-gray-800);
+  }
+
+  .ds-angled-heading[data-two-lines] {
+    --ds-angled-heading-stack-overlap: 0.18em;
+    --ds-angled-heading-stack-row-inset: calc(100% - var(--ds-angled-heading-stack-overlap));
+    --ds-angled-heading-stack-top: clamp(0.25rem, 1cqi, 1.25rem);
+    --ds-angled-heading-track-origin: left top;
   }
 
   .ds-angled-heading__frame {
-    padding-block: var(--ds-angled-heading-before) calc(var(--ds-angled-heading-after) + var(--ds-angled-heading-bleed));
-    padding-inline: var(--ds-angled-heading-inset) 1.25rem;
+    padding-block: calc(var(--ds-angled-heading-before) - var(--ds-angled-heading-stack-top, 0rem)) calc(var(--ds-angled-heading-after) + var(--ds-angled-heading-bleed));
+    padding-inline: var(--ds-angled-heading-inset) var(--ds-angled-heading-end-inset, 1.25rem);
   }
 
   .ds-angled-heading__track {
     position: relative;
     width: max-content;
     max-width: 100%;
-    transform: rotate(-7.33deg);
-    transform-origin: left center;
+    transform: rotate(-7.33deg) scale(var(--ds-angled-heading-fit, 1));
+    transform-origin: var(--ds-angled-heading-track-origin, left center);
     translate: -0.06em var(--ds-angled-heading-shift-y);
   }
 
@@ -47,12 +62,36 @@
     display: block;
   }
 
+  .ds-angled-heading[data-no-wrap] .ds-angled-heading__title-line--full {
+    inline-size: max-content;
+    white-space: nowrap;
+  }
+
   .ds-angled-heading__title-line--mobile {
     display: none;
   }
 
+  .ds-angled-heading__title-line--stacked {
+    inline-size: max-content;
+    white-space: nowrap;
+  }
+
+  .ds-angled-heading[data-two-lines] .ds-angled-heading__title-line--second {
+    margin-block-start: calc(-1 * var(--ds-angled-heading-stack-overlap));
+    margin-inline-start: min(0.65em, 8%);
+  }
+
   @media (width < 40rem) {
-    [data-mobile-title] .ds-angled-heading__title-line--full {
+    .ds-angled-heading {
+      --ds-angled-heading-before: clamp(3rem, 9vw, 4rem);
+    }
+
+    .ds-angled-heading:is([data-no-wrap], [data-two-lines]) {
+      --ds-angled-heading-inset: max(0.75rem, 2.5cqi);
+      --ds-angled-heading-end-inset: 0.75rem;
+    }
+
+    :is([data-mobile-title], [data-two-lines="mobile"]) .ds-angled-heading__title-line--full {
       display: none;
     }
 
@@ -67,8 +106,22 @@
     }
   }
 
+  @media (width >= 40rem) {
+    .ds-angled-heading[data-two-lines="mobile"] {
+      --ds-angled-heading-stack-overlap: initial;
+      --ds-angled-heading-stack-row-inset: initial;
+      --ds-angled-heading-stack-top: initial;
+      --ds-angled-heading-track-origin: initial;
+    }
+
+    [data-two-lines="mobile"] .ds-angled-heading__title-line--stacked {
+      display: none;
+    }
+  }
+
   .ds-angled-heading__row {
     position: absolute;
+    z-index: -1;
     display: flex;
     gap: 0.04em;
     width: max-content;
@@ -80,12 +133,12 @@
   }
 
   .ds-angled-heading__row--above {
-    inset-block-end: var(--ds-angled-heading-row-step, 100%);
+    inset-block-end: var(--ds-angled-heading-stack-row-inset, var(--ds-angled-heading-row-step, 100%));
     inset-inline-end: -6.7em;
   }
 
   .ds-angled-heading__row--below {
-    inset-block-start: var(--ds-angled-heading-row-step, 100%);
+    inset-block-start: var(--ds-angled-heading-stack-row-inset, var(--ds-angled-heading-row-step, 100%));
     inset-inline-start: var(--ds-angled-heading-row-offset);
   }
 

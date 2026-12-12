@@ -4,6 +4,7 @@ import { FieldFeedback, FieldLabel, RequiredMark, useField, useNativeValidation,
 import { Icon } from './icon'
 
 export { CustomSelect, type CustomSelectProps } from './custom-select'
+export { DateOfBirthPicker, type DateOfBirthPickerProps } from './date-of-birth-picker'
 export type { FieldFeedbackProps } from './form-field'
 
 type LabelledField = FieldFeedbackProps & { label: ReactNode }

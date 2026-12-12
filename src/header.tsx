@@ -3,11 +3,12 @@ import { flushSync } from 'react-dom'
 import { Button, ButtonLink, ButtonSummary, IconButton, type ButtonAppearance } from '../packages/design-system/button'
 import {
   ArrowLeftIcon, BasketballIcon, CaretDownIcon, CaretRightIcon, CurrencyCircleDollarIcon, DribbbleLogoIcon,
-  EnvelopeSimpleIcon, HandHeartIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
+  EnvelopeSimpleIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { CalendarBlankIcon, CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon, PersonSimpleRunIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, PersonSimpleRunIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
+import { aboutSectionPages } from './about-section'
 import { PlayerSearchDialog } from './player-search'
 import { newPlayerPages, sitePages } from './site-pages'
 import './header.css'
@@ -37,19 +38,23 @@ const menus = {
   },
   'About us': {
     icon: InfoIcon,
-    links: [
-      { ...sitePages.about, icon: InfoIcon },
-      { ...sitePages.coaches, icon: CourtBasketballIcon },
-      { ...sitePages.committee, icon: UsersFourIcon },
-      { ...sitePages.support, icon: HandHeartIcon },
-      { ...sitePages.locations, icon: MapPinIcon },
-    ],
+    links: aboutSectionPages,
   },
 }
 
 type MenuName = keyof typeof menus
 
-function DesktopMenu({ name, group, appearance, renderLink }: { name: MenuName; group: string; appearance: ButtonAppearance; renderLink: (link: NavLink) => ReactNode }) {
+const menuRoutes = (Object.keys(menus) as MenuName[])
+  .flatMap(name => menus[name].links.map(({ path }) => ({ path, name })))
+  .sort((first, second) => second.path.length - first.path.length)
+
+function DesktopMenu({ name, group, appearance, current, renderLink }: {
+  name: MenuName
+  group: string
+  appearance: ButtonAppearance
+  current: boolean
+  renderLink: (link: NavLink) => ReactNode
+}) {
   return (
     <details name={group} className="club-header__dropdown" onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
@@ -59,7 +64,7 @@ function DesktopMenu({ name, group, appearance, renderLink }: { name: MenuName; 
         event.currentTarget.querySelector('summary')?.focus()
       }
     }}>
-      <ButtonSummary className="text-ds-club-action!" variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon}>{name}</ButtonSummary>
+      <ButtonSummary className="text-ds-club-action!" variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon} aria-current={current || undefined}>{name}</ButtonSummary>
       <ul className="club-header__dropdown-links text-body" data-theme="light">
         {menus[name].links.map(link => <li key={link.path}>{renderLink(link)}</li>)}
       </ul>
@@ -85,6 +90,9 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   const homeHref = navigationOrigin + home.path
   const joinHref = navigationOrigin + sitePages.signUp.path
   const navAppearance = appearance === 'primary' ? 'inverse' : 'default'
+  const activeMenu = [costs, uniforms, contact].some(({ path }) => path === currentPath)
+    ? undefined
+    : menuRoutes.find(({ path }) => currentPath === path || currentPath.startsWith(`${path}/`))?.name
   function desktopLink(link: NavLink) {
     return <ButtonLink key={link.path} className="text-ds-club-action!" href={navigationOrigin + link.path} variant="text" size="sm" appearance={navAppearance} aria-current={link.path === currentPath ? 'page' : undefined}>{link.label}</ButtonLink>
   }
@@ -133,7 +141,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
 
   function drawerMenu(name: MenuName) {
     return (
-      <button type="button" ref={element => { menuButtons.current[name] = element }} onClick={() => openMenu(name)}>
+      <button type="button" ref={element => { menuButtons.current[name] = element }} aria-current={activeMenu === name || undefined} onClick={() => openMenu(name)}>
         <Icon icon={menus[name].icon} size={24} />
         {name}
         <Icon icon={CaretRightIcon} size={20} className="ms-auto" />
@@ -147,15 +155,15 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         <a href={homeHref} className="club-header__logo" aria-label="Capalaba Wildcats home"><Logo alt="" /></a>
         <nav aria-label="Main navigation" className="club-header__desktop">
           <div className="club-header__main-links">
-            <DesktopMenu name="New Players" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
-            <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} renderLink={link => menuLink(link, 'regular')} />
+            <DesktopMenu name="New Players" group={dialogId} appearance={navAppearance} current={activeMenu === 'New Players'} renderLink={menuLink} />
+            <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} current={activeMenu === 'Teams'} renderLink={link => menuLink(link, 'regular')} />
             {desktopLink(costs)}
             {desktopLink(uniforms)}
             <IconButton icon={MagnifyingGlassIcon} label="Search site and players" appearance={navAppearance} variant="text" size="sm"
               aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
           </div>
           <div className="club-header__secondary-links">
-            <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} renderLink={menuLink} />
+            <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} current={activeMenu === 'About us'} renderLink={menuLink} />
             {desktopLink(contact)}
           </div>
         </nav>

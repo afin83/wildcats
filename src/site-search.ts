@@ -13,7 +13,7 @@ const pages = [
 ].map(page => ({
   ...page,
   keywords: normalisePlayerName(`${page.title} ${page.label} ${page.path.replace(/[-/]/g, ' ')}`),
-  summary: normalisePlayerName(`${'eyebrow' in page ? page.eyebrow : ''} ${page.intro}`),
+  summary: normalisePlayerName(`${'searchKeywords' in page ? page.searchKeywords : ''} ${page.intro}`),
 }))
 
 export function searchSitePages(query: string) {

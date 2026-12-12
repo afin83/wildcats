@@ -1,15 +1,13 @@
-import { useEffect, useState } from 'react'
-import { DateOfBirthInput } from '../packages/design-system/form-controls'
+import { useState } from 'react'
+import { DateOfBirthPicker } from '../packages/design-system/form-controls'
 import calendarDivider from './assets/age-groups/calendar-divider.svg'
 import changeDivider from './assets/age-groups/change-divider.svg'
 import { competitionAgeGroup } from './competition-age'
-import { NumericBirthDateInput, playerBallSize, playerSeasonGroup } from './player-info'
+import { playerBallSize, playerSeasonGroup } from './player-info'
 import { playerInfoSeasons, upcomingPlayerSeasons, type PlayerSeason } from './season-schedule'
 import { sitePages } from './site-pages'
 import { teamGroups } from './team-groups'
 import './age-groups-page.css'
-
-const numericBirthDateQuery = '(width < 40rem), (pointer: coarse)'
 
 function ageGroupSeasons(birthDate: string, current: PlayerSeason) {
   const currentGroup = competitionAgeGroup(birthDate, current.competitionYear)?.group
@@ -120,38 +118,16 @@ function AgeGroupCalendar({ results, today }: { results: ReturnType<typeof ageGr
 export function AgeGroupsPage() {
   const { today, current } = playerInfoSeasons()
   const [birthDate, setBirthDate] = useState('')
-  const [useNumericInput, setUseNumericInput] = useState(() => window.matchMedia(numericBirthDateQuery).matches)
   const eligibility = birthDate ? playerSeasonGroup(birthDate, current) : undefined
   const results = birthDate ? ageGroupSeasons(birthDate, current) : []
   const firstChange = results.find(({ group }) => group !== eligibility?.group)
-
-  useEffect(() => {
-    const media = window.matchMedia(numericBirthDateQuery)
-    const update = () => setUseNumericInput(media.matches)
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
 
   return (
     <section className="age-groups" aria-labelledby="age-groups-heading">
       <div className="age-groups__intro">
         <h2 id="age-groups-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Find your age group</h2>
         <p className="text-body sm:text-lead">Enter your child’s date of birth to see which age group they can play in. Basketball Queensland’s rules use their age on 31 December of the year the season ends.</p>
-        {useNumericInput ? (
-          <NumericBirthDateInput today={today} initialDate={birthDate} onDateChange={setBirthDate} />
-        ) : (
-          <DateOfBirthInput
-            label="Player’s date of birth"
-            name="birthDate"
-            autoComplete="off"
-            defaultValue={birthDate}
-            max={today}
-            onChange={event => {
-              const input = event.currentTarget
-              setBirthDate(input.validity.valid ? input.value : '')
-            }}
-          />
-        )}
+        <DateOfBirthPicker label="Player’s date of birth" today={today} value={birthDate} onValueChange={setBirthDate} />
         <div className="age-groups__summary text-body" aria-live="polite" aria-atomic="true">
           {eligibility?.group ? (
             <>

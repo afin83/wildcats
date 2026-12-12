@@ -65,6 +65,9 @@
     --ds-angled-heading-before: var(--team-group-title-start);
     --ds-angled-heading-after: 2.875rem;
     --ds-angled-heading-bleed: 8rem;
+    --ds-angled-heading-row-step: 100%;
+    --ds-angled-heading-row-offset: -2.73em;
+    --ds-angled-heading-shift-y: 0.1em;
     --ds-angled-heading-context: var(--team-group-grey);
   }
 

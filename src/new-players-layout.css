@@ -3,21 +3,6 @@
     overflow: clip;
   }
 
-  .new-players-layout__heading.ds-angled-heading {
-    --ds-angled-heading-inset: max(1.75rem, calc((100% - 96.625rem) / 2));
-    --ds-angled-heading-before: clamp(2.5rem, 6.77vw, 8.125rem);
-    --ds-angled-heading-after: clamp(0.75rem, 1.41vw, 1.6875rem);
-    --ds-angled-heading-bleed: clamp(2rem, 10.99vw, 13.1875rem);
-    --ds-angled-heading-row-step: 0.78em;
-    --ds-angled-heading-row-offset: -0.95em;
-    --ds-angled-heading-shift-y: 0em;
-    text-transform: uppercase;
-  }
-
-  .new-players-layout__heading .ds-angled-heading__row {
-    z-index: -1;
-  }
-
   .new-players-layout__photo {
     position: relative;
     display: block;

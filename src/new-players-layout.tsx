@@ -2,7 +2,7 @@ import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { Button } from '../packages/design-system/button'
-import { Icon } from '../packages/design-system/icon'
+import { Icon, type IconProps } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import ageGroupsPhoto from './assets/age-groups/basketball-game.jpg'
 import teamPhoto from './assets/new-players/intro-team.jpg'
@@ -27,7 +27,11 @@ const sectionLinks = [
   { ...newPlayerPages.trainingAndGames, icon: training },
 ]
 
-const pagePhotos: Partial<Record<string, { src: string; alt: string; position: string }>> = {
+type HeroPhoto = { src: string; alt: string; position?: string }
+type SectionLink = { path: string; label: string; icon: string | IconProps['icon'] }
+
+const teamHuddle: HeroPhoto = { src: teamPhoto, alt: 'Junior basketball players in a team huddle on court' }
+const pagePhotos: Partial<Record<string, HeroPhoto>> = {
   [newPlayerPages.ageGroups.path]: {
     src: ageGroupsPhoto,
     alt: 'Junior basketball players running down an indoor court during a game',
@@ -51,9 +55,29 @@ const pagePhotos: Partial<Record<string, { src: string; alt: string; position: s
 }
 
 export function NewPlayersLayout({ path, title, children }: { path: string; title: string; children: ReactNode }) {
+  const isTrainingAndGames = path === newPlayerPages.trainingAndGames.path
+  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path
+
+  return (
+    <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={stackTitleOnMobile ? 'mobile' : undefined}
+      photo={pagePhotos[path] ?? teamHuddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}>
+      {children}
+    </SectionPageLayout>
+  )
+}
+
+export function SectionPageLayout({ path, title, twoLines, photo, navigationLabel, sectionLabel, links, children }: {
+  path: string
+  title: string
+  twoLines?: 'mobile'
+  photo?: HeroPhoto
+  navigationLabel: string
+  sectionLabel: string
+  links: readonly SectionLink[]
+  children: ReactNode
+}) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerId = useId()
-  const photo = pagePhotos[path]
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 68rem)')
@@ -72,12 +96,12 @@ export function NewPlayersLayout({ path, title, children }: { path: string; titl
         <div className="mobile-page-navigation__body">
           <Button variant="text" tone="neutral" size="sm" className="mobile-page-navigation__trigger text-ds-caption-strong!" endIcon={CaretDownIcon}
             aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls={drawerId} onClick={() => setDrawerOpen(true)}>
-            New players pages
+            {navigationLabel}
           </Button>
-          <Modal id={drawerId} open={drawerOpen} onClose={() => setDrawerOpen(false)} title="New players pages" presentation="sheet">
-            <nav aria-label="New players section">
+          <Modal id={drawerId} open={drawerOpen} onClose={() => setDrawerOpen(false)} title={navigationLabel} presentation="sheet">
+            <nav aria-label={sectionLabel}>
               <ul className="ds-select__drawer-options" role="list">
-                {sectionLinks.map(({ path: href, label }) => (
+                {links.map(({ path: href, label }) => (
                   <li key={href}>
                     <a className="ds-select__option text-body" href={href} aria-current={href === path ? 'true' : undefined} onClick={event => {
                       if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setDrawerOpen(false)
@@ -93,28 +117,27 @@ export function NewPlayersLayout({ path, title, children }: { path: string; titl
         </div>
       </div>
       <div className="new-players-layout__hero">
-        <AngledHeading
-          className="new-players-layout__heading"
-          title={title}
-          backgroundWords={['Wildcats', 'Wildcats']}
-          trackClassName="text-ds-angled-banner min-[68rem]:text-ds-angled-banner-wide"
-        />
-        <img
-          className="new-players-layout__photo"
-          src={photo?.src ?? teamPhoto}
-          width="1274"
-          height="421"
-          alt={photo?.alt ?? 'Junior basketball players in a team huddle on court'}
-          style={{ objectPosition: photo?.position }}
-        />
+        <AngledHeading title={title} noWrap twoLines={twoLines} />
+        {photo && (
+          <img
+            className="new-players-layout__photo"
+            src={photo.src}
+            width="1274"
+            height="421"
+            alt={photo.alt}
+            style={{ objectPosition: photo.position }}
+          />
+        )}
       </div>
       <div className="new-players-layout__columns">
-        <nav className="new-players-layout__navigation" aria-label="New players section">
+        <nav className="new-players-layout__navigation" aria-label={sectionLabel}>
           <ul role="list">
-            {sectionLinks.map(({ path: href, label, icon }) => (
+            {links.map(({ path: href, label, icon }) => (
               <li key={href}>
                 <a className="text-body" href={href} aria-current={href === path ? 'page' : undefined}>
-                  <span className="new-players-layout__nav-icon" style={{ maskImage: `url("${icon}")` }} aria-hidden="true" />
+                  {typeof icon === 'string' ? (
+                    <span className="new-players-layout__nav-icon" style={{ maskImage: `url("${icon}")` }} aria-hidden="true" />
+                  ) : <Icon icon={icon} size={28} className="shrink-0" />}
                   {label}
                 </a>
               </li>

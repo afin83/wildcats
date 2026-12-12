@@ -199,33 +199,24 @@ The public app and `/designsystem/header` preview use the same site header. Desk
 
 The header defaults to `appearance="primary"`, with a Brand background and an inverse sign-up button. Use `appearance="white"` for the light default surface with Primary navigation and sign-up colours.
 
-### Page heading
-
-Place `PageHeading` at the top of a content page’s `<main>`. It renders the page’s `<h1>`, with optional `eyebrow` and `intro` content. The decorative diamond pattern uses the theme’s interaction colour and responds to a nearby pointer. It stays static on touch and when reduced motion is enabled.
-
-```tsx
-<PageHeading eyebrow="New players" title="New to basketball" intro={<p>Find out what to expect in your first Wildcats season.</p>} />
-```
-
-See `/designsystem/page-heading` in the local preview.
-
 ### Angled heading
 
-Use `AngledHeading` for a short display title surrounded by decorative words, as on the team group page. Pass the visible copy as `title` and two supporting words as `backgroundWords`. Use `accessibleTitle` when the display copy is abbreviated, and set `as` to match the page hierarchy.
+Use `AngledHeading` as the page title on internal pages. Titles display in uppercase and align to the main page width. The optional `backgroundWords` replace the decorative Wildcats lettering. Use `accessibleTitle` when the display copy is abbreviated, and set `as` to match the page hierarchy.
 
 ```tsx
 import { AngledHeading } from './packages/design-system/angled-heading'
 
 <AngledHeading
-  title="U14s"
-  accessibleTitle="Under 14s Teams"
-  backgroundWords={['Wildcats', 'Teams']}
+  title="New Players"
+  twoLines
 />
 ```
 
-Change the text directly through the props. Adjacent words follow the measured title width, while the rows above and below follow its height. The rows share a rotation and the artwork clips at the component edges. Supporting words are decorative and hidden from assistive technology.
+Put `<br>` in a title such as `Train & <br> play` to choose where the two lines break. Set `twoLines="mobile"` to split only below 40rem or `twoLines={false}` to show the title on one line. For a two-word title, `twoLines` can split it between words. Use `appearance="dark"` for the charcoal background and white title used on Hall of Fame. Appearance applies to the heading itself. Supporting words are decorative and hidden from assistive technology.
 
-Set `--ds-angled-heading-inset` to align the title with the surrounding content. Adjust `--ds-angled-heading-before` and `--ds-angled-heading-after` for vertical space, and `--ds-angled-heading-bleed` to let the artwork extend behind a following section. The type scales with the component’s width. Open `/designsystem/angled-heading` in the local preview to try different text.
+Use `noWrap` to keep the single-line layout on one line and scale the lettering to fit the available width.
+
+Set `--ds-angled-heading-inset` when the heading needs to align to a narrower content column. Adjust `--ds-angled-heading-before` and `--ds-angled-heading-after` for vertical space, and `--ds-angled-heading-bleed` to let the artwork extend behind a following section. Open `/designsystem/angled-heading` to try the text, line layout, and appearance controls.
 
 ### Footer
 
@@ -235,7 +226,7 @@ Privacy Policy and Terms of service link to `#` until their destinations are ava
 
 ## Hosting and data
 
-The public navigation and page heading copy are defined in `src/site-pages.ts`. Each content page uses the shared site header, PageHeading, and footer. The homepage uses the Brand surface. The Contact and Sign up pages currently contain their page headings and introductions.
+The public navigation and page heading copy are defined in `src/site-pages.ts`. Internal pages use the shared site header, AngledHeading, and footer. The homepage uses the Brand surface. The Contact and Sign up pages currently contain their page headings and introductions.
 
 The Basketball seasons page at `/new-players/basketball-seasons` describes the stages of a junior season. The age-group calculator uses the season dates in `src/season-schedule.ts`. Families can check team fixtures in BasketballConnect.
 

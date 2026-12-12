@@ -15,12 +15,6 @@
     --team-group-grey: var(--ds-color-surface-overlay);
   }
 
-  .teams-landing[data-theme="dark"] .teams-landing__banner,
-  .team-group-page[data-theme="dark"] .team-group-pattern {
-    --ds-angled-heading-context: var(--ds-club-teams-lettering);
-    --ds-angled-heading-accent: var(--ds-white);
-  }
-
   .teams-landing[data-theme="dark"] .teams-landing__group[href]:hover {
     background: var(--ds-color-surface-overlay);
   }

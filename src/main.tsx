@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { PageHeading } from '../packages/design-system/page-heading'
+import { AngledHeading } from '../packages/design-system/angled-heading'
+import { aboutSectionPages } from './about-section'
 import { AgeGroupsPage } from './age-groups-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
 import { ClubInfoIntro } from './club-info-intro'
@@ -9,7 +10,7 @@ import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
 import { NewPlayersGuide, TrainingAndGamesPage, TryoutsPage } from './new-to-basketball'
-import { NewPlayersLayout } from './new-players-layout'
+import { NewPlayersLayout, SectionPageLayout } from './new-players-layout'
 import { RegistrationPage } from './registration-page'
 import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
@@ -47,6 +48,7 @@ function App() {
   const [{ path, search, scrollOnTeamReady }, setLocation] = useState(readLocation)
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
+  const aboutPage = aboutSectionPages.find(item => item.path === path)
   const newPlayersPage = newPlayersSection.find(item => item.path === path)
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
@@ -137,11 +139,31 @@ function App() {
               <NewPlayersLayout path={path} title={title}>
                 <newPlayersPage.Content />
               </NewPlayersLayout>
+            ) : aboutPage ? (
+              <SectionPageLayout path={path} title={aboutPage.heading} navigationLabel="About us pages" sectionLabel="About us section" links={aboutSectionPages}>
+                <section aria-labelledby="about-content-title" className="grid gap-4 sm:gap-6">
+                  <h2 id="about-content-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">{aboutPage.contentTitle}</h2>
+                  <p className="text-body sm:text-lead">{aboutPage.intro}</p>
+                </section>
+              </SectionPageLayout>
             ) : (
-              <PageHeading title={title} eyebrow={page && 'eyebrow' in page ? page.eyebrow : undefined} intro={page && <p>{page.intro}</p>} />
+              <>
+                {page === sitePages.contact ? (
+                  <AngledHeading title="Contact us" noWrap />
+                ) : (
+                  <AngledHeading title={title} trackClassName="text-ds-angled-banner min-[68rem]:text-ds-club-page-title" />
+                )}
+                {page && (
+                  <div className="club-info-content">
+                    <div className="club-info-intro grid gap-4">
+                      <p className="text-body sm:text-lead">{page.intro}</p>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </main>
-          <Footer homeLayout={isHome || Boolean(newPlayersPage) || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
+          <Footer homeLayout={isHome || Boolean(newPlayersPage || aboutPage) || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
         </>
       )}
     </div>

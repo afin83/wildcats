@@ -3,10 +3,10 @@
 @source "./angled-heading.tsx";
 @source "./button.tsx";
 @source "./custom-select.tsx";
+@source "./date-of-birth-picker.tsx";
 @source "./form-controls.tsx";
 @source "./form-field.tsx";
 @source "./modal.tsx";
-@source "./page-heading.tsx";
 @source "./tabs.tsx";
 
 @layer base {
@@ -152,8 +152,10 @@
   --text-ds-club-card-title--line-height: 0.8571;
   --text-ds-angled-heading: clamp(5rem, 25.87cqi, 15.625rem);
   --text-ds-angled-heading--line-height: 0.84;
-  --text-ds-angled-banner: clamp(2.5rem, 15cqi, 6rem);
+  --text-ds-angled-banner: clamp(2.75rem, 20.5cqi, 6rem);
   --text-ds-angled-banner--line-height: 1;
+  --text-ds-angled-banner-two-lines: clamp(3rem, 23cqi, 7.5rem);
+  --text-ds-angled-banner-two-lines--line-height: 1;
   --text-ds-angled-banner-stacked: clamp(3.375rem, 20.5cqi, 8.25rem);
   --text-ds-angled-banner-stacked--line-height: 1;
   --text-ds-angled-banner-wide: clamp(6rem, 13.021cqi, 15.625rem);

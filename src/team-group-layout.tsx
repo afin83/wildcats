@@ -53,6 +53,8 @@ export function TeamGroupLayout({
           title={`U${age}s`}
           accessibleTitle={accessibleTitle}
           backgroundWords={[hallOfFame ? 'Hall of Fame' : 'Wildcats', 'Teams']}
+          appearance={hallOfFame ? 'dark' : 'light'}
+          trackClassName="text-ds-angled-heading"
         />
         <section className="team-group-rosters" aria-labelledby="team-group-season-title">
           <h2 id="team-group-season-title" className="team-group-section-title text-ds-club-section min-[68rem]:text-ds-club-section-wide">{sectionTitle}</h2>

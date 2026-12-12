@@ -12,15 +12,15 @@ export const sitePages = {
     intro: 'A Wildcats singlet and shorts make up the club’s playing uniform. Here’s what to wear on game day and what to bring to training.',
   },
   training: {
-    path: '/new-players/training', label: 'Training', title: 'Wildcats training', eyebrow: 'New players',
+    path: '/new-players/training', label: 'Training', title: 'Wildcats training', searchKeywords: 'New players',
     intro: 'Wildcats teams generally train on weekday afternoons and evenings at Redlands PCYC. Check with your coach for your team’s day and time.',
   },
   locations: {
-    path: '/new-players/locations', label: 'Locations', title: 'Where we train and play', eyebrow: 'Training and game venues',
+    path: '/new-players/locations', label: 'Locations', title: 'Where we train and play', searchKeywords: 'Training and game venues',
     intro: 'Find the venues used for Wildcats training and games, and check where to go before your first session.',
   },
   teams: {
-    path: '/team-information', label: 'Our Teams', title: 'Our Teams', eyebrow: 'Season resources',
+    path: '/team-information', label: 'Our Teams', title: 'Our Teams', searchKeywords: 'Season resources',
     intro: 'Find the season information Wildcats players and families need to prepare for training and game day.',
   },
   hallOfFame: {
@@ -36,7 +36,7 @@ export const sitePages = {
     intro: 'Our coaches help Wildcats players build their basketball skills and learn to play as a team.',
   },
   committee: {
-    path: '/about-us/committee', label: 'Committee', title: 'Meet the Wildcats committee', eyebrow: 'Club volunteers',
+    path: '/about-us/committee', label: 'Committee', title: 'Meet the Wildcats committee', searchKeywords: 'Club volunteers',
     intro: 'Get to know the volunteers who organise the club and support Wildcats players, coaches, and families.',
   },
   support: {
@@ -44,7 +44,7 @@ export const sitePages = {
     intro: 'Support Wildcats basketball by volunteering your time or getting involved as a sponsor.',
   },
   contact: {
-    path: '/contact', label: 'Contact us', title: 'Contact Capalaba Wildcats', eyebrow: 'Club enquiries',
+    path: '/contact', label: 'Contact us', title: 'Contact Capalaba Wildcats', searchKeywords: 'Club enquiries',
     intro: 'Get in touch if you have a question about joining, training, teams, or the club.',
   },
   signUp: {
@@ -54,7 +54,7 @@ export const sitePages = {
 } as const
 
 export const newPlayerPages = {
-  ageGroups: { path: '/new-players/age-groups', label: 'Age groups', title: 'Age groups' },
+  ageGroups: { path: '/new-players/age-groups', label: 'Age groups', title: 'Age Groups' },
   seasons: { path: '/new-players/basketball-seasons', label: 'Basketball seasons', title: 'Seasons' },
   tryOuts: { path: '/new-players/try-outs', label: 'Tryouts', title: 'Tryouts' },
   trainingAndGames: { path: '/new-players/training-and-game-days', label: 'Training & games', title: 'Court Time' },
