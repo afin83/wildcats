@@ -331,6 +331,10 @@
       min-height: 2.75rem;
     }
 
+    .club-header__dropdown-links a:is(:hover, :active, :focus-visible, [aria-current="page"]) {
+      color: var(--ds-color-interaction-primary);
+    }
+
     .club-header .club-header__signup {
       display: inline-flex;
     }
