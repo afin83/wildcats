@@ -161,7 +161,7 @@ export function TrainingAndGamesPage() {
         <GuideQuestion title="When are games played?" answerItems={gameDayItems}
           followUp={<>See the <a href={newPlayerPages.ageGroups.path}>Age Groups page</a> to find your child’s age group and usual game day.</>} />
         <GuideQuestion title="How do I find my game time and court?">
-          Check your team’s fixture in BasketballConnect for the game time, venue and court. Check your team messages for any updates and confirm with your coach when to arrive for warm-up.
+          Check your team’s fixture in <a href={newPlayerPages.basketballConnect.path}>BasketballConnect</a> for the game time, venue and court. Check your team messages for any updates and confirm with your coach when to arrive for warm-up.
         </GuideQuestion>
         <GuideQuestion title="What should I wear on game day?">
           Wear your <a href={sitePages.uniforms.path}>Wildcats playing uniform</a> and basketball shoes, and bring a water bottle.
