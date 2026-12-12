@@ -109,6 +109,20 @@
 
   .ds-dob .ds-modal__actions .ds-button { inline-size: 100%; }
 
+  @media (width < 40rem) {
+    .ds-modal.ds-dob {
+      height: 100dvh;
+      inset-block-start: 0;
+      padding: 0;
+    }
+
+    .ds-dob .ds-modal__panel {
+      block-size: 90%;
+      min-block-size: 0;
+      padding-block-end: var(--ds-dob-keyboard-inset, 0px);
+    }
+  }
+
   @media (width >= 40rem) {
     .ds-dob .ds-modal__panel { --ds-dob-gutter: 2rem; }
 

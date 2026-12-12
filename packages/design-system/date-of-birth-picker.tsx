@@ -56,10 +56,11 @@ export type DateOfBirthPickerProps = FieldFeedbackProps & {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  onSelectionComplete?: () => void
   required?: boolean
 }
 
-export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateFormatter.format(), value, defaultValue = '', onValueChange, required, ...props }: DateOfBirthPickerProps) {
+export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateFormatter.format(), value, defaultValue = '', onValueChange, onSelectionComplete, required, ...props }: DateOfBirthPickerProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const selected = value ?? uncontrolledValue
   const [open, setOpen] = useState(false)
@@ -70,6 +71,7 @@ export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateF
   const yearInput = useRef<HTMLInputElement>(null)
   const activeSegment = useRef<HTMLButtonElement>(null)
   const options = useRef<HTMLDivElement>(null)
+  const selectionCommitted = useRef(false)
   const validation = useNativeValidation()
   const { control, feedback } = useField({ ...props, error: props.error || validation.message })
   const { min, max } = birthDateBounds(today)
@@ -102,13 +104,20 @@ export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateF
     const resize = () => {
       dialog.style.setProperty('--ds-dob-viewport-height', `${viewport.height}px`)
       dialog.style.setProperty('--ds-dob-viewport-top', `${viewport.offsetTop}px`)
+      // Leave the sheet behind the keyboard and keep its controls above it.
+      const coveredHeight = viewport.scale === 1
+        ? Math.max(0, dialog.getBoundingClientRect().bottom - viewport.offsetTop - viewport.height)
+        : 0
+      dialog.style.setProperty('--ds-dob-keyboard-inset', `${coveredHeight}px`)
     }
     resize()
     viewport.addEventListener('resize', resize)
     viewport.addEventListener('scroll', resize)
+    window.addEventListener('resize', resize)
     return () => {
       viewport.removeEventListener('resize', resize)
       viewport.removeEventListener('scroll', resize)
+      window.removeEventListener('resize', resize)
     }
   }, [open])
 
@@ -130,6 +139,7 @@ export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateF
   function save() {
     if (!canCommit) return
     const next = `${draft.year}-${draft.month}-${draft.day}`
+    selectionCommitted.current = true
     setUncontrolledValue(next)
     onValueChange?.(next)
     setOpen(false)
@@ -159,6 +169,11 @@ export function DateOfBirthPicker({ name, label = 'Date of birth', today = dateF
       <FieldFeedback {...feedback} />
 
       <Modal id={dialogId} className="ds-dob" title="Date of birth" open={open} onClose={() => setOpen(false)}
+        onAfterClose={() => {
+          if (!selectionCommitted.current) return
+          selectionCommitted.current = false
+          onSelectionComplete?.()
+        }}
         initialFocusRef={activeSegment} actions={canCommit ? <Button onClick={save}>Done</Button> : undefined}>
         <div className="ds-dob__parts" role="group" aria-label="Date of birth parts">
           {steps.map(part => (

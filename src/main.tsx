@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { aboutSectionPages } from './about-section'
 import { AgeGroupsPage } from './age-groups-page'
+import { BasketballConnectPage } from './basketball-connect-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
 import { ClubInfoIntro } from './club-info-intro'
 import { CostsPage } from './costs-page'
@@ -26,6 +27,7 @@ const newPlayersSection = [
   { ...newPlayerPages.seasons, Content: BasketballSeasonsPage },
   { ...newPlayerPages.tryOuts, Content: TryoutsPage },
   { ...newPlayerPages.trainingAndGames, Content: TrainingAndGamesPage },
+  { ...newPlayerPages.basketballConnect, Content: BasketballConnectPage },
 ]
 const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), group]))
 const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))

@@ -55,7 +55,7 @@ export function CostsPage() {
           </div>
           <p className="text-caption">
             New to Play On? Visit the{' '}
-            <a className="text-interaction-link underline underline-offset-2 hover:text-interaction-link-hover" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">Qld Gov website</a>{' '}
+            <a href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">Qld Gov website</a>{' '}
             for more information.
           </p>
         </section>

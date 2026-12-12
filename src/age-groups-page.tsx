@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { DateOfBirthPicker } from '../packages/design-system/form-controls'
 import calendarDivider from './assets/age-groups/calendar-divider.svg'
 import changeDivider from './assets/age-groups/change-divider.svg'
@@ -118,44 +118,61 @@ function AgeGroupCalendar({ results, today }: { results: ReturnType<typeof ageGr
 export function AgeGroupsPage() {
   const { today, current } = playerInfoSeasons()
   const [birthDate, setBirthDate] = useState('')
+  const pickerField = useRef<HTMLDivElement>(null)
   const eligibility = birthDate ? playerSeasonGroup(birthDate, current) : undefined
   const results = birthDate ? ageGroupSeasons(birthDate, current) : []
   const firstChange = results.find(({ group }) => group !== eligibility?.group)
+
+  function scrollToPicker() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    pickerField.current?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' })
+  }
 
   return (
     <section className="age-groups" aria-labelledby="age-groups-heading">
       <div className="age-groups__intro">
         <h2 id="age-groups-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Find your age group</h2>
-        <p className="text-body sm:text-lead">Enter your child’s date of birth to see which age group they can play in. Basketball Queensland’s rules use their age on 31 December of the year the season ends.</p>
-        <DateOfBirthPicker label="Player’s date of birth" today={today} value={birthDate} onValueChange={setBirthDate} />
-        <div className="age-groups__summary text-body" aria-live="polite" aria-atomic="true">
-          {eligibility?.group ? (
-            <>
-              <p>Current age group: <strong>Under {eligibility.group.age}s</strong></p>
-              <p>Current ball: <strong>{ballLabel(playerBallSize(eligibility.group.age))}</strong></p>
-              {firstChange && <p>Changes age group: {seasonName(firstChange.season)} to Under {firstChange.group.age}s</p>}
-            </>
-          ) : eligibility && (
-            <>
-              <p>{eligibility.message}</p>
-              {firstChange && <p>First eligible season: {seasonName(firstChange.season)} in Under {firstChange.group.age}s</p>}
-            </>
+        <p className="text-body sm:text-lead">Enter your child’s date of birth to see which age group they can play in.</p>
+      </div>
+      <div className="age-groups__lookup" data-result={birthDate ? '' : undefined}>
+        <div className="age-groups__intro">
+          <div ref={pickerField} className="age-groups__picker">
+            <DateOfBirthPicker label="Player’s date of birth" today={today} value={birthDate} onValueChange={setBirthDate}
+              onSelectionComplete={scrollToPicker} />
+          </div>
+          <div className="age-groups__summary" role="status" aria-atomic="true">
+            {eligibility && (
+              <div className="grid gap-1 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4 text-body">
+                {eligibility.group ? (
+                  <>
+                    <p>Current age group: <strong>Under {eligibility.group.age}s</strong></p>
+                    <p>Current ball: <strong>{ballLabel(playerBallSize(eligibility.group.age))}</strong></p>
+                    {firstChange && <p>Changes age group: {seasonName(firstChange.season)} to Under {firstChange.group.age}s</p>}
+                  </>
+                ) : (
+                  <>
+                    <p>{eligibility.message}</p>
+                    {firstChange && <p>First eligible season: {seasonName(firstChange.season)} in Under {firstChange.group.age}s</p>}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+          {birthDate && (
+            <p className="text-caption">
+              If you’re new to the game and you’re worried the age group might not be right for your child, please let us know when you register, or <a href={sitePages.contact.path}>contact us</a> to see how we might be able to help.
+            </p>
           )}
         </div>
-        {birthDate && (
-          <p className="text-caption">
-            If you’re new to the game and you’re worried the age group might not be right for your child, please let us know when you register, or <a href={sitePages.contact.path}>contact us</a> to see how we might be able to help.
-          </p>
+        {results.length > 0 && (
+          <div className="age-groups__results">
+            <div className="age-groups__divider" aria-hidden="true">
+              <img src={calendarDivider} width="741" height="1" alt="" />
+            </div>
+            <AgeGroupCalendar results={results} today={today} />
+          </div>
         )}
       </div>
-      {results.length > 0 && (
-        <div className="age-groups__results">
-          <div className="age-groups__divider" aria-hidden="true">
-            <img src={calendarDivider} width="741" height="1" alt="" />
-          </div>
-          <AgeGroupCalendar results={results} today={today} />
-        </div>
-      )}
     </section>
   )
 }

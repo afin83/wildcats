@@ -2,3 +2,23 @@
 @import "../packages/design-system/tailwind.css";
 
 @source "./";
+
+@layer base {
+  :where(p, blockquote, figcaption, dd, dt, .list-disc li, .list-decimal li) a[href]:not(:where(.ds-button)),
+  button.inline-text-link {
+    color: var(--ds-color-interaction-link);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-underline-offset: 0.25em;
+    transition: color 180ms ease, text-decoration-color 180ms ease;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--ds-color-interaction-link-hover);
+      text-decoration-color: currentColor;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

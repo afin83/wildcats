@@ -6,7 +6,7 @@ import {
   EnvelopeSimpleIcon, Icon, InfoIcon, ListIcon, TShirtIcon, UserCirclePlusIcon, XIcon,
   type IconProps,
 } from '../packages/design-system/icon'
-import { CalendarBlankIcon, CourtBasketballIcon, HouseIcon, MagnifyingGlassIcon, PersonSimpleRunIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CourtBasketballIcon, DeviceMobileCameraIcon, HouseIcon, MagnifyingGlassIcon, PersonSimpleRunIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
 import { aboutSectionPages } from './about-section'
 import { PlayerSearchDialog } from './player-search'
@@ -27,6 +27,7 @@ const menus = {
       { ...newPlayerPages.seasons, icon: CalendarBlankIcon },
       { ...newPlayerPages.tryOuts, icon: PersonSimpleRunIcon },
       { ...newPlayerPages.trainingAndGames, icon: CourtBasketballIcon },
+      { ...newPlayerPages.basketballConnect, icon: DeviceMobileCameraIcon },
     ],
   },
   Teams: {

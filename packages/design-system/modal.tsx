@@ -7,6 +7,7 @@ export type ModalProps = {
   id?: string
   open: boolean
   onClose: () => void
+  onAfterClose?: () => void
   title: string
   className?: string
   initialFocusRef?: RefObject<HTMLElement | null>
@@ -15,7 +16,7 @@ export type ModalProps = {
   actions?: ReactNode
 }
 
-export function Modal({ id, open, onClose, title, className, initialFocusRef, presentation = 'responsive', children, actions }: ModalProps) {
+export function Modal({ id, open, onClose, onAfterClose, title, className, initialFocusRef, presentation = 'responsive', children, actions }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -63,6 +64,7 @@ export function Modal({ id, open, onClose, title, className, initialFocusRef, pr
       className={['ds-modal', className].filter(Boolean).join(' ')}
       data-presentation={presentation}
       aria-labelledby={titleId}
+      onClose={event => { if (event.target === event.currentTarget) onAfterClose?.() }}
       onCancel={event => {
         event.preventDefault()
         if (open) onClose()

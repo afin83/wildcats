@@ -58,4 +58,5 @@ export const newPlayerPages = {
   seasons: { path: '/new-players/basketball-seasons', label: 'Basketball seasons', title: 'Seasons' },
   tryOuts: { path: '/new-players/try-outs', label: 'Tryouts', title: 'Tryouts' },
   trainingAndGames: { path: '/new-players/training-and-game-days', label: 'Training & games', title: 'Court Time' },
+  basketballConnect: { path: '/new-players/basketball-connect', label: 'Basketball Connect', title: 'Basketball Connect' },
 } as const

@@ -1,4 +1,4 @@
-import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CheckIcon, DeviceMobileCameraIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { Button } from '../packages/design-system/button'
@@ -25,6 +25,7 @@ const sectionLinks = [
   { ...newPlayerPages.seasons, icon: seasons },
   { ...newPlayerPages.tryOuts, icon: tryouts },
   { ...newPlayerPages.trainingAndGames, icon: training },
+  { ...newPlayerPages.basketballConnect, icon: DeviceMobileCameraIcon },
 ]
 
 type HeroPhoto = { src: string; alt: string; position?: string }
@@ -45,7 +46,7 @@ const pagePhotos: Partial<Record<string, HeroPhoto>> = {
   [newPlayerPages.tryOuts.path]: {
     src: tryoutsPhoto,
     alt: 'A basketball coach high-fives junior players gathered around him',
-    position: '50% 36%',
+    position: '50% 8%',
   },
   [newPlayerPages.trainingAndGames.path]: {
     src: trainingPhoto,
@@ -56,7 +57,7 @@ const pagePhotos: Partial<Record<string, HeroPhoto>> = {
 
 export function NewPlayersLayout({ path, title, children }: { path: string; title: string; children: ReactNode }) {
   const isTrainingAndGames = path === newPlayerPages.trainingAndGames.path
-  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path
+  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path || path === newPlayerPages.basketballConnect.path
 
   return (
     <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={stackTitleOnMobile ? 'mobile' : undefined}

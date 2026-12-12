@@ -1,22 +1,32 @@
 @layer components {
   .age-groups {
+    --age-groups-intro-gap: 1.5rem;
+    --age-groups-picker-inset: calc(var(--club-header-mobile-bar-height) + 1px + 0.75rem);
     display: grid;
+    gap: var(--age-groups-intro-gap);
+  }
+
+  .age-groups__lookup {
+    display: grid;
+    align-content: start;
     gap: clamp(1.75rem, 3vw, 3.1875rem);
+  }
+
+  .age-groups__lookup[data-result] {
+    min-block-size: calc(100dvh - var(--age-groups-picker-inset));
+  }
+
+  .age-groups__picker {
+    scroll-margin-block-start: var(--age-groups-picker-inset);
   }
 
   .age-groups__intro {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--age-groups-intro-gap);
   }
 
   .age-groups__summary:empty {
-    display: none;
-  }
-
-  .age-groups__summary + p a {
-    color: var(--ds-color-interaction-link);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
+    position: absolute;
   }
 
   .age-groups__results {
@@ -105,14 +115,18 @@
   }
 
   @media (width >= 68rem) {
+    .age-groups {
+      --age-groups-picker-inset: calc(var(--club-header-desktop-bar-height) + 1px + 0.75rem);
+    }
+
     .age-groups__calendar {
       --year-inset: calc(var(--club-header-desktop-bar-height) + 0.75rem);
     }
   }
 
   @media (width < 40rem) {
-    .age-groups__intro {
-      gap: 1rem;
+    .age-groups {
+      --age-groups-intro-gap: 1rem;
     }
 
     .age-groups__card {

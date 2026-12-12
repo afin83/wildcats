@@ -1,29 +1,34 @@
 import { useId, useState, type ReactNode } from 'react'
-import { ButtonLink, TextButtonLink } from '../packages/design-system/button'
+import { ButtonLink } from '../packages/design-system/button'
+import { Icon, InfoIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
 import { newPlayerPages, sitePages } from './site-pages'
-import './new-to-basketball.css'
+import { teamGroups } from './team-groups'
 
-const weeklyActivities = [
-  {
-    title: 'Training',
-    description: 'Each week, teams spend an hour training with their coach, developing skills, building confidence and learning to play together. Discover what happens at training and how players grow throughout the season.',
-  },
-  {
-    title: 'Game day',
-    description: 'Each week, players come together for a 40-minute competitive game, with parents and carers cheering from the sidelines. From pre-game warm-ups to post-game team chats, find out what to expect on game day.',
-  },
-]
+const ageGroupsByGameDay = new Map<string, string[]>()
+for (const { age, gameDay } of teamGroups) {
+  const groups = ageGroupsByGameDay.get(gameDay) ?? []
+  groups.push(`Under ${age}s`)
+  ageGroupsByGameDay.set(gameDay, groups)
+}
+const formatAgeGroups = new Intl.ListFormat('en-AU')
+const gameDayItems = Array.from(ageGroupsByGameDay, ([day, groups]) => `${formatAgeGroups.format(groups)} usually play on ${day}.`)
 
-function GuideQuestion({ title, children }: { title: string; children: ReactNode }) {
+function GuideQuestion({ title, children, answerItems, followUp }: { title: string; children?: ReactNode; answerItems?: readonly string[]; followUp?: ReactNode }) {
   return (
     <section className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 gap-y-2">
       <span className="text-ds-lead font-bold text-interaction-primary" aria-hidden="true">Q.</span>
       <h3 className="text-ds-lead font-bold">{title}</h3>
       <span className="text-ds-lead font-bold text-interaction-primary" aria-hidden="true">A.</span>
-      <p className="new-players-guide__answer text-body">{children}</p>
+      {children && <p className="text-body">{children}</p>}
+      {answerItems && (
+        <ul className="col-start-2 list-disc space-y-1 ps-5 text-body" role="list">
+          {answerItems.map(item => <li key={item}>{item}</li>)}
+        </ul>
+      )}
+      {followUp && <p className="col-start-2 text-body">{followUp}</p>}
     </section>
   )
 }
@@ -39,16 +44,17 @@ export function NewPlayersGuide() {
         <p className="text-body sm:text-lead">
           Anyone can play basketball, whatever your height, ability or experience. If you’d like to give it a go, sign up and we’ll help you find the right team for you.
         </p>
-        <ButtonLink href={sitePages.signUp.path} size="lg">Sign up today</ButtonLink>
+        <ButtonLink href={sitePages.signUp.path} size="lg" className="w-full sm:w-auto">Sign up today</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="getting-started-title">
         <h2 id="getting-started-title" className="font-club-display text-ds-club-section font-bold uppercase">Getting Started</h2>
-        <GuideQuestion title="Where do I start?">
+        <GuideQuestion title="Where do I start?"
+          followUp="The form is an expression of interest. We’ll be in touch about available team places or upcoming tryouts. Team placement depends on availability.">
           The first step is to complete our <a href={sitePages.signUp.path}>Sign up form</a>, this gives us the information we need to get everything underway. Once you’ve filled that out we’ll guide you through the next steps.
         </GuideQuestion>
         <GuideQuestion title="What do you need to play?">
-          You don’t need much to play basketball. To start you need a basketball (make sure to get the <button type="button" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>right size ball</button>) and a comfy pair of sneakers or basketball shoes. If you’re trying out this is all you need, once you make a team you’ll need to get a club uniform and training jersey.
+          You don’t need much to play basketball. To start you need a basketball (make sure to get the <button type="button" className="inline-text-link cursor-pointer" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>right size ball</button>) and a comfy pair of sneakers or basketball shoes. If you’re trying out this is all you need. Once you make a team you’ll need to get a club uniform and training jersey.
         </GuideQuestion>
         <GuideQuestion title="How much time and money?">
           Allow about two hours a week, with an hour for training and about an hour for game day. Training times are set at the start of the season. Games run for 40 minutes but can take up to an hour, and are on the same day each week. Our <a href={sitePages.costs.path}>costs guide</a> explains what to budget for.
@@ -57,14 +63,17 @@ export function NewPlayersGuide() {
           Once you complete the <a href={sitePages.signUp.path}>Sign up form</a>, depending where we are in the season, we’ll either see if there are spots on existing teams that’ll get you playing straight away (we’ll ask you to attend a training session first) or we’ll register you for tryouts.
         </GuideQuestion>
         <GuideQuestion title="How do tryouts work?">
-          Before every season we hold tryouts for each age group, they run for an hour where we get players to run some drills and quick games. Our team of coaches are watching to see how everyone plays, evaluating skill level and team fits. We then take this away and put together our teams for the upcoming season.
+          Before every season we hold tryouts for each age group, they run for an hour where we get players to run some drills and quick games. Our team of coaches are watching to see how everyone plays, evaluating skill level and team fits. We then take this away and put together our teams for the upcoming season. Visit the <a href={newPlayerPages.tryOuts.path}>Tryouts page</a> for more information.
         </GuideQuestion>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="on-a-team-title">
         <h2 id="on-a-team-title" className="font-club-display text-ds-club-section font-bold uppercase">I’m on a team, now what?</h2>
-        <GuideQuestion title="Registration and fees">
+        <GuideQuestion title="What are the registration and fee costs?">
           We found you a spot on an existing team or you made a team from tryouts. We’ll send you an email with all the instructions, you’ll need to register with Basketball Queensland
+        </GuideQuestion>
+        <GuideQuestion title="How do I stay up to date when the season is underway?">
+          Use <a href={newPlayerPages.basketballConnect.path}>Basketball Connect</a> to check game times, courts, results and the ladder. For team chats, training updates and messages from your coach, join your team’s Facebook group. Check <a href={sitePages.teams.path}>your team’s page</a> for the group link or ask your coach or team manager.
         </GuideQuestion>
       </section>
       <Modal id={calculatorId} className="player-info-dialog" open={calculatorOpen} onClose={() => setCalculatorOpen(false)} title="Age group calculator">
@@ -83,7 +92,11 @@ export function TryoutsPage() {
       <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
         <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
         <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
-        <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
+        <div role="note" className="flex w-full items-start gap-3 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4">
+          <Icon icon={InfoIcon} size={24} className="shrink-0 text-interaction-primary" />
+          <p className="text-body">We’ll do our best to find the right team for your child. We can’t guarantee a spot because places depend on player numbers.</p>
+        </div>
+        <ButtonLink href={sitePages.signUp.path} size="lg" className="w-full sm:w-auto">Register your interest</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-6" aria-labelledby="tryouts-heading">
@@ -95,7 +108,7 @@ export function TryoutsPage() {
         </div>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">What to bring</h3>
-          <p className="text-body">Bring a basketball (try to bring the <a href={newPlayerPages.ageGroups.path} className="text-interaction-link underline underline-offset-2 hover:text-interaction-link-hover">right size ball</a> for your child’s age group, but it’s okay if you can’t), a water bottle and comfortable shoes you can play in.</p>
+          <p className="text-body">Bring a basketball (try to bring the <a href={newPlayerPages.ageGroups.path}>right size ball</a> for your child’s age group, but it’s okay if you can’t), a water bottle and comfortable shoes you can play in.</p>
           <p className="text-body">Wear comfortable sports clothes you can move freely in. If you already play for the Wildcats, wear your club uniform.</p>
         </div>
         <div className="grid gap-2">
@@ -123,16 +136,43 @@ export function TryoutsPage() {
 
 export function TrainingAndGamesPage() {
   return (
-    <section className="grid justify-items-start gap-6" aria-labelledby="training-and-games-heading">
-      <h2 id="training-and-games-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Training and game day</h2>
-      {weeklyActivities.map(({ title, description }) => (
-        <section key={title} className="grid gap-2">
-          <h3 className="text-ds-club-intro font-bold">{title}</h3>
-          <p className="text-body">{description}</p>
-        </section>
-      ))}
-      <TextButtonLink href={sitePages.locations.path}>Where we train and play</TextButtonLink>
-      <TextButtonLink href={sitePages.teams.path}>Find your team’s training and game details</TextButtonLink>
-    </section>
+    <>
+      <section className="grid justify-items-start gap-6" aria-labelledby="training-and-games-heading">
+        <h2 id="training-and-games-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Training and game day</h2>
+        <p className="text-body sm:text-lead">Most weeks, Wildcats juniors have one training session and one game. Here’s how to find your team’s schedule, what to pack and what to expect on court.</p>
+        <ButtonLink href={sitePages.teams.path} size="lg" className="w-full sm:w-auto">Find your team</ButtonLink>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-14" aria-labelledby="training-questions-heading">
+        <h2 id="training-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Training</h2>
+        <GuideQuestion title="When and where does my team train?">
+          Training runs on weekday afternoons. Sessions start between 4pm and 6:30pm and run for an hour. Most teams train at PCYC Redlands on Degen Road, with some sessions at Capalaba State College. See <a href={sitePages.locations.path}>where we train and play</a> for venue details. We share training times and locations when we announce teams. You can also <a href={sitePages.teams.path}>view the current teams</a>.
+        </GuideQuestion>
+        <GuideQuestion title="What happens at training?">
+          Your coach will take the team through drills and practice games to build skills and help players learn how to play together.
+        </GuideQuestion>
+        <GuideQuestion title="What should I bring to training?">
+          Bring a water bottle, shoes you can play in and a basketball. Check <a href={newPlayerPages.ageGroups.path}>Age Groups</a> for the right ball size. Wear your Wildcats training jersey and comfortable sports shorts.
+        </GuideQuestion>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-14" aria-labelledby="game-questions-heading">
+        <h2 id="game-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Games</h2>
+        <GuideQuestion title="When are games played?" answerItems={gameDayItems}
+          followUp={<>See the <a href={newPlayerPages.ageGroups.path}>Age Groups page</a> to find your child’s age group and usual game day.</>} />
+        <GuideQuestion title="How do I find my game time and court?">
+          Check your team’s fixture in BasketballConnect for the game time, venue and court. Check your team messages for any updates and confirm with your coach when to arrive for warm-up.
+        </GuideQuestion>
+        <GuideQuestion title="What should I wear on game day?">
+          Wear your <a href={sitePages.uniforms.path}>Wildcats playing uniform</a> and basketball shoes, and bring a water bottle.
+        </GuideQuestion>
+        <GuideQuestion title="How long should we allow for a game?">
+          Games run for 40 minutes. Allow about an hour at the venue for the warm-up, the game and a quick team chat afterwards.
+        </GuideQuestion>
+        <GuideQuestion title="How can parents help with scoring?">
+          Parents and carers are encouraged to take a turn at the scorebench. You can run the scoreboard or enter scores in the <a href={newPlayerPages.basketballConnect.path}>Basketball Connect app</a>. Ask your team manager if you’d like to help or aren’t sure where to start. Local basketball relies on volunteers, and taking a turn helps keep games running week after week.
+        </GuideQuestion>
+      </section>
+    </>
   )
 }

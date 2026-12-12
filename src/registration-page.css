@@ -77,16 +77,6 @@
   margin-block-start: 1.5rem;
 }
 
-.registration-intro a {
-  color: var(--ds-color-interaction-link);
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-
-.registration-intro a:hover {
-  color: var(--ds-color-interaction-link-hover);
-}
-
 .registration-intro + .registration-actions,
 .registration-form > .registration-actions {
   margin-block-start: 2rem;

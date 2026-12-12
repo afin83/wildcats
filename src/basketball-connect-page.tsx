@@ -1,0 +1,33 @@
+import { AppleLogoIcon, GooglePlayLogoIcon } from '@phosphor-icons/react'
+import { ButtonLink } from '../packages/design-system/button'
+import appIcon from './assets/new-players/basketball-connect-icon.png'
+import contentDivider from './assets/new-players/content-divider.svg'
+
+export function BasketballConnectPage() {
+  return (
+    <>
+      <section className="grid gap-6" aria-labelledby="basketball-connect-heading">
+        <div className="flex items-center gap-4">
+          <img src={appIcon} width="88" height="88" alt="BasketballConnect app icon" className="shrink-0 rounded-2xl border border-border-subtle" />
+          <h2 id="basketball-connect-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Get the app</h2>
+        </div>
+        <p className="text-body sm:text-lead">BasketballConnect is the app every Wildcats family needs once the season is underway. Download it and follow your team so you can check the latest fixture before you leave for a game.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ButtonLink href="https://apps.apple.com/au/app/basketballconnect/id1546570930" startIcon={AppleLogoIcon}>App store</ButtonLink>
+          <ButtonLink href="https://play.google.com/store/apps/details?id=com.wsa.basketball" startIcon={GooglePlayLogoIcon}>Play store</ButtonLink>
+        </div>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <section className="grid gap-6" aria-labelledby="basketball-connect-features">
+        <h2 id="basketball-connect-features" className="font-club-display text-ds-club-section font-bold uppercase">What you can do in the app</h2>
+        <ul className="list-disc space-y-3 ps-5 text-body">
+          <li><strong>Check fixtures.</strong> Find your next game’s date, time, venue and court.</li>
+          <li><strong>Follow scores and results.</strong> Keep up with live scores and check the final result.</li>
+          <li><strong>See the ladder.</strong> Check where your team sits in its division.</li>
+          <li><strong>Get game updates.</strong> Turn on notifications to hear about changes such as moved or cancelled games.</li>
+        </ul>
+        <p className="text-body">To keep your team’s fixtures handy, open <strong>Draws</strong> and use <strong>Add Team</strong> to add it to your watchlist.</p>
+      </section>
+    </>
+  )
+}
