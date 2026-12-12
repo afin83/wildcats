@@ -1,6 +1,6 @@
 import { CaretDownIcon, CheckIcon, DeviceMobileCameraIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { AngledHeading } from '../packages/design-system/angled-heading'
+import { AngledHeading, type AngledHeadingProps } from '../packages/design-system/angled-heading'
 import { Button } from '../packages/design-system/button'
 import { Icon, type IconProps } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
@@ -57,10 +57,11 @@ const pagePhotos: Partial<Record<string, HeroPhoto>> = {
 
 export function NewPlayersLayout({ path, title, children }: { path: string; title: string; children: ReactNode }) {
   const isTrainingAndGames = path === newPlayerPages.trainingAndGames.path
-  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path || path === newPlayerPages.basketballConnect.path
+  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path
+  const twoLines = path === newPlayerPages.basketballConnect.path || (stackTitleOnMobile ? 'mobile' : undefined)
 
   return (
-    <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={stackTitleOnMobile ? 'mobile' : undefined}
+    <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={twoLines}
       photo={pagePhotos[path] ?? teamHuddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}>
       {children}
     </SectionPageLayout>
@@ -70,7 +71,7 @@ export function NewPlayersLayout({ path, title, children }: { path: string; titl
 export function SectionPageLayout({ path, title, twoLines, photo, navigationLabel, sectionLabel, links, children }: {
   path: string
   title: string
-  twoLines?: 'mobile'
+  twoLines?: AngledHeadingProps['twoLines']
   photo?: HeroPhoto
   navigationLabel: string
   sectionLabel: string
