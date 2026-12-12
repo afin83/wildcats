@@ -80,6 +80,12 @@ export function NewPlayersGuide() {
 export function TryoutsPage() {
   return (
     <>
+      <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
+        <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
+        <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
+        <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-6" aria-labelledby="tryouts-heading">
         <h2 id="tryouts-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">What to expect at tryouts</h2>
         <p className="text-body sm:text-lead">Tryouts help our coaches find a team where each player can build confidence and develop their game. New and experienced players are welcome.</p>
@@ -100,12 +106,6 @@ export function TryoutsPage() {
           <h3 className="text-ds-lead font-bold">After tryouts</h3>
           <p className="text-body">Coaches use what they’ve seen to put teams together for the season. If we can offer you a place, we’ll get in touch with the next steps for joining your team.</p>
         </div>
-      </section>
-      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
-      <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
-        <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
-        <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
-        <ButtonLink href={sitePages.signUp.path} size="lg">Register your interest</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="tryouts-questions-heading">
