@@ -14,22 +14,24 @@ import ageGroups from './assets/new-players/nav-age-groups.svg'
 import seasons from './assets/new-players/nav-seasons.svg'
 import tryouts from './assets/new-players/nav-tryouts.svg'
 import training from './assets/new-players/nav-training.svg'
+import paginationArrow from './assets/new-players/pagination-arrow.svg'
 import { newPlayerPages, sitePages } from './site-pages'
 import '../packages/design-system/form-controls.css'
 import './mobile-page-navigation.css'
 import './new-players-layout.css'
 
 const sectionLinks = [
-  { ...sitePages.newToBasketball, label: 'New players', icon: basketball },
-  { ...newPlayerPages.ageGroups, icon: ageGroups },
-  { ...newPlayerPages.seasons, icon: seasons },
-  { ...newPlayerPages.tryOuts, icon: tryouts },
-  { ...newPlayerPages.trainingAndGames, icon: training },
-  { ...newPlayerPages.basketballConnect, icon: DeviceMobileCameraIcon },
+  { ...sitePages.newToBasketball, label: 'New players', icon: basketball, description: 'All the information you need to get started' },
+  { ...newPlayerPages.ageGroups, icon: ageGroups, description: 'Find your age group, ball size, game days and more' },
+  { ...newPlayerPages.seasons, icon: seasons, description: 'Find out how the basketball seasons run' },
+  { ...newPlayerPages.tryOuts, icon: tryouts, description: 'Find out when tryouts are on and what to expect' },
+  { ...newPlayerPages.trainingAndGames, icon: training, description: 'See how training and game days work' },
+  { ...newPlayerPages.basketballConnect, icon: DeviceMobileCameraIcon, description: 'Find fixtures, results and team information in the app' },
 ]
 
 type HeroPhoto = { src: string; alt: string; position?: string }
 type SectionLink = { path: string; label: string; icon: string | IconProps['icon'] }
+type PageLink = Pick<SectionLink, 'path' | 'label'> & { description: string }
 
 const teamHuddle: HeroPhoto = { src: teamPhoto, alt: 'Junior basketball players in a team huddle on court' }
 const pagePhotos: Partial<Record<string, HeroPhoto>> = {
@@ -55,20 +57,57 @@ const pagePhotos: Partial<Record<string, HeroPhoto>> = {
   },
 }
 
-export function NewPlayersLayout({ path, title, children }: { path: string; title: string; children: ReactNode }) {
+function SectionPageLink({ page, direction }: { page: PageLink; direction: 'prev' | 'next' }) {
+  return (
+    <a className="section-page-links__link" href={page.path} rel={direction}>
+      <img className="section-page-links__arrow" src={paginationArrow} width={32} height={32} alt="" />
+      <span className="section-page-links__copy">
+        <span className="text-ds-small min-[48rem]:text-ds-body font-bold">
+          <span className="sr-only">{direction === 'prev' ? 'Previous: ' : 'Next: '}</span>{page.label}
+        </span>
+        <span className="hidden text-caption min-[48rem]:block">{page.description}</span>
+      </span>
+    </a>
+  )
+}
+
+function SectionPageLinks({ previous, next }: { previous?: PageLink; next?: PageLink }) {
+  if (!previous && !next) return null
+
+  return (
+    <nav className="section-page-links" aria-label="Previous and next pages">
+      {previous && <SectionPageLink page={previous} direction="prev" />}
+      {previous && next && (
+        <span className="section-page-links__divider" aria-hidden="true" />
+      )}
+      {next && <SectionPageLink page={next} direction="next" />}
+    </nav>
+  )
+}
+
+export function NewPlayersLayout({ path, title, showPageLinks, children }: {
+  path: string
+  title: string
+  showPageLinks?: boolean
+  children: ReactNode
+}) {
   const isTrainingAndGames = path === newPlayerPages.trainingAndGames.path
   const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path
   const twoLines = path === newPlayerPages.basketballConnect.path || (stackTitleOnMobile ? 'mobile' : undefined)
+  const pageIndex = sectionLinks.findIndex(link => link.path === path)
 
   return (
     <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={twoLines}
-      photo={pagePhotos[path] ?? teamHuddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}>
+      photo={pagePhotos[path] ?? teamHuddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}
+      bottomNavigation={showPageLinks && pageIndex >= 0
+        ? <SectionPageLinks previous={sectionLinks[pageIndex - 1]} next={sectionLinks[pageIndex + 1]} />
+        : undefined}>
       {children}
     </SectionPageLayout>
   )
 }
 
-export function SectionPageLayout({ path, title, twoLines, photo, navigationLabel, sectionLabel, links, children }: {
+export function SectionPageLayout({ path, title, twoLines, photo, navigationLabel, sectionLabel, links, bottomNavigation, children }: {
   path: string
   title: string
   twoLines?: AngledHeadingProps['twoLines']
@@ -76,6 +115,7 @@ export function SectionPageLayout({ path, title, twoLines, photo, navigationLabe
   navigationLabel: string
   sectionLabel: string
   links: readonly SectionLink[]
+  bottomNavigation?: ReactNode
   children: ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -148,6 +188,7 @@ export function SectionPageLayout({ path, title, twoLines, photo, navigationLabe
         </nav>
         <div className="new-players-layout__content">{children}</div>
       </div>
+      {bottomNavigation}
     </div>
   )
 }

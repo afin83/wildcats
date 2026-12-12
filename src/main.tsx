@@ -138,7 +138,7 @@ function App() {
                 </div>
               </>
             ) : newPlayersPage ? (
-              <NewPlayersLayout path={path} title={title}>
+              <NewPlayersLayout path={path} title={title} showPageLinks>
                 <newPlayersPage.Content />
               </NewPlayersLayout>
             ) : aboutPage ? (
