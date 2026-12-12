@@ -54,7 +54,7 @@ export function NewPlayersGuide() {
           The first step is to complete our <a href={sitePages.signUp.path}>Sign up form</a>, this gives us the information we need to get everything underway. Once you’ve filled that out we’ll guide you through the next steps.
         </GuideQuestion>
         <GuideQuestion title="What do you need to play?">
-          You don’t need much to play basketball. To start you need a basketball (make sure to get the <button type="button" className="inline-text-link cursor-pointer" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>right size ball</button>) and a comfy pair of sneakers or basketball shoes. If you’re trying out this is all you need. Once you make a team you’ll need to get a club uniform and training jersey.
+          You don’t need much to play basketball. All you need to get started is a basketball and a comfy pair of sneakers or basketball shoes. If you’re choosing a ball, check the <button type="button" className="inline-text-link cursor-pointer" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>recommended size for your age group</button>. If you already have one, that’ll do just fine. Once you make a team, you’ll need a club uniform and training jersey.
         </GuideQuestion>
         <GuideQuestion title="How much time and money?">
           Allow about two hours a week, with an hour for training and about an hour for game day. Training times are set at the start of the season. Games run for 40 minutes but can take up to an hour, and are on the same day each week. Our <a href={sitePages.costs.path}>costs guide</a> explains what to budget for.
@@ -64,13 +64,6 @@ export function NewPlayersGuide() {
         </GuideQuestion>
         <GuideQuestion title="How do tryouts work?">
           Before every season we hold tryouts for each age group, they run for an hour where we get players to run some drills and quick games. Our team of coaches are watching to see how everyone plays, evaluating skill level and team fits. We then take this away and put together our teams for the upcoming season. Visit the <a href={newPlayerPages.tryOuts.path}>Tryouts page</a> for more information.
-        </GuideQuestion>
-      </section>
-      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
-      <section className="grid gap-14" aria-labelledby="on-a-team-title">
-        <h2 id="on-a-team-title" className="font-club-display text-ds-club-section font-bold uppercase">I’m on a team, now what?</h2>
-        <GuideQuestion title="What are the registration and fee costs?">
-          We found you a spot on an existing team or you made a team from tryouts. We’ll send you an email with all the instructions, you’ll need to register with Basketball Queensland
         </GuideQuestion>
         <GuideQuestion title="How do I stay up to date when the season is underway?">
           Use <a href={newPlayerPages.basketballConnect.path}>Basketball Connect</a> to check game times, courts, results and the ladder. For team chats, training updates and messages from your coach, join your team’s Facebook group. Check <a href={sitePages.teams.path}>your team’s page</a> for the group link or ask your coach or team manager.
@@ -148,11 +141,11 @@ export function TrainingAndGamesPage() {
         <GuideQuestion title="When and where does my team train?">
           Training runs on weekday afternoons. Sessions start between 4pm and 6:30pm and run for an hour. Most teams train at PCYC Redlands on Degen Road, with some sessions at Capalaba State College. See <a href={sitePages.locations.path}>where we train and play</a> for venue details. We share training times and locations when we announce teams. You can also <a href={sitePages.teams.path}>view the current teams</a>.
         </GuideQuestion>
-        <GuideQuestion title="What happens at training?">
-          Your coach will take the team through drills and practice games to build skills and help players learn how to play together.
+        <GuideQuestion title="Do parents need to attend training?">
+          It’s up to you and your child. For U10s to U14s, it’s common for parents to stay and watch. From U16s onwards, many families drop their child off and come back at the end. Some players head straight to training on their own after school, using school buses that stop a short walk from the PCYC. You’re welcome to stay and watch at any age.
         </GuideQuestion>
         <GuideQuestion title="What should I bring to training?">
-          Bring a water bottle, shoes you can play in and a basketball. Check <a href={newPlayerPages.ageGroups.path}>Age Groups</a> for the right ball size. Wear your Wildcats training jersey and comfortable sports shorts.
+          For training, you’ll need a water bottle, a basketball and shoes you can run and play in. You can find the recommended ball size on the <a href={newPlayerPages.ageGroups.path}>Age Groups page</a>. Wear your Wildcats training jersey if you’d like, or come in comfy clothes you can move in. It’s common to see players training in their school sports uniform.
         </GuideQuestion>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
@@ -163,13 +156,16 @@ export function TrainingAndGamesPage() {
         <GuideQuestion title="How do I find my game time and court?">
           Check your team’s fixture in <a href={newPlayerPages.basketballConnect.path}>BasketballConnect</a> for the game time, venue and court. Check your team messages for any updates. Try to arrive 15 minutes before the game starts so you have time to warm up.
         </GuideQuestion>
+        <GuideQuestion title="What if I can’t make training or a game?">
+          Can’t make it? No worries. Just let us know in your team’s Facebook group as soon as you can. A heads-up is especially helpful on game day, so we have time to find a fill-in if needed and your team can still play.
+        </GuideQuestion>
         <GuideQuestion title="What should I wear on game day?">
           Wear your <a href={sitePages.uniforms.path}>Wildcats playing uniform</a> and basketball shoes, and bring a water bottle.
         </GuideQuestion>
         <GuideQuestion title="How long should we allow for a game?">
           Games run for 40 minutes. Allow about an hour at the venue for the warm-up, the game and a quick team chat afterwards.
         </GuideQuestion>
-        <GuideQuestion title="How can parents help with scoring?">
+        <GuideQuestion title="Will I be asked to help with scoring?">
           Parents and carers are encouraged to take a turn at the scorebench. You can run the scoreboard or enter scores in the <a href={newPlayerPages.basketballConnect.path}>Basketball Connect app</a>. Ask your team manager if you’d like to help or aren’t sure where to start. Local basketball relies on volunteers, and taking a turn helps keep games running week after week.
         </GuideQuestion>
       </section>
