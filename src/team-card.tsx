@@ -90,13 +90,15 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo
             ))}
           </div>
         </header>
-        <ul className="team-card__players" role="list" aria-label="Players">
-          {team.players.map((player, index) => (
-            <li key={`${index}-${player}`} className="team-card__player text-ds-body font-bold">
-              {player}
-            </li>
-          ))}
-        </ul>
+        {team.players.length > 0 && (
+          <ul className="team-card__players" role="list" aria-label="Players">
+            {team.players.map((player, index) => (
+              <li key={`${index}-${player}`} className="team-card__player text-ds-body font-bold">
+                {player}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {showFacebook && <footer className="team-card__facebook">
         {team.facebookHref ? (

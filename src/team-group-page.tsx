@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { sitePages } from './site-pages'
 import { TeamCard } from './team-card'
-import { getTeams, getTeamSeasons } from './team-data'
+import { DirectoryRateLimitError, getTeams, getTeamSeasons } from './team-data'
 import { TeamDivisionFilters, TeamGroupLayout } from './team-group-layout'
 import { TeamGroupNavigation } from './team-group-navigation'
 import { getTeamDivisions, type DivisionFilter, type Team, type TeamGroup, type TeamSeason } from './team-groups'
@@ -14,9 +14,8 @@ type TeamGroupPageProps = {
 
 const seasonAliases: Record<string, string> = { summer: 'summer-2026-27', winter: 'winter-2027' }
 let cachedSeasons: TeamSeason[] | undefined
-const cachedRosters = new Map<string, Team[]>()
 
-type LoadedRoster = { age: number; season: TeamSeason; teams: Team[] | null }
+type LoadedRoster = { age: number; season: TeamSeason; teams: Team[] | null; error?: string }
 
 function TeamDirectory({ age, teams, division }: { age: number; teams: Team[]; division: DivisionFilter }) {
   const visibleTeams = teams.filter(team => division === 'All' || team.division === division)
@@ -52,11 +51,7 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
   const { age } = group
   const requestedSeason = seasonId && (seasonAliases[seasonId] ?? seasonId)
   const season = seasons?.find(item => item.id === requestedSeason) ?? seasons?.find(item => item.isCurrent) ?? seasons?.[0]
-  const [roster, setRoster] = useState<LoadedRoster | undefined>(() => {
-    if (!season) return undefined
-    const teams = cachedRosters.get(`${age}-${season.id}`)
-    return teams && { age, season, teams }
-  })
+  const [roster, setRoster] = useState<LoadedRoster>()
   const [divisionSelection, setDivisionSelection] = useState<{ roster: LoadedRoster; division: DivisionFilter }>()
   const division = divisionSelection && divisionSelection.roster === roster ? divisionSelection.division : 'All'
   const availableDivisions = getTeamDivisions(roster?.teams ?? [])
@@ -82,21 +77,17 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
 
   useEffect(() => {
     if (!season) return
-    const key = `${age}-${season.id}`
-    const cached = cachedRosters.get(key)
-    if (cached) {
-      setRoster({ age, season, teams: cached })
-      return
-    }
-
     const controller = new AbortController()
     getTeams(age, season.id, controller.signal).then(
       teams => {
         if (controller.signal.aborted) return
-        cachedRosters.set(key, teams)
         setRoster({ age, season, teams })
       },
-      () => { if (!controller.signal.aborted) setRoster({ age, season, teams: null }) },
+      error => {
+        if (!controller.signal.aborted) setRoster({
+          age, season, teams: null, error: error instanceof DirectoryRateLimitError ? error.message : undefined,
+        })
+      },
     )
     return () => controller.abort()
   }, [age, season])
@@ -121,7 +112,7 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
         {roster ? (
           <div className="team-roster-content" key={`${roster.age}-${roster.season.id}`}>
             {roster.teams ? <TeamDirectory age={roster.age} teams={roster.teams} division={division} /> : (
-              <p className="text-body" role="alert">Teams could not be loaded. Try refreshing the page.</p>
+              <p className="text-body" role="alert">{roster.error ?? 'Teams could not be loaded. Try refreshing the page.'}</p>
             )}
           </div>
         ) : loading ? <TeamRosterPlaceholder /> : (

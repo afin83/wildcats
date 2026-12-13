@@ -4,15 +4,23 @@ import type { Team, TeamDivision, TeamMedal, TeamOutcome, TeamSeason } from './t
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
+export class DirectoryRateLimitError extends Error {
+  constructor() {
+    super('Too many directory requests. Please wait a minute and try again.')
+  }
+}
+
 async function readDirectory<Result>(path: string, signal: AbortSignal, body?: object): Promise<Result> {
   if (!projectUrl || !publishableKey) throw new Error('Supabase is not configured')
 
   const response = await fetch(`${projectUrl}/rest/v1/${path}`, {
+    cache: 'no-store',
     method: body ? 'POST' : 'GET',
     headers: { apikey: publishableKey, ...(body && { 'Content-Type': 'application/json' }) },
     body: body && JSON.stringify(body),
     signal,
   })
+  if (response.status === 429) throw new DirectoryRateLimitError()
   if (!response.ok) throw new Error(`Team directory request failed (${response.status})`)
   return response.json()
 }
@@ -60,8 +68,9 @@ function directoryTeam(row: TeamRow): Team {
 }
 
 export async function getTeams(age: number, season: string, signal: AbortSignal): Promise<Team[]> {
-  const params = new URLSearchParams({ season_id: `eq.${season}`, age_group: `eq.${age}`, order: 'display_order,name,id' })
-  const rows = await readDirectory<TeamRow[]>(`wildcats_team_directory?${params}`, signal)
+  const rows = await readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, {
+    requested_season: season, requested_age: age,
+  })
   return rows.map(directoryTeam)
 }
 
@@ -69,8 +78,9 @@ export type TeamPhoto = { url: string; alt: string }
 export type MedalTeam = Team & { age: number; outcome: TeamMedal; photo?: TeamPhoto }
 
 export async function getMedalTeams(season: string, signal: AbortSignal): Promise<MedalTeam[]> {
-  const params = new URLSearchParams({ season_id: `eq.${season}`, outcome: 'in.(gold,silver,bronze)', order: 'age_group,display_order,name,id' })
-  const rows = await readDirectory<TeamRow[]>(`wildcats_team_directory?${params}`, signal)
+  const rows = await readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, {
+    requested_season: season, requested_age: null,
+  })
   return rows.flatMap(row => {
     const outcome = row.outcome
     if (outcome !== 'gold' && outcome !== 'silver' && outcome !== 'bronze') return []

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { sitePages } from './site-pages'
 import { TeamCard } from './team-card'
-import { getMedalTeams, getTeamSeasons, type MedalTeam } from './team-data'
+import { DirectoryRateLimitError, getMedalTeams, getTeamSeasons, type MedalTeam } from './team-data'
 import { TeamDivisionFilters, TeamGroupLayout } from './team-group-layout'
 import { TeamGroupNavigation } from './team-group-navigation'
 import { getTeamDivisions, hallOfFamePath, type DivisionFilter, type TeamSeason } from './team-groups'
@@ -18,7 +18,7 @@ const medalOrder = { gold: 0, silver: 1, bronze: 2 }
 
 export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePageProps) {
   const [seasons, setSeasons] = useState<TeamSeason[] | null>()
-  const [results, setResults] = useState<{ season: string; teams: MedalTeam[] | null }>()
+  const [results, setResults] = useState<{ season: string; teams: MedalTeam[] | null; error?: string }>()
   const [divisionSelection, setDivisionSelection] = useState<{ age: number; season: string; division: DivisionFilter }>()
   const season = seasons?.find(item => item.id === seasonId) ?? seasons?.[0]
   const selectedSeason = season?.id
@@ -47,12 +47,16 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
     const controller = new AbortController()
     getMedalTeams(selectedSeason, controller.signal).then(
       teams => { if (!controller.signal.aborted) setResults({ season: selectedSeason, teams }) },
-      () => { if (!controller.signal.aborted) setResults({ season: selectedSeason, teams: null }) },
+      error => {
+        if (!controller.signal.aborted) setResults({
+          season: selectedSeason, teams: null, error: error instanceof DirectoryRateLimitError ? error.message : undefined,
+        })
+      },
     )
     return () => controller.abort()
   }, [selectedSeason])
 
-  const medalError = <p className="text-body" role="alert">Medal results could not be loaded. Try another season or refresh the page.</p>
+  const medalError = <p className="text-body" role="alert">{results?.error ?? 'Medal results could not be loaded. Try another season or refresh the page.'}</p>
   let content: ReactNode
   if (seasons === null) {
     content = <p className="text-body" role="alert">Seasons could not be loaded. Try refreshing the page.</p>
