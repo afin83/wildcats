@@ -267,7 +267,7 @@ function HomeHero() {
           We're a local Redlands basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
         </p>
         <div className="home-hero__actions">
-          <a className="home-voucher" href="https://www.qld.gov.au/recreation/sports/funding/playon/apply">
+          <a className="home-voucher" href={sitePages.costs.path}>
             <span className="text-ds-club-voucher font-medium uppercase">We accept</span>
             <img src={playOnMobile} width="111" height="31" alt="Play On! Sports Vouchers" />
           </a>
