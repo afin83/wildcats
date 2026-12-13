@@ -53,7 +53,7 @@ function UniformProduct({ product }: { product: typeof uniformProducts[number] }
       </div>
       <div className="flex grow flex-col text-small">
         {secondHand ? (
-          <p>Second hand uniforms available (Limited sizes and stock available).</p>
+          <p>Second hand uniforms available (Limited sizes and stock).</p>
         ) : (
           <>
             <h3>{uniformLabel(product)}</h3>
