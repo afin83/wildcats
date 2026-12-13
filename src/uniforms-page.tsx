@@ -6,6 +6,11 @@ import front from './assets/uniform-front.png'
 import one from './assets/uniform-one.svg'
 import recycle from './assets/uniform-recycle.svg'
 import shorts from './assets/uniform-shorts.png'
+import homeScreen from './assets/uniform-step-1.png'
+import moreScreen from './assets/uniform-step-2.png'
+import shopScreen from './assets/uniform-step-3.png'
+import clubSearchScreen from './assets/uniform-step-4.png'
+import wildcatsShopScreen from './assets/uniform-step-5.png'
 import trainingBack from './assets/uniform-training-back.png'
 import trainingFront from './assets/uniform-training-front.png'
 import two from './assets/uniform-two.svg'
@@ -15,17 +20,18 @@ import { WildcatsBanner } from './teams-landing-page'
 import './uniforms-page.css'
 
 const products = [
-  { name: 'Wildcats reversible playing singlet', price: '$50.00', type: 'singlet', front, back },
-  { name: 'Wildcats playing shorts', price: '$40.00', type: 'shorts' },
-  { name: 'Wildcats reversible training singlet', price: '$40.00', type: 'singlet', front: trainingFront, back: trainingBack },
+  { name: 'Wildcats playing singlet', required: true, price: '$50.00', type: 'singlet', front, back },
+  { name: 'Wildcats playing shorts', required: true, price: '$40.00', type: 'shorts' },
+  { name: 'Wildcats training singlet', required: false, price: '$40.00', type: 'singlet', front: trainingFront, back: trainingBack },
   { name: 'Second hand', price: 'From $25.00', type: 'second-hand' },
 ] as const
 
 const steps = [
-  'Tap More in the bottom right corner.',
-  'Tap Shop.',
-  'Search for Capalaba Wildcats in the second dropdown.',
-  'Select what you need and add it to your cart.',
+  { screen: homeScreen, instruction: 'Tap More in the bottom right corner.' },
+  { screen: moreScreen, instruction: 'Tap Shop.' },
+  { screen: shopScreen, instruction: 'Tap the second dropdown box' },
+  { screen: clubSearchScreen, instruction: 'Search Capalaba Wildcats and select the club' },
+  { screen: wildcatsShopScreen, instruction: 'Choose your uniform items and add them to your cart.' },
 ]
 
 function UniformProduct({ product }: { product: typeof products[number] }) {
@@ -59,7 +65,7 @@ function UniformProduct({ product }: { product: typeof products[number] }) {
           <p>Second hand uniforms available (Limited sizes and stock available).</p>
         ) : (
           <>
-            <h3>{name}</h3>
+            <h3>{name} ({product.required ? 'required' : 'optional'})</h3>
             <p>
               <button type="button" className="inline-text-link cursor-pointer" aria-label={`View size guide for ${name}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>View size guide</button>
             </p>
@@ -104,11 +110,10 @@ function OrderGuide() {
       </ol>
       <h3 id="app-steps" className="border-b border-border-subtle pb-4 text-ds-lead font-bold">How to order through the Basketball Connect app</h3>
       <ol className="uniforms-steps text-small" tabIndex={0} aria-labelledby="app-steps">
-        {steps.map((step, index) => (
-          <li key={step} className="grid grid-rows-[1fr_auto] gap-4">
-            <p className="flex min-h-12 gap-2"><span aria-hidden="true">{index + 1}.</span>{step}</p>
-            {/* Reserved for the corresponding Basketball Connect screenshot. */}
-            <div aria-hidden="true" className="aspect-391/576 bg-surface-raised" />
+        {steps.map(({ screen, instruction }, index) => (
+          <li key={screen} className="grid min-w-0 grid-rows-[1fr_auto] gap-4">
+            <p className="flex min-h-12 gap-2"><span aria-hidden="true">{index + 1}.</span>{instruction}</p>
+            <img src={screen} alt="" width="590" height="1278" className="h-auto w-full" loading="lazy" draggable={false} />
           </li>
         ))}
       </ol>
