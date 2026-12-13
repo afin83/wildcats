@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { aboutSectionPages } from './about-section'
 import { AgeGroupsPage } from './age-groups-page'
-import { BasketballConnectPage } from './basketball-connect-page'
+import { BasketballConnectPage, basketballConnectTasks } from './basketball-connect-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
 import { ContactPage } from './contact-page'
 import { UniformsPage } from './uniforms-page'
@@ -18,7 +18,6 @@ import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
 import { TeamsLandingPage } from './teams-landing-page'
-import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
 const pages = Object.values(sitePages)
@@ -34,9 +33,9 @@ const groupsByPath = new Map(teamGroups.map(group => [teamGroupPath(group.age), 
 const hallGroupsByPath = new Map(teamGroups.map(({ age }) => [hallOfFamePath(age), age]))
 const basketballConnectGuidePath = '/basketballconnect-registration'
 const basketballConnectGuideTitle = 'How to register in BasketballConnect'
-const publicPaths = new Set<string>(['/', basketballConnectGuidePath, ...pages.map(page => page.path), ...newPlayersSection.map(page => page.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const publicPaths = new Set<string>(['/', basketballConnectGuidePath, ...pages.map(page => page.path), ...newPlayersSection.map(page => page.path), ...basketballConnectTasks.map(task => task.path), ...groupsByPath.keys(), ...hallGroupsByPath.keys()])
+const BasketballConnectTaskPage = lazy(() => import('./basketball-connect-task-page'))
 const BasketballConnectGuide = lazy(() => import('./basketballconnect-guide'))
-const FeatureConcept = lazy(() => import('./feature-concepts/feature-concept'))
 const HomePage = lazy(() => import('./home-page'))
 
 function readLocation() {
@@ -52,6 +51,7 @@ function App() {
   const isHome = path === '/'
   const page = pages.find(item => item.path === path)
   const aboutPage = aboutSectionPages.find(item => item.path === path)
+  const task = basketballConnectTasks.find(item => item.path === path)
   const newPlayersPage = newPlayersSection.find(item => item.path === path)
   const isTeamsLanding = page === sitePages.teams
   const isRegistration = page === sitePages.signUp
@@ -61,10 +61,7 @@ function App() {
   const hallAge = hallGroupsByPath.get(path)
   const isHallOfFame = page === sitePages.hallOfFame || hallAge !== undefined
   const seasonId = new URLSearchParams(search).get('season')
-  const concept = featureConcepts.find(({ slug, animation }) =>
-    path === `/feature-concepts/${slug}${animation ? `/${animation}` : ''}`,
-  )
-  const title = concept?.title ?? page?.title ?? newPlayersPage?.title ?? (isBasketballConnectGuide ? basketballConnectGuideTitle : hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
+  const title = page?.title ?? newPlayersPage?.title ?? task?.title ?? (isBasketballConnectGuide ? basketballConnectGuideTitle : hallAge !== undefined ? `Under ${hallAge}s Hall of Fame` : teamGroup ? `U${teamGroup.age}s Teams` : isHome ? 'Capalaba Wildcats' : 'Page not found')
   const navigate = useCallback((destination: string | URL, preserveScroll = false) => {
     const url = new URL(destination, window.location.href)
     if (url.href === window.location.href) return
@@ -106,62 +103,58 @@ function App() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas font-ui text-ink">
       <Header currentPath={path} />
-      {concept ? (
-        <Suspense fallback={<main className="flex-1 bg-surface-brand" aria-busy="true" />}>
-          <FeatureConcept key={path} concept={concept} />
-        </Suspense>
-      ) : (
-        <>
-          <main className={isHallOfFame ? 'flex-1' : 'flex-1 bg-surface'} data-hall-of-fame={isHallOfFame || undefined}>
-            {isHome ? (
-              <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
-                <HomePage />
-              </Suspense>
-            ) : teamGroup ? (
-              <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
-            ) : isTeamsLanding ? (
-              <TeamsLandingPage seasonId={seasonId} onSeasonChange={season => navigate(`${sitePages.teams.path}?${new URLSearchParams({ season })}`, true)} />
-            ) : isHallOfFame ? (
-              <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
-            ) : isRegistration ? (
-              <RegistrationPage />
-            ) : isBasketballConnectGuide ? (
-              <Suspense fallback={<div className="min-h-[24rem]" aria-busy="true" />}>
-                <BasketballConnectGuide />
-              </Suspense>
-            ) : isCosts ? (
-              <CostsPage />
-            ) : page === sitePages.uniforms ? (
-              <UniformsPage />
-            ) : page === sitePages.contact ? (
-              <ContactPage />
-            ) : newPlayersPage ? (
-              <NewPlayersLayout path={path} title={title} showPageLinks>
-                <newPlayersPage.Content />
-              </NewPlayersLayout>
-            ) : aboutPage ? (
-              <SectionPageLayout path={path} title={aboutPage.heading} navigationLabel="About us pages" sectionLabel="About us section" links={aboutSectionPages}>
-                <section aria-labelledby="about-content-title" className="grid gap-4 sm:gap-6">
-                  <h2 id="about-content-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">{aboutPage.contentTitle}</h2>
-                  <p className="text-body sm:text-lead">{aboutPage.intro}</p>
-                </section>
-              </SectionPageLayout>
-            ) : (
-              <>
-                <AngledHeading title={title} trackClassName="text-ds-angled-banner min-[68rem]:text-ds-club-page-title" />
-                {page && (
-                  <div className="club-info-content">
-                    <div className="club-info-intro grid gap-4">
-                      <p className="text-body sm:text-lead">{page.intro}</p>
-                    </div>
-                  </div>
-                )}
-              </>
+      <main className={isHallOfFame ? 'flex-1' : 'flex-1 bg-surface'} data-hall-of-fame={isHallOfFame || undefined}>
+        {isHome ? (
+          <Suspense fallback={<div className="min-h-[24rem] bg-surface-brand" aria-busy="true" />}>
+            <HomePage />
+          </Suspense>
+        ) : teamGroup ? (
+          <TeamGroupPage group={teamGroup} seasonId={seasonId} scrollOnReady={scrollOnTeamReady} />
+        ) : isTeamsLanding ? (
+          <TeamsLandingPage seasonId={seasonId} onSeasonChange={season => navigate(`${sitePages.teams.path}?${new URLSearchParams({ season })}`, true)} />
+        ) : isHallOfFame ? (
+          <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
+        ) : isRegistration ? (
+          <RegistrationPage />
+        ) : isBasketballConnectGuide ? (
+          <Suspense fallback={<div className="min-h-[24rem]" aria-busy="true" />}>
+            <BasketballConnectGuide />
+          </Suspense>
+        ) : isCosts ? (
+          <CostsPage />
+        ) : page === sitePages.uniforms ? (
+          <UniformsPage />
+        ) : page === sitePages.contact ? (
+          <ContactPage />
+        ) : task ? (
+          <Suspense fallback={<div className="min-h-[24rem]" aria-busy="true" />}>
+            <BasketballConnectTaskPage key={task.slug} task={task} />
+          </Suspense>
+        ) : newPlayersPage ? (
+          <NewPlayersLayout path={path} title={title} showPageLinks>
+            <newPlayersPage.Content />
+          </NewPlayersLayout>
+        ) : aboutPage ? (
+          <SectionPageLayout path={path} title={aboutPage.heading} navigationLabel="About us pages" sectionLabel="About us section" links={aboutSectionPages}>
+            <section aria-labelledby="about-content-title" className="grid gap-4 sm:gap-6">
+              <h2 id="about-content-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">{aboutPage.contentTitle}</h2>
+              <p className="text-body sm:text-lead">{aboutPage.intro}</p>
+            </section>
+          </SectionPageLayout>
+        ) : (
+          <>
+            <AngledHeading title={title} trackClassName="text-ds-angled-banner min-[68rem]:text-ds-club-page-title" />
+            {page && (
+              <div className="club-info-content">
+                <div className="club-info-intro grid gap-4">
+                  <p className="text-body sm:text-lead">{page.intro}</p>
+                </div>
+              </div>
             )}
-          </main>
-          <Footer homeLayout={isHome || Boolean(newPlayersPage || aboutPage) || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
-        </>
-      )}
+          </>
+        )}
+      </main>
+      <Footer homeLayout={isHome || Boolean(newPlayersPage || task || aboutPage) || isTeamsLanding || isHallOfFame || isRegistration || isBasketballConnectGuide || isCosts || Boolean(teamGroup)} />
     </div>
   )
 }

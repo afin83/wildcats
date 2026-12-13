@@ -197,12 +197,6 @@
     gap: 1rem;
     min-height: 7rem;
     padding: 1.25rem clamp(0.875rem, 2.5vw, 2.5rem);
-    background: var(--ds-color-surface-default);
-  }
-
-  .teams-landing__group[href]:hover {
-    background: var(--ds-brand-primary-50);
-    box-shadow: inset 0 0 0 2px var(--ds-club-teams-accent);
   }
 
   .teams-landing__group-copy {

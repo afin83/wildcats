@@ -3,6 +3,17 @@
 
 @source "./";
 
+@layer components {
+  .club-card-link {
+    background: var(--ds-color-surface-default);
+  }
+
+  .club-card-link[href]:hover {
+    background: var(--ds-brand-primary-50);
+    box-shadow: inset 0 0 0 2px var(--ds-club-teams-accent);
+  }
+}
+
 @layer base {
   :where(p, blockquote, figcaption, dd, dt, .list-disc li, .list-decimal li) a[href]:not(:where(.ds-button)),
   button.inline-text-link {

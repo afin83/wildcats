@@ -1,0 +1,38 @@
+@layer components {
+  .club-info-content.uniforms-page,
+  .basketball-connect-task {
+    width: min(100% - 2.5rem, 63.125rem);
+    margin-inline: auto;
+  }
+
+  .app-steps {
+    display: grid;
+    gap: 2rem;
+
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      &.app-steps--guide {
+        row-gap: 5rem;
+      }
+    }
+
+    @media (width < 64rem) {
+      --step-width: min(80cqi, 24.4375rem);
+      grid-auto-flow: column;
+      grid-auto-columns: var(--step-width);
+      gap: 1rem;
+      margin-inline: -1.25rem;
+      padding-inline: calc((100% - var(--step-width)) / 2 + 1.25rem);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      & > li {
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+      }
+    }
+  }
+}

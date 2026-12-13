@@ -5,25 +5,14 @@ import front from './assets/uniform-front.png'
 import one from './assets/uniform-one.svg'
 import recycle from './assets/uniform-recycle.svg'
 import shorts from './assets/uniform-shorts.png'
-import homeScreen from './assets/uniform-step-1.png'
-import moreScreen from './assets/uniform-step-2.png'
-import shopScreen from './assets/uniform-step-3.png'
-import clubSearchScreen from './assets/uniform-step-4.png'
-import wildcatsShopScreen from './assets/uniform-step-5.png'
 import two from './assets/uniform-two.svg'
+import { AppSteps } from './app-steps'
+import { uniformOrderSteps } from './uniform-order-steps'
 import { ClubInfoIntro } from './club-info-intro'
 import { newPlayerPages, sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
 import { uniformLabel, uniformProducts } from './uniform-products'
 import './uniforms-page.css'
-
-const steps = [
-  { screen: homeScreen, instruction: 'Tap More in the bottom right corner.' },
-  { screen: moreScreen, instruction: 'Tap Shop.' },
-  { screen: shopScreen, instruction: 'Tap the second dropdown box' },
-  { screen: clubSearchScreen, instruction: 'Search Capalaba Wildcats and select the club' },
-  { screen: wildcatsShopScreen, instruction: 'Choose your uniform items and add them to your cart.' },
-]
 
 function UniformProduct({ product }: { product: typeof uniformProducts[number] }) {
   const [open, setOpen] = useState(false)
@@ -81,7 +70,7 @@ function OrderGuide() {
     <section className="mt-16 grid grid-cols-1 gap-8 lg:mt-26 lg:gap-12" aria-labelledby="how-to-order">
       <div className="grid gap-4">
         <h2 id="how-to-order" className="font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide">How to order</h2>
-        <p className="text-body sm:text-lead">We manage all our uniform orders through the Basketball Connect app. If you’re new to the app, <a href={newPlayerPages.basketballConnect.path}>find out more here</a>. The process is easy.</p>
+        <p className="text-body sm:text-lead">We use the Basketball Connect app for all uniform orders. If you haven’t downloaded the app yet, <a href={newPlayerPages.basketballConnect.path}>here’s how to get started</a>.</p>
       </div>
       <ol className="grid gap-8 text-body sm:pl-8">
         <li className="flex items-start gap-4">
@@ -100,14 +89,7 @@ function OrderGuide() {
         </li>
       </ol>
       <h3 id="app-steps" className="border-b border-border-subtle pb-4 text-ds-lead font-bold">How to order through the Basketball Connect app</h3>
-      <ol className="uniforms-steps text-small" tabIndex={0} aria-labelledby="app-steps">
-        {steps.map(({ screen, instruction }, index) => (
-          <li key={screen} className="grid min-w-0 grid-rows-[1fr_auto] gap-4">
-            <p className="flex min-h-12 gap-2"><span aria-hidden="true">{index + 1}.</span>{instruction}</p>
-            <img src={screen} alt="" width="590" height="1278" className="h-auto w-full" loading="lazy" draggable={false} />
-          </li>
-        ))}
-      </ol>
+      <AppSteps steps={uniformOrderSteps} labelledBy="app-steps" />
     </section>
   )
 }

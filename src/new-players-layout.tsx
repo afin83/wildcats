@@ -71,7 +71,7 @@ function SectionPageLink({ page, direction }: { page: PageLink; direction: 'prev
   )
 }
 
-function SectionPageLinks({ previous, next }: { previous?: PageLink; next?: PageLink }) {
+export function SectionPageLinks({ previous, next }: { previous?: PageLink; next?: PageLink }) {
   if (!previous && !next) return null
 
   return (

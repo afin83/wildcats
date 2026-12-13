@@ -11,10 +11,6 @@ export const sitePages = {
     path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms',
     intro: 'All players need a Wildcats playing singlet and shorts, while training singlets are optional. To help keep costs down, uniforms can be reused across seasons, and we offer second-hand uniforms and free size swaps for uniforms in good condition. See what’s available and how to order below.',
   },
-  training: {
-    path: '/new-players/training', label: 'Training', title: 'Wildcats training', searchKeywords: 'New players',
-    intro: 'Wildcats teams generally train on weekday afternoons and evenings at Redlands PCYC. Check with your coach for your team’s day and time.',
-  },
   locations: {
     path: '/new-players/locations', label: 'Locations', title: 'Where we train and play', searchKeywords: 'Training and game venues',
     intro: 'Find the venues used for Wildcats training and games, and check where to go before your first session.',

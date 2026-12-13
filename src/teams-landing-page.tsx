@@ -86,7 +86,7 @@ export function TeamAgeGroupLinks({ href, description }: {
           const destination = href(age)
           return (
             <li key={age}>
-              <a className="teams-landing__group" href={destination} role={destination ? undefined : 'link'} aria-disabled={destination ? undefined : true}>
+              <a className="teams-landing__group club-card-link" href={destination} role={destination ? undefined : 'link'} aria-disabled={destination ? undefined : true}>
                 <span className="teams-landing__group-copy">
                   <span className="font-club-display text-ds-club-section min-[68rem]:text-ds-club-heading">
                     <span className="font-thin uppercase">Under</span>{' '}<strong>{age}s</strong>

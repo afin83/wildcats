@@ -9,7 +9,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/feature-concepts/:path*", "destination": "/index.html" },
     { "source": "/new-players/:path*", "destination": "/index.html" },
     { "source": "/what-it-costs", "destination": "/index.html" },
     { "source": "/team-information/:path*", "destination": "/index.html" },

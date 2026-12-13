@@ -85,6 +85,10 @@
     border-block-start: 1px solid var(--ds-gray-300);
   }
 
+  .basketball-connect-task .section-page-links {
+    width: 100%;
+  }
+
   .section-page-links__link {
     display: flex;
     flex: 1 1 0;
