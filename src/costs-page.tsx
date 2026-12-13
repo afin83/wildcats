@@ -6,6 +6,7 @@ import { ClubInfoIntro } from './club-info-intro'
 import { ClubSignup } from './club-signup'
 import { sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
+import { trialRegistration } from './trial-registration'
 import { uniformLabel, uniformProducts } from './uniform-products'
 import './costs-page.css'
 
@@ -59,6 +60,16 @@ export function CostsPage() {
             for more information.
           </p>
         </section>
+
+        <FeeSection
+          id="new-player-trials"
+          title="New player trials"
+          description={`Only players who are new to the Wildcats need short-term registration. It provides ${trialRegistration.coverDays} days of insurance cover so they can take part in tryouts.`}
+        >
+          <div className="costs-page__fees text-body">
+            <FeeList fees={[['Short-term registration', trialRegistration.fee]]} />
+          </div>
+        </FeeSection>
 
         <FeeSection id="club-fees" title="Season club fees">
           <div className="costs-page__fees text-body">

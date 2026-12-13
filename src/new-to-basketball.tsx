@@ -6,6 +6,7 @@ import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
 import { newPlayerPages, sitePages } from './site-pages'
 import { teamGroups } from './team-groups'
+import { trialRegistration } from './trial-registration'
 
 const ageGroupsByGameDay = new Map<string, string[]>()
 for (const { age, gameDay } of teamGroups) {
@@ -97,7 +98,8 @@ export function TryoutsPage() {
         <p className="text-body sm:text-lead">Tryouts help our coaches find a team where each player can build confidence and develop their game. New and experienced players are welcome.</p>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">Before you arrive</h3>
-          <p className="text-body">Register with the Wildcats for a tryout session once we post the confirmed dates and times. You’ll also need to register with Basketball Queensland and pay the required fees for player insurance before you can try out. We’ll email you all the details after you register for a session.</p>
+          <p className="text-body">Register with the Wildcats for a tryout session once we post the confirmed dates and times. We’ll email you instructions for registering with Basketball Queensland.</p>
+          <p className="text-body" role="note"><strong>New to the Wildcats?</strong> You’ll need to pay {trialRegistration.fee} for short-term registration before you try out. This gives you {trialRegistration.coverDays} days of insurance cover for tryouts. Returning Wildcats players don’t pay this fee.</p>
         </div>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">What to bring</h3>
