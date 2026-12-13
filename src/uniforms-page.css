@@ -13,6 +13,17 @@
     gap: 1.5rem;
   }
 
+  @media (width < 40rem) {
+    /* Extend only the photos into the page and column gutters. */
+    article:nth-child(odd) > .uniform-product-image {
+      margin-inline: calc(2px - 1.25rem) calc(1px - 0.5rem);
+    }
+
+    article:nth-child(even) > .uniform-product-image {
+      margin-inline: calc(1px - 0.5rem) calc(2px - 1.25rem);
+    }
+  }
+
   .uniforms-steps {
     display: grid;
     gap: 2rem;
@@ -22,12 +33,21 @@
     }
 
     @media (width < 64rem) {
+      --step-width: min(80cqi, 24.4375rem);
       grid-auto-flow: column;
-      grid-auto-columns: min(85%, 24.4375rem);
-      margin-right: -1.25rem;
-      padding: 0 1.25rem 1rem 0;
+      grid-auto-columns: var(--step-width);
+      gap: 1rem;
+      margin-inline: -1.25rem;
+      padding-inline: calc((100cqi - var(--step-width)) / 2);
       overflow-x: auto;
-      scroll-snap-type: x proximity;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      & > li {
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+      }
     }
   }
 }

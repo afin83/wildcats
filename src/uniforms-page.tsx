@@ -6,6 +6,8 @@ import front from './assets/uniform-front.png'
 import one from './assets/uniform-one.svg'
 import recycle from './assets/uniform-recycle.svg'
 import shorts from './assets/uniform-shorts.png'
+import trainingBack from './assets/uniform-training-back.png'
+import trainingFront from './assets/uniform-training-front.png'
 import two from './assets/uniform-two.svg'
 import { ClubInfoIntro } from './club-info-intro'
 import { newPlayerPages, sitePages } from './site-pages'
@@ -13,9 +15,9 @@ import { WildcatsBanner } from './teams-landing-page'
 import './uniforms-page.css'
 
 const products = [
-  { name: 'Wildcats reversible playing singlet', price: '$50.00', type: 'singlet' },
+  { name: 'Wildcats reversible playing singlet', price: '$50.00', type: 'singlet', front, back },
   { name: 'Wildcats playing shorts', price: '$40.00', type: 'shorts' },
-  { name: 'Wildcats reversible training singlet', price: '$40.00', type: 'singlet' },
+  { name: 'Wildcats reversible training singlet', price: '$40.00', type: 'singlet', front: trainingFront, back: trainingBack },
   { name: 'Second hand', price: 'From $25.00', type: 'second-hand' },
 ] as const
 
@@ -34,7 +36,7 @@ function UniformProduct({ product }: { product: typeof products[number] }) {
 
   return (
     <article className="flex flex-col gap-3 sm:gap-6">
-      <div className="relative aspect-485/461 bg-surface-raised">
+      <div className="uniform-product-image relative aspect-485/461 bg-surface-raised">
         {secondHand ? (
           <>
             <img src={shorts} alt="" className="absolute top-[41%] left-[39.8%] w-[52.58%]" />
@@ -47,19 +49,18 @@ function UniformProduct({ product }: { product: typeof products[number] }) {
           <img src={shorts} alt="" className="absolute inset-0 m-auto w-[64.54%]" />
         ) : (
           <>
-            <img src={back} alt="" className="absolute top-[10.4%] left-[9.9%] w-[46.67%]" />
-            <img src={front} alt="" className="absolute top-[18.6%] left-[25.4%] w-[64.71%]" />
+            <img src={product.back} alt="" className="absolute top-[10.4%] left-[9.9%] w-[46.67%]" />
+            <img src={product.front} alt="" className="absolute top-[18.6%] left-[57.75%] h-[72%] w-auto -translate-x-1/2" />
           </>
         )}
       </div>
       <div className="flex grow flex-col text-small">
         {secondHand ? (
-          <p>Limited sizes and stock available. We’ll contact you to confirm the details of your order.</p>
+          <p>Second hand uniforms available (Limited sizes and stock available).</p>
         ) : (
           <>
             <h3>{name}</h3>
             <p>
-              {isShorts ? 'Different shorts for girls and boys.' : 'Same jersey for girls and boys.'}{' '}
               <button type="button" className="inline-text-link cursor-pointer" aria-label={`View size guide for ${name}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>View size guide</button>
             </p>
             <Modal open={open} onClose={() => setOpen(false)} title={`${name} size guide`}>
@@ -104,7 +105,7 @@ function OrderGuide() {
       <h3 id="app-steps" className="border-b border-border-subtle pb-4 text-ds-lead font-bold">How to order through the Basketball Connect app</h3>
       <ol className="uniforms-steps text-small" tabIndex={0} aria-labelledby="app-steps">
         {steps.map((step, index) => (
-          <li key={step} className="grid grid-rows-[1fr_auto] gap-4 snap-start">
+          <li key={step} className="grid grid-rows-[1fr_auto] gap-4">
             <p className="flex min-h-12 gap-2"><span aria-hidden="true">{index + 1}.</span>{step}</p>
             {/* Reserved for the corresponding Basketball Connect screenshot. */}
             <div aria-hidden="true" className="aspect-391/576 bg-surface-raised" />
@@ -130,7 +131,7 @@ export function UniformsPage() {
             <h2 className="text-ds-lead font-bold">Uniform swap and buybacks</h2>
             <p className="mt-1 text-body">We offer free uniform swaps and a buyback program for uniforms that are in good condition and can be worn again.</p>
             <a className="mt-4 inline-flex items-center gap-2 text-ds-body font-bold text-interaction-primary hover:underline" href={sitePages.contact.path}>
-              Contact us for more information <img src={arrow} alt="" />
+              Contact us for more info <img src={arrow} alt="" />
             </a>
           </div>
         </section>
