@@ -71,7 +71,7 @@ export function CostsPage() {
           </div>
         </FeeSection>
 
-        <FeeSection id="club-fees" title="Season club fees">
+        <FeeSection id="club-fees" title="Season club fees" description="These fees cover one season, which spans two school terms and includes about 20 weeks of games and training.">
           <div className="costs-page__fees text-body">
             <FeeList fees={[
               ['Under 10s', '$285'],

@@ -51,11 +51,21 @@ export function NewPlayersGuide() {
       <section className="grid gap-14" aria-labelledby="getting-started-title">
         <h2 id="getting-started-title" className="font-club-display text-ds-club-section font-bold uppercase">Getting Started</h2>
         <GuideQuestion title="Where do I start?"
-          followUp="The form is an expression of interest. We’ll be in touch about available team places or upcoming tryouts. Team placement depends on availability.">
-          The first step is to complete our <a href={sitePages.signUp.path}>Sign up form</a>, this gives us the information we need to get everything underway. Once you’ve filled that out we’ll guide you through the next steps.
+          followUp="We’ll be in touch about available team spots or upcoming tryouts. While places are subject to availability, we’ll do our best to get you playing.">
+          Ready to become a Wildcat? Fill out our <a href={sitePages.signUp.path}>Sign up form</a> and we’ll guide you through the next steps.
         </GuideQuestion>
         <GuideQuestion title="What do you need to play?">
-          You don’t need much to play basketball. All you need to get started is a basketball and a comfy pair of sneakers or basketball shoes. If you’re choosing a ball, check the <button type="button" className="inline-text-link cursor-pointer" aria-haspopup="dialog" aria-controls={calculatorId} onClick={() => setCalculatorOpen(true)}>recommended size for your age group</button>. If you already have one, that’ll do just fine. Once you make a team, you’ll need a club uniform and training jersey.
+          You don’t need much to play basketball. All you need to get started is a basketball and a comfy pair of sneakers or basketball shoes. If you’re choosing a ball, check the{' '}
+          <a
+            href={newPlayerPages.ageGroups.path}
+            aria-haspopup="dialog"
+            aria-controls={calculatorId}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              setCalculatorOpen(true)
+            }}
+          >recommended size for your age group</a>. If you already have one, that’ll do just fine. Once you make a team, you’ll need a club uniform and training jersey.
         </GuideQuestion>
         <GuideQuestion title="How much time and money?">
           Allow about two hours a week, with an hour for training and about an hour for game day. Training times are set at the start of the season. Games run for 40 minutes but can take up to an hour, and are on the same day each week. Our <a href={sitePages.costs.path}>costs guide</a> explains what to budget for.
@@ -80,16 +90,22 @@ export function NewPlayersGuide() {
   )
 }
 
+function TryoutsInfo({ children }: { children: ReactNode }) {
+  return (
+    <div role="note" className="flex w-full items-start gap-3 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4">
+      <Icon icon={InfoIcon} size={24} className="shrink-0 text-interaction-primary" />
+      <p className="text-body">{children}</p>
+    </div>
+  )
+}
+
 export function TryoutsPage() {
   return (
     <>
       <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
         <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
         <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
-        <div role="note" className="flex w-full items-start gap-3 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4">
-          <Icon icon={InfoIcon} size={24} className="shrink-0 text-interaction-primary" />
-          <p className="text-body">We’ll do our best to find the right team for your child. We can’t guarantee a spot because places depend on player numbers.</p>
-        </div>
+        <TryoutsInfo>We’ll do our best to find the right team for your child. We can’t guarantee a spot because places depend on player numbers.</TryoutsInfo>
         <ButtonLink href={sitePages.signUp.path} size="lg" className="w-full sm:w-auto">Register your interest</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
@@ -99,7 +115,9 @@ export function TryoutsPage() {
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">Before you arrive</h3>
           <p className="text-body">Register with the Wildcats for a tryout session once we post the confirmed dates and times. We’ll email you instructions for registering with Basketball Queensland.</p>
-          <p className="text-body" role="note"><strong>New to the Wildcats?</strong> You’ll need to pay {trialRegistration.fee} for short-term registration before you try out. This gives you {trialRegistration.coverDays} days of insurance cover for tryouts. Returning Wildcats players don’t pay this fee.</p>
+          <TryoutsInfo>
+            <strong>New players:</strong> To participate in tryouts, you’ll need to pay {trialRegistration.fee} for {trialRegistration.coverDays} days of insurance cover. If you’ve played with the Wildcats before, you won’t need to pay this fee.
+          </TryoutsInfo>
         </div>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">What to bring</h3>

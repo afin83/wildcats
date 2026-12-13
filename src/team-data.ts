@@ -1,3 +1,4 @@
+import { directoryLink } from './directory-privacy'
 import type { Team, TeamDivision, TeamMedal, TeamOutcome, TeamSeason } from './team-groups'
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
@@ -53,7 +54,7 @@ function directoryTeam(row: TeamRow): Team {
     venue: row.venue === 'Closed' ? undefined : row.venue,
     outcome: row.outcome ?? undefined,
     venueHref: row.venue_url ?? undefined,
-    facebookHref: row.facebook_url ?? undefined,
+    facebookHref: directoryLink(row.facebook_url, 'facebook'),
     players: row.player_names,
   }
 }
