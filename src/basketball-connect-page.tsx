@@ -2,6 +2,7 @@ import { AppleLogoIcon, GooglePlayLogoIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '../packages/design-system/button'
 import appIcon from './assets/new-players/basketball-connect-icon.png'
 import contentDivider from './assets/new-players/content-divider.svg'
+import { sitePages } from './site-pages'
 
 export function BasketballConnectPage() {
   return (
@@ -25,6 +26,7 @@ export function BasketballConnectPage() {
           <li><strong>Follow scores and results.</strong> Keep up with live scores and check the final result.</li>
           <li><strong>See the ladder.</strong> Check where your team sits in its division.</li>
           <li><strong>Get game updates.</strong> Turn on notifications to hear about changes such as moved or cancelled games.</li>
+          <li><strong>Order uniforms.</strong> Tap More, then Shop, and search for Capalaba Wildcats. See our <a href={sitePages.uniforms.path}>uniform ordering guide</a> for step-by-step instructions.</li>
         </ul>
         <p className="text-body">To keep your team’s fixtures handy, open <strong>Draws</strong> and use <strong>Add Team</strong> to add it to your watchlist.</p>
       </section>
