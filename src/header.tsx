@@ -84,6 +84,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   const back = useRef<HTMLButtonElement>(null)
   const menuButtons = useRef<Partial<Record<MenuName, HTMLButtonElement | null>>>({})
   const [menu, setMenu] = useState<MenuName | null>(null)
+  const showSiteSearch = false
   const [searchOpen, setSearchOpen] = useState(false)
   const dialogId = useId()
   const searchDialogId = `${dialogId}-search`
@@ -160,8 +161,10 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             <DesktopMenu name="Teams" group={dialogId} appearance={navAppearance} current={activeMenu === 'Teams'} renderLink={link => menuLink(link, 'regular')} />
             {desktopLink(costs)}
             {desktopLink(uniforms)}
-            <IconButton icon={MagnifyingGlassIcon} label="Search site and players" appearance={navAppearance} variant="text" size="sm"
-              aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
+            {showSiteSearch && (
+              <IconButton icon={MagnifyingGlassIcon} label="Search site and players" appearance={navAppearance} variant="text" size="sm"
+                aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
+            )}
           </div>
           <div className="club-header__secondary-links">
             <DesktopMenu name="About us" group={dialogId} appearance={navAppearance} current={activeMenu === 'About us'} renderLink={menuLink} />
@@ -169,8 +172,10 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
           </div>
         </nav>
         <ButtonLink className="club-header__signup" href={joinHref} appearance={navAppearance} size="sm">Sign up</ButtonLink>
-        <IconButton className="club-header__mobile-search" appearance={navAppearance} variant="outline" size="md" icon={MagnifyingGlassIcon}
-          label="Search site and players" aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
+        {showSiteSearch && (
+          <IconButton className="club-header__mobile-search" appearance={navAppearance} variant="outline" size="md" icon={MagnifyingGlassIcon}
+            label="Search site and players" aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
+        )}
         <IconButton className="club-header__menu-toggle" appearance={navAppearance} variant="outline" size="md" icon={ListIcon} label="Open navigation" aria-haspopup="dialog" aria-controls={dialogId} onClick={openDrawer} />
       </div>
       <dialog id={dialogId} ref={drawer} aria-label="Site navigation" className="club-header__drawer" data-theme="light" onClick={event => {
@@ -205,8 +210,10 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
           <a href={joinHref} className="club-header__drawer-signup text-ds-body font-bold" onClick={closeForNavigation}>{sitePages.signUp.label}</a>
         </div>
       </dialog>
-      <PlayerSearchDialog id={searchDialogId} open={searchOpen} onClose={() => setSearchOpen(false)} scope="global"
-        hallOfFame={currentPath === hallOfFame || currentPath.startsWith(`${hallOfFame}/`)} />
+      {showSiteSearch && (
+        <PlayerSearchDialog id={searchDialogId} open={searchOpen} onClose={() => setSearchOpen(false)} scope="global"
+          hallOfFame={currentPath === hallOfFame || currentPath.startsWith(`${hallOfFame}/`)} />
+      )}
     </header>
   )
 }

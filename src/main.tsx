@@ -5,6 +5,7 @@ import { aboutSectionPages } from './about-section'
 import { AgeGroupsPage } from './age-groups-page'
 import { BasketballConnectPage } from './basketball-connect-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
+import { ContactPage } from './contact-page'
 import { UniformsPage } from './uniforms-page'
 import { CostsPage } from './costs-page'
 import { Footer } from './footer'
@@ -132,6 +133,8 @@ function App() {
               <CostsPage />
             ) : page === sitePages.uniforms ? (
               <UniformsPage />
+            ) : page === sitePages.contact ? (
+              <ContactPage />
             ) : newPlayersPage ? (
               <NewPlayersLayout path={path} title={title} showPageLinks>
                 <newPlayersPage.Content />
@@ -145,11 +148,7 @@ function App() {
               </SectionPageLayout>
             ) : (
               <>
-                {page === sitePages.contact ? (
-                  <AngledHeading title="Contact us" noWrap />
-                ) : (
-                  <AngledHeading title={title} trackClassName="text-ds-angled-banner min-[68rem]:text-ds-club-page-title" />
-                )}
+                <AngledHeading title={title} trackClassName="text-ds-angled-banner min-[68rem]:text-ds-club-page-title" />
                 {page && (
                   <div className="club-info-content">
                     <div className="club-info-intro grid gap-4">
