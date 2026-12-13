@@ -5,7 +5,7 @@ import { aboutSectionPages } from './about-section'
 import { AgeGroupsPage } from './age-groups-page'
 import { BasketballConnectPage } from './basketball-connect-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
-import { ClubInfoIntro } from './club-info-intro'
+import { UniformsPage } from './uniforms-page'
 import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
@@ -16,7 +16,7 @@ import { RegistrationPage } from './registration-page'
 import { newPlayerPages, sitePages } from './site-pages'
 import { TeamGroupPage } from './team-group-page'
 import { hallOfFamePath, teamGroupPath, teamGroups } from './team-groups'
-import { TeamsLandingPage, WildcatsBanner } from './teams-landing-page'
+import { TeamsLandingPage } from './teams-landing-page'
 import { featureConcepts } from './feature-concepts/routes'
 import './styles.css'
 
@@ -131,12 +131,7 @@ function App() {
             ) : isCosts ? (
               <CostsPage />
             ) : page === sitePages.uniforms ? (
-              <>
-                <WildcatsBanner title={page.label} className="club-info-banner" />
-                <div className="club-info-content">
-                  <ClubInfoIntro title="What you’ll need" description={page.intro} />
-                </div>
-              </>
+              <UniformsPage />
             ) : newPlayersPage ? (
               <NewPlayersLayout path={path} title={title} showPageLinks>
                 <newPlayersPage.Content />

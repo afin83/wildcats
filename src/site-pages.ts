@@ -9,7 +9,7 @@ export const sitePages = {
   },
   uniforms: {
     path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms',
-    intro: 'A Wildcats singlet and shorts make up the club’s playing uniform. Here’s what to wear on game day and what to bring to training.',
+    intro: 'Below is the team gear you’ll need to be a Wildcat. To order any of these items, follow the instructions further down the page.',
   },
   training: {
     path: '/new-players/training', label: 'Training', title: 'Wildcats training', searchKeywords: 'New players',

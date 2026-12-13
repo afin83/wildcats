@@ -1,0 +1,33 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .club-info-content.uniforms-page {
+    --uniforms-width: 63.125rem;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 2.5rem, var(--uniforms-width));
+    gap: 0;
+    padding-bottom: clamp(5rem, 13vw, 15.5rem);
+  }
+
+  .uniforms-page .club-info-intro {
+    gap: 1.5rem;
+  }
+
+  .uniforms-steps {
+    display: grid;
+    gap: 2rem;
+
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (width < 64rem) {
+      grid-auto-flow: column;
+      grid-auto-columns: min(85%, 24.4375rem);
+      margin-right: -1.25rem;
+      padding: 0 1.25rem 1rem 0;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+  }
+}
