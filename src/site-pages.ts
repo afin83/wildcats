@@ -9,7 +9,7 @@ export const sitePages = {
   },
   uniforms: {
     path: '/new-players/uniforms', label: 'Uniforms', title: 'Wildcats uniforms',
-    intro: 'Below is the team gear you’ll need to be a Wildcat. To order any of these items, follow the instructions further down the page.',
+    intro: 'All players need a Wildcats playing singlet and shorts, while training singlets are optional. To help keep costs down, uniforms can be reused across seasons, and we offer second-hand uniforms and free size swaps for uniforms in good condition. See what’s available and how to order below.',
   },
   training: {
     path: '/new-players/training', label: 'Training', title: 'Wildcats training', searchKeywords: 'New players',

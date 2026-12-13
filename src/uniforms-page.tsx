@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Modal } from '../packages/design-system/modal'
 import arrow from './assets/uniform-arrow.svg'
-import back from './assets/uniform-back.png'
 import front from './assets/uniform-front.png'
 import one from './assets/uniform-one.svg'
 import recycle from './assets/uniform-recycle.svg'
@@ -11,20 +10,12 @@ import moreScreen from './assets/uniform-step-2.png'
 import shopScreen from './assets/uniform-step-3.png'
 import clubSearchScreen from './assets/uniform-step-4.png'
 import wildcatsShopScreen from './assets/uniform-step-5.png'
-import trainingBack from './assets/uniform-training-back.png'
-import trainingFront from './assets/uniform-training-front.png'
 import two from './assets/uniform-two.svg'
 import { ClubInfoIntro } from './club-info-intro'
 import { newPlayerPages, sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
+import { uniformLabel, uniformProducts } from './uniform-products'
 import './uniforms-page.css'
-
-const products = [
-  { name: 'Wildcats playing singlet', required: true, price: '$50.00', type: 'singlet', front, back },
-  { name: 'Wildcats playing shorts', required: true, price: '$40.00', type: 'shorts' },
-  { name: 'Wildcats training singlet', required: false, price: '$40.00', type: 'singlet', front: trainingFront, back: trainingBack },
-  { name: 'Second hand', price: 'From $25.00', type: 'second-hand' },
-] as const
 
 const steps = [
   { screen: homeScreen, instruction: 'Tap More in the bottom right corner.' },
@@ -34,7 +25,7 @@ const steps = [
   { screen: wildcatsShopScreen, instruction: 'Choose your uniform items and add them to your cart.' },
 ]
 
-function UniformProduct({ product }: { product: typeof products[number] }) {
+function UniformProduct({ product }: { product: typeof uniformProducts[number] }) {
   const [open, setOpen] = useState(false)
   const { name, price, type } = product
   const isShorts = type === 'shorts'
@@ -65,7 +56,7 @@ function UniformProduct({ product }: { product: typeof products[number] }) {
           <p>Second hand uniforms available (Limited sizes and stock available).</p>
         ) : (
           <>
-            <h3>{name} ({product.required ? 'required' : 'optional'})</h3>
+            <h3>{uniformLabel(product)}</h3>
             <p>
               <button type="button" className="inline-text-link cursor-pointer" aria-label={`View size guide for ${name}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>View size guide</button>
             </p>
@@ -128,7 +119,7 @@ export function UniformsPage() {
       <div className="club-info-content uniforms-page">
         <ClubInfoIntro title="What you’ll need" description={sitePages.uniforms.intro} />
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-10 sm:gap-y-12 lg:gap-y-16">
-          {products.map(product => <UniformProduct key={product.name} product={product} />)}
+          {uniformProducts.map(product => <UniformProduct key={product.name} product={product} />)}
         </div>
         <section className="mt-12 flex flex-col items-start gap-6 bg-interaction-primary/10 p-6 sm:flex-row lg:mt-16 lg:p-10">
           <div className="shrink-0 rounded-2xl bg-interaction-primary p-3"><img src={recycle} alt="" /></div>

@@ -6,6 +6,7 @@ import { ClubInfoIntro } from './club-info-intro'
 import { ClubSignup } from './club-signup'
 import { sitePages } from './site-pages'
 import { WildcatsBanner } from './teams-landing-page'
+import { uniformLabel, uniformProducts } from './uniform-products'
 import './costs-page.css'
 
 function FeeList({ fees }: { fees: readonly (readonly [label: string, amount: string, note?: number])[] }) {
@@ -24,14 +25,14 @@ function FeeList({ fees }: { fees: readonly (readonly [label: string, amount: st
 function FeeSection({ id, title, description, children }: {
   id: string
   title: string
-  description: string
+  description?: string
   children: ReactNode
 }) {
   return (
-    <section className="grid gap-6 sm:gap-8" aria-labelledby={id}>
+    <section className="grid gap-4" aria-labelledby={id}>
       <div className="grid gap-2">
         <h2 id={id} className="text-ds-club-intro font-bold">{title}</h2>
-        <p className="text-body">{description}</p>
+        {description && <p className="text-body">{description}</p>}
       </div>
       {children}
     </section>
@@ -43,10 +44,9 @@ export function CostsPage() {
     <>
       <WildcatsBanner title={sitePages.costs.label} className="club-info-banner" />
       <div className="club-info-content">
-        <ClubInfoIntro title="What to budget for" description={sitePages.costs.intro} />
-
         <section className="grid gap-4" aria-labelledby="play-on-vouchers">
-          <div className="costs-page__voucher">
+          <ClubInfoIntro title="What to budget for" />
+          <div className="costs-page__voucher mt-2">
             <img className="shrink-0" src={playOnLogo} width="183" height="51" alt="" />
             <div className="grid gap-1">
               <h2 id="play-on-vouchers" className="text-ds-body font-bold">We accept Play On! Sports Vouchers</h2>
@@ -60,7 +60,7 @@ export function CostsPage() {
           </p>
         </section>
 
-        <FeeSection id="club-fees" title="Season club fees" description="As a not-for-profit, your fees go towards training, equipment and running the club.">
+        <FeeSection id="club-fees" title="Season club fees">
           <div className="costs-page__fees text-body">
             <FeeList fees={[
               ['Under 10s', '$285'],
@@ -77,19 +77,15 @@ export function CostsPage() {
               ['Wide World of Sport BQ Facility Fee', '$5.50'],
             ]} />
           </div>
-          <ol className="grid list-decimal gap-4 pl-5 text-small text-text-muted">
+          <ol className="mt-2 grid list-decimal gap-4 pl-5 text-small text-text-muted sm:mt-4">
             <li>Basketball Queensland registration is valid for 12 months and payable only by new players or those whose registration expires before the season ends.</li>
             <li>The RedCity Roar Association fee is payable each season by all players.</li>
           </ol>
         </FeeSection>
 
-        <FeeSection id="uniform-fees" title="Uniforms" description="If your child outgrows their uniform, you can swap it for another size for free if it’s in good condition.">
+        <FeeSection id="uniform-fees" title="Uniforms">
           <div className="costs-page__fees text-body">
-            <FeeList fees={[
-              ['Wildcats reversible club singlet', '$62'],
-              ['Wildcats club shorts', '$40'],
-              ['Wildcats training singlet', '$33'],
-            ]} />
+            <FeeList fees={uniformProducts.map(product => [uniformLabel(product), product.price] as const)} />
             <a className="costs-page__uniform-link text-ds-club-action" href={sitePages.uniforms.path}>
               <span className="shrink-0 rounded-full bg-surface-default p-2"><img src={shirt} width="20" height="20" alt="" /></span>
               <span className="grow">Get more information on our uniforms and what you need to do</span>
