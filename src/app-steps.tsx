@@ -51,8 +51,10 @@ export function AppSteps({ steps, labelledBy, guide = false, firstStep = 1 }: {
   return (
     <div className="app-guide">
       {list}
-      <div ref={captions} className="app-guide__captions text-small" aria-hidden="true">
-        {instructions}
+      <div className="app-guide__sticky" aria-hidden="true">
+        <div ref={captions} className="app-guide__captions text-small">
+          {instructions}
+        </div>
       </div>
     </div>
   )

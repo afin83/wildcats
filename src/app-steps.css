@@ -53,7 +53,7 @@
     align-self: start;
   }
 
-  .app-guide__captions {
+  .app-guide__sticky {
     display: none;
   }
 
@@ -67,29 +67,44 @@
     }
 
     .app-steps,
+    .app-guide__sticky {
+      margin-inline: -1.25rem;
+    }
+
+    .app-steps,
     .app-guide__captions {
       --step-width: min(80cqi, 24.4375rem);
       grid-auto-flow: column;
       grid-auto-columns: var(--step-width);
       gap: 1rem;
-      margin-inline: -1.25rem;
-      padding-inline: calc((100% - var(--step-width)) / 2 + 1.25rem);
+      padding-inline: calc((100cqi - var(--step-width)) / 2);
     }
 
     .app-steps--guide,
-    .app-guide__captions {
+    .app-guide__sticky {
       grid-area: 1 / 1;
+    }
+
+    .app-guide__sticky {
+      /* Pin the opaque backing at the same edge as the header. Only the
+         inner caption track scrolls horizontally. */
+      --caption-offset: calc(var(--club-header-mobile-bar-height) + 2rem);
+      display: block;
+      align-self: start;
+      min-width: 0;
+      top: 0;
+      padding-block: var(--caption-offset) 0.75rem;
+      margin-block: calc(-1 * var(--caption-offset)) -0.75rem;
+      pointer-events: none;
     }
 
     .app-guide__captions {
       display: grid;
-      align-self: start;
       overflow: hidden;
-      pointer-events: none;
     }
   }
 
-  .app-guide__captions,
+  .app-guide__sticky,
   .app-steps--guide > li > p {
     position: sticky;
     z-index: 1;
@@ -108,14 +123,6 @@
   }
 
   @media (width < 64rem) {
-    .app-guide__captions {
-      /* Paint the logo clearance inside the sticky surface so WebKit never
-         needs to repaint a shadow to cover the scrolling screenshot. */
-      top: var(--club-header-mobile-bar-height);
-      padding-block: 2rem 0.75rem;
-      margin-block: -2rem -0.75rem;
-    }
-
     .app-steps--guide > li > p {
       position: static;
       opacity: 0;

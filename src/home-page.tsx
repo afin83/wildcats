@@ -68,8 +68,8 @@ const competitionTopics = [
       'Our volunteer coaches share a passion for basketball and have completed coaching courses to help players develop their skills, build confidence and reach their potential in a supportive environment.',
       'Our referees, both juniors and adults, undertake structured training to develop their knowledge of the game and ensure competition is fair, safe and enjoyable for everyone.',
     ],
-    action: sitePages.newToBasketball.label,
-    href: sitePages.newToBasketball.path,
+    action: sitePages.coaches.label,
+    href: sitePages.coaches.path,
   },
 ]
 
