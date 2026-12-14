@@ -29,9 +29,38 @@
     display: none;
   }
 
+  .ds-celebration__origin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+  }
+
+  .ds-celebration__flight {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .ds-celebration__flight > span {
+    opacity: 0;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .ds-celebration[data-playing] .ds-celebration__badge {
       animation: ds-celebration-check-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ds-celebration__flight > span {
+      position: absolute;
+      left: var(--origin-x);
+      top: var(--origin-y);
+      translate: -50% -50%;
+      /* Keep the maximum rise of 58vh within the space above the badge. */
+      --peak: calc(-1 * var(--rise) * min(100vh, var(--origin-y) / 0.58));
+      animation-name: ds-celebration-flight;
+      animation-fill-mode: forwards;
     }
 
     .ds-celebration__burst {
@@ -93,6 +122,25 @@
     65% {
       opacity: 1;
       transform: scale(1.08);
+    }
+  }
+
+  @keyframes ds-celebration-flight {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+      animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
+    }
+
+    42% {
+      opacity: 1;
+      transform: translate3d(var(--drift), var(--peak), 0) rotate(calc(var(--spin) * 0.45)) scale(1);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.55);
+    }
+
+    to {
+      opacity: 0;
+      transform: translate3d(calc(var(--drift) * 1.25), calc(var(--peak) + var(--fall)), 0) rotate(var(--spin)) scale(0.9);
     }
   }
 

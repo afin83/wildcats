@@ -285,7 +285,7 @@ export function RegistrationPage() {
   if (step === 4) {
     return (
       <section className="registration-page registration-complete" aria-labelledby="registration-complete-title">
-        <Celebration />
+        <Celebration effect="confetti" />
         <h1 id="registration-complete-title" ref={heading} tabIndex={-1} className="font-club-display text-ds-club-callout sm:text-ds-club-section font-bold uppercase">Success! Your request has been sent</h1>
         <p className="registration-complete__message text-body">Keep an eye on your inbox. We’ve sent you a confirmation email and will be in touch soon to let you know what to expect next.</p>
         <p className="registration-complete__message text-small text-muted">This is a preview. Your details stay on this page.</p>

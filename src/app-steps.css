@@ -91,12 +91,15 @@
 
   .app-guide__captions,
   .app-steps--guide > li > p {
-    /* Clear the part of the Wildcats logo that extends below the header. */
-    --instruction-top: calc(var(--club-header-mobile-bar-height) + 2rem);
     position: sticky;
-    top: var(--instruction-top);
     z-index: 1;
     background: var(--ds-color-surface-default);
+  }
+
+  .app-steps--guide > li > p {
+    /* Clear the part of the Wildcats logo that extends below the header. */
+    --instruction-top: calc(var(--club-header-mobile-bar-height) + 2rem);
+    top: var(--instruction-top);
     box-shadow: 0 -1.5rem var(--ds-color-surface-default), 0 -3rem var(--ds-color-surface-default), 0 0.75rem var(--ds-color-surface-default);
 
     @media (width >= 68rem) {
@@ -105,6 +108,14 @@
   }
 
   @media (width < 64rem) {
+    .app-guide__captions {
+      /* Paint the logo clearance inside the sticky surface so WebKit never
+         needs to repaint a shadow to cover the scrolling screenshot. */
+      top: var(--club-header-mobile-bar-height);
+      padding-block: 2rem 0.75rem;
+      margin-block: -2rem -0.75rem;
+    }
+
     .app-steps--guide > li > p {
       position: static;
       opacity: 0;
