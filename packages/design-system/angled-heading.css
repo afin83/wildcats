@@ -18,6 +18,8 @@
     /* Keep the top edge flush and allow the lower lettering to extend past the heading. */
     clip-path: inset(0 0 -100vmax);
     margin-block-end: calc(-1 * var(--ds-angled-heading-bleed));
+    /* The decorative bleed overlaps the content below the title. */
+    pointer-events: none;
     font-family: var(--ds-font-club-display);
     font-style: italic;
     font-weight: 700;
@@ -53,6 +55,7 @@
   }
 
   .ds-angled-heading__title {
+    pointer-events: auto;
     color: var(--ds-angled-heading-accent);
     overflow-wrap: anywhere;
   }
