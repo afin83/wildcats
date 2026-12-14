@@ -6,7 +6,7 @@ import { InfoIcon, PlusIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { competitionAgeGroup } from './competition-age'
 import { RegistrationHeading } from './registration-heading'
-import { seasons } from './season-schedule'
+import { playerInfoSeasons } from './season-schedule'
 import { sitePages } from './site-pages'
 import './registration-page.css'
 
@@ -18,7 +18,6 @@ const categories = [{ label: 'Boys', value: 'Boys' }, { label: 'Girls', value: '
 const mobilePattern = String.raw`(?:0[ \-]*4|\+?61[ \-]*4)(?:[ \-]*[0-9]){8}`
 const namePattern = String.raw`.*\S.*`
 const dateFormatter = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-const competitionDateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' })
 
 const emptyGuardian = { firstName: '', lastName: '', email: '', mobile: '', notes: '' }
 const emptyPlayer = {
@@ -28,23 +27,26 @@ const emptyPlayer = {
 type Guardian = typeof emptyGuardian
 type Player = typeof emptyPlayer & { id: number }
 
-function competitionYear() {
-  const parts = competitionDateFormatter.formatToParts(new Date())
-  const year = Number(parts.find(part => part.type === 'year')?.value)
-  const month = Number(parts.find(part => part.type === 'month')?.value)
-  // Summer and winter share the calendar year in which their seasons conclude.
-  const summerOpening = seasons.find(season => season.id === 'summer')!.openingWeek
-  return month >= Number(summerOpening.slice(5, 7)) ? year + 1 : year
-}
+type SignupSeasons = ReturnType<typeof playerInfoSeasons>
 
-function CompetitionAgeGroup({ result, year }: { result: ReturnType<typeof competitionAgeGroup>; year: number }) {
+function CompetitionAgeGroup({ birthDate, seasons }: { birthDate: string; seasons: SignupSeasons }) {
+  const year = seasons.current.competitionYear
+  const result = competitionAgeGroup(birthDate, year)
+  const nextGroup = competitionAgeGroup(birthDate, seasons.next.competitionYear)?.group
   const [open, setOpen] = useState(false)
   const dialogId = useId()
 
   return (
     <>
       <div className="registration-age">
-        <p className="text-body" aria-live="polite">Competition age group: <strong>{result?.label ?? '–'}</strong></p>
+        <p className="text-body" aria-live="polite">
+          Competition age group:{' '}
+          {result?.group && nextGroup && nextGroup.age > result.group.age ? (
+            <>Currently in <strong>U{result.group.age}</strong>, moving to <strong>U{nextGroup.age}</strong> next season.</>
+          ) : (
+            <strong>{result?.label ?? '–'}</strong>
+          )}
+        </p>
         {result && (
           <IconButton
             className="registration-age__info"
@@ -113,9 +115,9 @@ function RegistrationIntro({ start }: { start: () => void }) {
   )
 }
 
-function PlayerFields({ player, year, multiple, index, update, remove }: {
+function PlayerFields({ player, seasons, multiple, index, update, remove }: {
   player: Player
-  year: number
+  seasons: SignupSeasons
   multiple: boolean
   index: number
   update: (details: Partial<typeof emptyPlayer>) => void
@@ -124,7 +126,6 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
   const title = `Player ${index + 1}`
   const titleId = `registration-player-${player.id}`
   const autofillSection = `section-player${player.id}`
-  const ageGroup = competitionAgeGroup(player.birthDate, year)
   const field = (name: keyof typeof emptyPlayer) => textField(playerFieldName(player.id, name), player[name], value => update({ [name]: value }))
   return (
     <div className="registration-fields registration-player" role={multiple ? 'group' : undefined} aria-labelledby={multiple ? titleId : undefined}>
@@ -139,7 +140,7 @@ function PlayerFields({ player, year, multiple, index, update, remove }: {
       <div className="registration-birth-date">
         <DateOfBirthPicker name={playerFieldName(player.id, 'birthDate')} required value={player.birthDate}
           onValueChange={birthDate => update({ birthDate })} />
-        <CompetitionAgeGroup result={ageGroup} year={year} />
+        <CompetitionAgeGroup birthDate={player.birthDate} seasons={seasons} />
       </div>
       <RadioGroup label="Team category" name={playerFieldName(player.id, 'category')} options={categories} variant="boxed" value={player.category} onValueChange={category => update({ category })} required />
       <NativeSelect label="Basketball experience" required {...field('experience')}>
@@ -214,7 +215,7 @@ export function RegistrationPage() {
   const [guardian, setGuardian] = useState(emptyGuardian)
   const [acknowledged, setAcknowledged] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [year] = useState(competitionYear)
+  const [seasons] = useState(playerInfoSeasons)
   const nextPlayerId = useRef(2)
   const heading = useRef<HTMLHeadingElement>(null)
   const pendingFocus = useRef<string | 'heading' | null>(null)
@@ -311,7 +312,7 @@ export function RegistrationPage() {
                 <PlayerFields
                   key={player.id}
                   player={player}
-                  year={year}
+                  seasons={seasons}
                   index={index}
                   multiple={players.length > 1}
                   update={details => setPlayers(current => current.map(item => item.id === player.id ? { ...item, ...details } : item))}
@@ -334,7 +335,7 @@ export function RegistrationPage() {
                   rows={[
                     ['Player name', `${player.firstName.trim()} ${player.lastName.trim()}`],
                     ['Date of birth', dateFormatter.format(new Date(player.birthDate))],
-                    ['Team age group', competitionAgeGroup(player.birthDate, year)?.label ?? '–'],
+                    ['Team age group', competitionAgeGroup(player.birthDate, seasons.current.competitionYear)?.label ?? '–'],
                     ['Team category', player.category],
                     ['Basketball experience', player.experience],
                     ...(player.experience === juniorClub ? [
