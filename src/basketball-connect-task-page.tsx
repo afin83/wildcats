@@ -78,7 +78,7 @@ export default function BasketballConnectTaskPage({ task }: { task: Task }) {
         <div className="mb-10 space-y-12 lg:mb-24 lg:space-y-20">
           {'groups' in guide ? guide.groups.map(({ id, title, firstStep, steps }) => (
             <section key={id} aria-labelledby={id}>
-              <h2 id={id} className="mb-6 border-b border-border-subtle pb-4 text-ds-lead font-bold">{title}</h2>
+              <h2 id={id} className="mb-8 border-b border-border-subtle pb-4 text-ds-lead font-bold lg:mb-6">{title}</h2>
               <AppSteps steps={steps} firstStep={firstStep} labelledBy={id} guide />
             </section>
           )) : (

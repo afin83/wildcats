@@ -59,11 +59,14 @@
 
   @media (width < 64rem) {
     .app-guide {
+      /* Keep the full white strip inside the guide even before it sticks.
+         Clipping an overhanging sticky layer can leave a stale crop in WebKit. */
+      --caption-clearance: 2rem;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
+      margin-block-start: calc(-1 * var(--caption-clearance));
       margin-inline: -1.25rem;
       padding-inline: 1.25rem;
-      overflow: clip;
     }
 
     .app-steps,
@@ -85,16 +88,16 @@
       grid-area: 1 / 1;
     }
 
+    .app-steps--guide {
+      margin-block-start: var(--caption-clearance);
+    }
+
     .app-guide__sticky {
-      /* Pin the opaque backing at the same edge as the header. Only the
-         inner caption track scrolls horizontally. */
-      --caption-offset: calc(var(--club-header-mobile-bar-height) + 2rem);
       display: block;
       align-self: start;
       min-width: 0;
-      top: 0;
-      padding-block: var(--caption-offset) 0.75rem;
-      margin-block: calc(-1 * var(--caption-offset)) -0.75rem;
+      top: var(--club-header-mobile-bar-height);
+      padding-block: var(--caption-clearance) 0.75rem;
       pointer-events: none;
     }
 
