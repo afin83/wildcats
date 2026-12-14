@@ -11,6 +11,7 @@ import { CostsPage } from './costs-page'
 import { Footer } from './footer'
 import { HallOfFamePage } from './hall-of-fame-page'
 import { Header } from './header'
+import { Locations } from './locations'
 import { NewPlayersGuide, TrainingAndGamesPage, TryoutsPage } from './new-to-basketball'
 import { NewPlayersLayout, SectionPageLayout } from './new-players-layout'
 import { RegistrationPage } from './registration-page'
@@ -140,6 +141,7 @@ function App() {
               <h2 id="about-content-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">{aboutPage.contentTitle}</h2>
               <p className="text-body sm:text-lead">{aboutPage.intro}</p>
             </section>
+            {page === sitePages.locations && <Locations />}
           </SectionPageLayout>
         ) : (
           <>

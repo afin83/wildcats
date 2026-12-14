@@ -1,0 +1,7 @@
+@layer components {
+  .venue-map {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 16rem;
+  }
+}

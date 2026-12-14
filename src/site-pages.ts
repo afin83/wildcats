@@ -13,7 +13,7 @@ export const sitePages = {
   },
   locations: {
     path: '/new-players/locations', label: 'Locations', title: 'Where we train and play', searchKeywords: 'Training and game venues',
-    intro: 'Find the venues used for Wildcats training and games, and check where to go before your first session.',
+    intro: 'Check your team’s training details or game fixture, then use the maps below to find your court.',
   },
   teams: {
     path: '/team-information', label: 'Our Teams', title: 'Our Teams', searchKeywords: 'Season resources',
