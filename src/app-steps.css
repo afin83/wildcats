@@ -13,17 +13,21 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
 
       &.app-steps--guide {
-        row-gap: 5rem;
+        /* Match the subgrid gap so spacing between rows can't stretch captions. */
+        row-gap: 1rem;
+
+        & > li {
+          overflow: clip;
+        }
+
+        & > li:nth-child(n + 4) {
+          margin-block-start: var(--step-row-spacing, 4rem);
+        }
       }
     }
 
     @media (width < 64rem) {
-      --step-width: min(80cqi, 24.4375rem);
-      grid-auto-flow: column;
-      grid-auto-columns: var(--step-width);
-      gap: 1rem;
-      margin-inline: -1.25rem;
-      padding-inline: calc((100% - var(--step-width)) / 2 + 1.25rem);
+      grid-template-rows: auto auto;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
@@ -33,6 +37,77 @@
         scroll-snap-align: center;
         scroll-snap-stop: always;
       }
+    }
+  }
+
+  /* Share the caption track across each row, independent of image aspect ratios. */
+  .app-steps > li {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+    min-width: 0;
+  }
+
+  .app-steps > li > :last-child {
+    align-self: start;
+  }
+
+  .app-guide__captions {
+    display: none;
+  }
+
+  @media (width < 64rem) {
+    .app-guide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      overflow: clip;
+    }
+
+    .app-steps,
+    .app-guide__captions {
+      --step-width: min(80cqi, 24.4375rem);
+      grid-auto-flow: column;
+      grid-auto-columns: var(--step-width);
+      gap: 1rem;
+      margin-inline: -1.25rem;
+      padding-inline: calc((100% - var(--step-width)) / 2 + 1.25rem);
+    }
+
+    .app-steps--guide,
+    .app-guide__captions {
+      grid-area: 1 / 1;
+    }
+
+    .app-guide__captions {
+      display: grid;
+      align-self: start;
+      overflow: hidden;
+      pointer-events: none;
+    }
+  }
+
+  .app-guide__captions,
+  .app-steps--guide > li > p {
+    /* Clear the part of the Wildcats logo that extends below the header. */
+    --instruction-top: calc(var(--club-header-mobile-bar-height) + 2rem);
+    position: sticky;
+    top: var(--instruction-top);
+    z-index: 1;
+    background: var(--ds-color-surface-default);
+    box-shadow: 0 -1.5rem var(--ds-color-surface-default), 0 -3rem var(--ds-color-surface-default), 0 0.75rem var(--ds-color-surface-default);
+
+    @media (width >= 68rem) {
+      --instruction-top: calc(var(--club-header-desktop-bar-height) + 3rem);
+    }
+  }
+
+  @media (width < 64rem) {
+    .app-steps--guide > li > p {
+      position: static;
+      opacity: 0;
     }
   }
 }

@@ -19,7 +19,7 @@
     background: var(--ds-color-surface-overlay);
   }
 
-  :is(.teams-landing__group, .team-group-sidebar__links a)[aria-disabled="true"] {
+  .teams-landing__group[aria-disabled="true"] {
     opacity: 0.6;
   }
 
@@ -39,8 +39,7 @@
     border-color: var(--ds-color-border-default);
   }
 
-  .team-group-page[data-theme="dark"] .team-group-navigation__triggers .ds-button:hover,
-  .team-group-page[data-theme="dark"] .team-group-sidebar__links a[href]:not([aria-current="page"]):hover {
+  .team-group-page[data-theme="dark"] .team-group-navigation__triggers .ds-button:hover {
     background: var(--ds-gray-600);
   }
 

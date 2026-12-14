@@ -1,0 +1,61 @@
+@layer components {
+  .section-navigation {
+    --section-active: var(--ds-color-interaction-primary);
+    --section-hover: color-mix(in srgb, var(--ds-color-interaction-primary) 6%, var(--ds-color-surface-default));
+    --section-hover-text: var(--ds-color-interaction-primary);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  [data-theme="dark"] .section-navigation {
+    --section-active: var(--ds-color-primary-dark);
+    --section-hover: var(--ds-color-surface-overlay);
+    --section-hover-text: var(--ds-white);
+  }
+
+  .section-navigation a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .section-navigation a[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .section-navigation a[href]:not([aria-current="page"]):hover {
+    background: var(--section-hover);
+    color: var(--section-hover-text);
+  }
+
+  .section-navigation a:focus-visible {
+    outline: 2px solid var(--ds-color-interaction-focus);
+    outline-offset: -2px;
+  }
+
+  .section-navigation a[aria-current="page"],
+  .section-navigation a.ds-select__option[aria-current="page"] {
+    background: var(--section-active);
+    color: var(--ds-white);
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+  }
+
+  .section-navigation__icon {
+    flex: 0 0 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
+}

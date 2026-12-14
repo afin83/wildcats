@@ -1,8 +1,8 @@
-import { CaretDownIcon, CheckIcon, DeviceMobileCameraIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, DeviceMobileCameraIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AngledHeading, type AngledHeadingProps } from '../packages/design-system/angled-heading'
 import { Button } from '../packages/design-system/button'
-import { Icon, type IconProps } from '../packages/design-system/icon'
+import { SectionNavigation, type SectionLink } from './section-navigation'
 import { Modal } from '../packages/design-system/modal'
 import ageGroupsPhoto from './assets/age-groups/basketball-game.jpg'
 import teamPhoto from './assets/new-players/intro-team.jpg'
@@ -30,7 +30,6 @@ const sectionLinks = [
 ]
 
 type HeroPhoto = { src: string; alt: string; position?: string }
-type SectionLink = { path: string; label: string; icon: string | IconProps['icon'] }
 type PageLink = Pick<SectionLink, 'path' | 'label'> & { description: string }
 
 const teamHuddle: HeroPhoto = { src: teamPhoto, alt: 'Junior basketball players in a team huddle on court' }
@@ -142,18 +141,7 @@ export function SectionPageLayout({ path, title, twoLines, photo, navigationLabe
           </Button>
           <Modal id={drawerId} open={drawerOpen} onClose={() => setDrawerOpen(false)} title={navigationLabel} presentation="sheet">
             <nav aria-label={sectionLabel}>
-              <ul className="ds-select__drawer-options" role="list">
-                {links.map(({ path: href, label }) => (
-                  <li key={href}>
-                    <a className="ds-select__option text-body" href={href} aria-current={href === path ? 'true' : undefined} onClick={event => {
-                      if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setDrawerOpen(false)
-                    }}>
-                      {label}
-                      {href === path && <Icon icon={CheckIcon} weight="bold" size={20} />}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <SectionNavigation links={links} path={path} onClose={() => setDrawerOpen(false)} />
             </nav>
           </Modal>
         </div>
@@ -173,18 +161,7 @@ export function SectionPageLayout({ path, title, twoLines, photo, navigationLabe
       </div>
       <div className="new-players-layout__columns">
         <nav className="new-players-layout__navigation" aria-label={sectionLabel}>
-          <ul role="list">
-            {links.map(({ path: href, label, icon }) => (
-              <li key={href}>
-                <a className="text-body" href={href} aria-current={href === path ? 'page' : undefined}>
-                  {typeof icon === 'string' ? (
-                    <span className="new-players-layout__nav-icon" style={{ maskImage: `url("${icon}")` }} aria-hidden="true" />
-                  ) : <Icon icon={icon} size={28} className="shrink-0" />}
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <SectionNavigation links={links} path={path} />
         </nav>
         <div className="new-players-layout__content">{children}</div>
       </div>

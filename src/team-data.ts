@@ -61,7 +61,7 @@ function directoryTeam(row: TeamRow): Team {
     training: row.training === 'Closed' ? undefined : row.training,
     venue: row.venue === 'Closed' ? undefined : row.venue,
     outcome: row.outcome ?? undefined,
-    venueHref: row.venue_url ?? undefined,
+    venueHref: directoryLink(row.venue_url, 'venue'),
     facebookHref: directoryLink(row.facebook_url, 'facebook'),
     players: row.player_names,
   }
@@ -102,7 +102,6 @@ type PlayerTeam = {
 }
 
 export type PlayerSearchResult = {
-  id: string
   display_name: string
   teams: (PlayerTeam & { is_current: boolean })[]
   medals: (PlayerTeam & { medal: 'gold' | 'silver' | 'bronze' })[]

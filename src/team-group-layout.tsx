@@ -45,7 +45,7 @@ export function TeamGroupLayout({
   return (
     <div className="team-group-layout">
       <div className="team-group-main">
-        <ButtonLink className="team-group-back-link" href={backLink.href} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
+        <ButtonLink className="team-group-back-link -ms-4.5" href={backLink.href} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
           {backLink.label}
         </ButtonLink>
         <AngledHeading

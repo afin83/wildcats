@@ -1,8 +1,39 @@
-name: Typography
+name: Application checks
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: local-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test directory migrations and visitor permissions on PostgreSQL
+        run: |
+          set -eu
+          psql -X -v ON_ERROR_STOP=1 -f scripts/ci-database.sql
+          for migration in supabase/migrations/*.sql; do
+            psql -X -v ON_ERROR_STOP=1 --single-transaction -f "$migration"
+          done
+          psql -X -v ON_ERROR_STOP=1 -f supabase/verify_team_directory.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/verify_request_limits.sql
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -11,3 +42,7 @@ jobs:
         with:
           node-version: 24
       - run: npm run check:typography
+      - run: node --experimental-strip-types --test scripts/directory-privacy.test.mjs
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm audit --audit-level=high

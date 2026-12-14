@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import './app-steps.css'
 
 export type AppStep = {
@@ -14,11 +15,25 @@ export function AppSteps({ steps, labelledBy, guide = false, firstStep = 1 }: {
   guide?: boolean
   firstStep?: number
 }) {
-  return (
-    <ol start={firstStep} className={`app-steps text-small${guide ? ' app-steps--guide' : ''}`} tabIndex={0} aria-labelledby={labelledBy} role="list">
-      {steps.map(({ instruction, screen, alt, width = 590, height = 1278 }, index) => (
-        <li key={index} className="grid min-w-0 grid-rows-[1fr_auto] gap-4">
-          <p className="flex min-h-12 gap-2"><span>{firstStep + index}.</span>{instruction}</p>
+  const captions = useRef<HTMLDivElement>(null)
+  const instructions = steps.map(({ instruction }, index) => (
+    <p key={index} className="flex gap-2"><span>{firstStep + index}.</span>{instruction}</p>
+  ))
+
+  const list = (
+    <ol
+      start={firstStep}
+      className={`app-steps text-small${guide ? ' app-steps--guide' : ''}`}
+      tabIndex={0}
+      aria-labelledby={labelledBy}
+      role="list"
+      onScroll={event => {
+        if (captions.current) captions.current.scrollLeft = event.currentTarget.scrollLeft
+      }}
+    >
+      {steps.map(({ screen, alt, width = 590, height = 1278 }, index) => (
+        <li key={index}>
+          {instructions[index]}
           {screen ? (
             <img src={screen} alt={alt ?? ''} width={width} height={height} className="h-auto w-full" loading="lazy" draggable={false} />
           ) : (
@@ -27,5 +42,18 @@ export function AppSteps({ steps, labelledBy, guide = false, firstStep = 1 }: {
         </li>
       ))}
     </ol>
+  )
+
+  if (!guide) return list
+
+  // Keep the sticky layer outside the horizontal scroller. The list retains
+  // the accessible captions and reserves their shared height below the layer.
+  return (
+    <div className="app-guide">
+      {list}
+      <div ref={captions} className="app-guide__captions text-small" aria-hidden="true">
+        {instructions}
+      </div>
+    </div>
   )
 }

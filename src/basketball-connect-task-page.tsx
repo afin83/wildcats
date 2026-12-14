@@ -69,7 +69,7 @@ export default function BasketballConnectTaskPage({ task }: { task: Task }) {
   return (
     <div className="@container">
       <article className="basketball-connect-task">
-        <ButtonLink href={parent.path} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
+        <ButtonLink className="-ms-4.5" href={parent.path} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
           {parent.label}
         </ButtonLink>
         <p className="mt-4 text-body text-interaction-primary uppercase">{parent.title}</p>

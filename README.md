@@ -12,7 +12,7 @@ React and TypeScript with Vite and Tailwind CSS v4. Use Node 22.12+ within the N
 
 One development server serves both the public app and the local DesignSystem reference.
 
-The team directory and player search use Supabase. See [team data setup and club handover](supabase/README.md) for environment variables, admin updates, and production setup.
+The team directory and player search use Supabase. See [directory administration](supabase/README.md) for everyday updates. **Before moving from personal accounts to Wildcats ownership, follow the [club handover guide](HANDOVER.md).** It covers GitHub, Supabase, Storage, Vercel, DNS, verification and rollback.
 
 ## Design system
 
@@ -230,4 +230,4 @@ The public navigation and page heading copy are defined in `src/site-pages.ts`. 
 
 The Basketball seasons page at `/new-players/basketball-seasons` describes the stages of a junior season. The age-group calculator uses the season dates in `src/season-schedule.ts`. Families can check team fixtures in BasketballConnect.
 
-Vercel can import the future GitHub repository using the root `vercel.json`, which builds and deploys `dist/`. Set the Vercel runtime to Node 22 or 24. Supabase can be added to the app once it needs auth or data. Keep Supabase client setup in the app and store any server credentials in server-side environment variables.
+Vercel builds the Vite app using the root `vercel.json` and deploys `dist/`. Use Node 24 for parity with CI. The directory needs the two public Supabase build variables in `.env.example`. Keep database credentials and privileged keys out of the frontend.

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { directoryLink } from '../src/directory-privacy.ts'
+import { directoryLink, playerSearchTerm } from '../src/directory-privacy.ts'
+
+test('player searches send only the first word and next initial', () => {
+  for (const [input, expected] of [
+    ['Alex', 'Alex'], ['Alex Lee', 'Alex L'], ['Drew H.', 'Drew H'],
+    ['Anne-Marie O’Connell', 'Anne-Marie O'], ['Sam de Silva', 'Sam d'],
+    ['Mary Jane Smith', 'Mary J'], ['Alex   Éclair', 'Alex É'],
+  ]) assert.equal(playerSearchTerm(input), expected)
+})
 
 test('group and map links allow recognised destinations', () => {
   const group = 'https://www.facebook.com/groups/123/'

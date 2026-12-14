@@ -4,29 +4,30 @@ import { flushSync } from 'react-dom'
 import { Icon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { searchSitePages } from './site-search'
-import { searchPlayers, type PlayerSearchResult } from './team-data'
+import { playerSearchTerm } from './directory-privacy'
+import { DirectoryRateLimitError, searchPlayers, type PlayerSearchResult } from './team-data'
 import { hallOfFamePath, normalisePlayerName, teamGroupPath, type TeamMedal } from './team-groups'
 
-type SearchResponse = { query: string; players: PlayerSearchResult[] | null; matchedInitial?: boolean }
+type SearchResponse = { query: string; players: PlayerSearchResult[] | null; matchedInitial?: boolean; error?: string }
 type SearchMatch = { id: string; name: string; subtitle: string; href: string; medal?: TeamMedal }
 type PlayerMatch = SearchMatch & { teamId: string; isCurrent: boolean }
 
 async function findPlayers(query: string, signal: AbortSignal): Promise<SearchResponse> {
-  const matches = await searchPlayers(query, signal)
-  const maskedQuery = /^(.+ \p{L}\p{M}*)[\p{L}'’‘\p{Pd}][\p{L}\p{M}'’‘\p{Pd}]*$/u.exec(query)?.[1]
-  if (matches.length || !maskedQuery) return { query, players: matches }
-
-  // A typed surname can suggest an initial. The public directory only verifies that initial.
+  const maskedQuery = playerSearchTerm(query)
   const initialMatches = await searchPlayers(maskedQuery, signal)
+  if (maskedQuery === query) return { query, players: initialMatches }
+  // Resolve multi-word given names locally without sending more of the query.
+  const typed = normalisePlayerName(query).replaceAll('.', '')
   const term = normalisePlayerName(maskedQuery).replaceAll('.', '')
-  const players = initialMatches.filter(player =>
-    normalisePlayerName(player.display_name).replaceAll('.', '').endsWith(term),
-  )
+  const players = initialMatches.filter(player => {
+    const label = normalisePlayerName(player.display_name).replaceAll('.', '')
+    return label.endsWith(term) || label.includes(typed) || typed.startsWith(label)
+  })
   return { query, players, matchedInitial: players.length > 0 }
 }
 
 function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean): PlayerMatch[] {
-  return players.flatMap(player => {
+  return players.flatMap((player, playerIndex) => {
     const medals = new Map(player.medals.map(team => [team.team_id, team]))
     const teams = new Map([...player.teams, ...player.medals].map(team => [team.team_id, team]))
     const currentTeamIds = new Set(player.teams.filter(team => team.is_current).map(team => team.team_id))
@@ -38,7 +39,7 @@ function getSearchMatches(players: PlayerSearchResult[], hallOfFame: boolean): P
       const path = hallOfFame && medal ? hallOfFamePath : teamGroupPath
 
       return {
-        id: `${player.id}-${team.team_id}`,
+        id: `${playerIndex}-${team.team_id}`,
         name: player.display_name,
         subtitle: `U${team.age_group}${division} ${team.team_name} · ${season}`,
         href: `${path(team.age_group, team.season_id)}#team-${team.team_id}`,
@@ -144,7 +145,11 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
     const timer = window.setTimeout(() => {
       findPlayers(query, controller.signal).then(
         result => { if (!controller.signal.aborted) setResponse(result) },
-        () => { if (!controller.signal.aborted) setResponse({ query, players: null }) },
+        error => {
+          if (!controller.signal.aborted) setResponse({
+            query, players: null, error: error instanceof DirectoryRateLimitError ? error.message : undefined,
+          })
+        },
       )
     }, 200)
     return () => {
@@ -208,7 +213,7 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   let status = ''
   if (query.length < 2) status = global ? 'Enter at least two characters to find a page or player.' : 'Enter at least two characters to find a player.'
   else if (players === undefined && !resultCount) status = 'Searching players…'
-  else if (players === null) status = 'Player search is unavailable. Try again.'
+  else if (players === null) status = response?.error ?? 'Player search is unavailable. Try again.'
   else if (!resultCount) status = global ? 'No pages or players match your search.' : 'No players match your search.'
   else if (hasSameTeamName) status = 'Players on the same team share this name. Check with the club to confirm the player.'
   else if (response?.query === query && response.matchedInitial) status = 'Player results match the last initial. Check the team and season.'

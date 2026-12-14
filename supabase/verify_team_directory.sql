@@ -1,6 +1,26 @@
 -- Run as the database owner in development. The fixtures are rolled back.
 begin;
 
+do $$
+declare
+  visitor text;
+begin
+  foreach visitor in array array['anon', 'authenticated'] loop
+    if has_column_privilege(visitor, 'wildcats_private.players', 'roster_labels', 'select')
+       or has_column_privilege(visitor, 'wildcats_private.players', 'display_name', 'select')
+       or pg_has_role(visitor, 'wildcats_label_reader', 'member') then
+      raise exception '% can access intermediate player labels', visitor;
+    end if;
+  end loop;
+  if exists (select 1 from pg_roles where rolname = 'wildcats_label_reader'
+             and (rolcanlogin or rolbypassrls or rolsuper))
+     or has_schema_privilege('wildcats_label_reader', 'wildcats_private', 'create')
+     or has_column_privilege('wildcats_label_reader', 'wildcats_private.players', 'last_name', 'select') then
+    raise exception 'Label reader has excessive privileges';
+  end if;
+end;
+$$;
+
 insert into wildcats_private.seasons (id, label, starts_on, ends_on)
 values ('directory-check', 'Directory check', '2000-01-01', '2000-12-31');
 
@@ -61,12 +81,17 @@ values ('00000000-0000-4000-8000-000000000001', 'Drew', 'Hart'),
        ('00000000-0000-4000-8000-000000000003', 'Drew', 'Harris'),
        ('00000000-0000-4000-8000-000000000004', 'Drew', 'Hudson'),
        ('00000000-0000-4000-8000-000000000005', 'Sam', 'Example'),
-       ('00000000-0000-4000-8000-000000000006', 'Sam', 'Example');
+       ('00000000-0000-4000-8000-000000000006', 'Sam', 'Example'),
+       ('00000000-0000-4000-8000-000000000007', 'Alex', 'Smith'),
+       ('00000000-0000-4000-8000-000000000008', 'Alex', 'Smyth'),
+       ('00000000-0000-4000-8000-000000000009', 'Alex', 'Lee'),
+       ('00000000-0000-4000-8000-000000000010', 'Alex', 'Lees'),
+       ('00000000-0000-4000-8000-000000000011', 'Shortcheck', 'X');
 
 insert into wildcats_private.roster_memberships (team_entry_id, player_id)
 select '99a13073-8a6a-4e6f-b196-5f7747ba6a40', id
 from wildcats_private.players
-where id between '00000000-0000-4000-8000-000000000001' and '00000000-0000-4000-8000-000000000006';
+where id between '00000000-0000-4000-8000-000000000001' and '00000000-0000-4000-8000-000000000011';
 
 insert into wildcats_private.roster_memberships (team_entry_id, player_id)
 values ('160499b9-1739-4c57-9e5e-ab1a0ffa773b', '00000000-0000-4000-8000-000000000002');
@@ -75,7 +100,46 @@ set local role anon;
 
 do $$
 begin
+  if not exists (select 1 from public.wildcats_team_directory
+                 where season_id = 'directory-check' and outcome = 'gold' and cardinality(player_names) = 0)
+     or exists (select 1 from public.wildcats_search_players('zenox')
+                where teams @> '[{"season_id":"directory-check"}]') then
+    raise exception 'A default-private player appeared in a roster or search';
+  end if;
+end;
+$$;
+
+reset role;
+update wildcats_private.players set publication = 'roster'
+where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32';
+
+set local role authenticated;
+do $$
+begin
+  if not exists (select 1 from public.wildcats_team_directory
+                 where season_id = 'directory-check' and outcome = 'gold' and player_names = array['Zéno’x H.'])
+     or exists (select 1 from public.wildcats_search_players('zenox')
+                where teams @> '[{"season_id":"directory-check"}]')
+     or has_column_privilege('wildcats_private.players', 'publication', 'update') then
+    raise exception 'Roster-only access failed for a signed-in visitor';
+  end if;
+end;
+$$;
+
+reset role;
+update wildcats_private.players set publication = 'searchable'
+where id in (
+  select membership.player_id from wildcats_private.roster_memberships membership
+  join wildcats_private.team_entries team on team.id = membership.team_entry_id
+  where team.season_id = 'directory-check'
+);
+
+set local role anon;
+do $$
+begin
   if has_column_privilege('wildcats_private.players', 'last_name', 'select')
+     or has_column_privilege('wildcats_private.players', 'publication', 'update')
+     or has_column_privilege('wildcats_private.players', 'publication_changed_at', 'select')
      or has_column_privilege('wildcats_private.players', 'middle_names', 'select')
      or has_table_privilege('wildcats_private.roster_memberships', 'insert, update, delete')
      or has_table_privilege('wildcats_private.finals_results', 'insert, update, delete') then
@@ -85,12 +149,20 @@ begin
   if not exists (
     select 1 from public.wildcats_team_directory
     where season_id = 'directory-check' and outcome = 'gold'
-      and player_names @> array['Zéno’x Hi.', 'Zéno’x He.', 'Late E.',
-                                'Drew Hart.', 'Drew Hartl.', 'Drew Harr.', 'Drew Hu.']
-      and cardinality(array_positions(player_names, 'Sam E.')) = 2
-      and cardinality(player_names) = 9
+      and 'Late E.' = any(player_names)
+      and player_names @> array['Zéno’x Hi.', 'Zéno’x He.', 'Drew Hu.',
+          'Drew H. (1)', 'Drew H. (2)', 'Drew H. (3)', 'Sam E. (1)', 'Sam E. (2)',
+          'Alex Smi.', 'Alex Smy.', 'Alex L. (1)', 'Alex L. (2)', 'Shortcheck']
+      and cardinality(player_names) = 14
   ) then
-    raise exception 'The anonymous roster is missing the gold medal or the shortest distinguishing labels';
+    raise exception 'The anonymous roster is missing the gold medal or safely disambiguated labels';
+  end if;
+
+  if (select count(*) from public.wildcats_search_players('alex')
+      where teams @> '[{"season_id":"directory-check"}]' and display_name in ('Alex S.', 'Alex L.')) <> 4
+     or not exists (select 1 from public.wildcats_search_players('shortcheck')
+                    where teams @> '[{"season_id":"directory-check"}]' and display_name = 'Shortcheck') then
+    raise exception 'Search must not include extended labels or one-letter surnames';
   end if;
 
   if not exists (
@@ -106,28 +178,24 @@ begin
   end if;
 
   if exists (
-    select 1 from public.wildcats_search_players('fe22a4')
-    where id = 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
+    select 1 from public.wildcats_search_players('zenox h.') as result
+    where to_jsonb(result) ? 'id'
   ) then
-    raise exception 'Player search exposed part of an internal ID as a name';
+    raise exception 'Player search returned an internal player ID';
   end if;
 
   if not exists (
     select 1 from public.wildcats_search_players('zenox h.')
-    where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32'
-      and display_name = 'Zéno’x H.'
+    where display_name = 'Zéno’x H.'
       and teams @> '[{"season_id":"directory-check","is_current":false}]'
       and medals @> '[{"medal":"gold"}]'
   ) then
     raise exception 'The public search is missing the past team or season medal';
   end if;
 
-  if (select count(*) from public.wildcats_search_players('zenox h.') where id in (
-    'd717fea3-d309-48d3-ad43-ddded5cd5d32', 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
-  )) <> 2 or not exists (
+  if (select count(*) from public.wildcats_search_players('zenox h.') where teams @> '[{"season_id":"directory-check"}]') <> 2 or not exists (
     select 1 from public.wildcats_search_players('zenox h.')
-    where id = 'fe22a44a-e5f5-4984-bb1e-0270044c7d2e'
-      and display_name = 'Zéno’x H.'
+    where display_name = 'Zéno’x H.'
       and teams @> '[{"team_name":"Directory Check"}]'
       and medals = '[]'
   ) then
@@ -136,16 +204,72 @@ begin
 
   if not exists (
     select 1 from public.wildcats_search_players('Rostered')
-    where id = '210bddda-14e4-44fd-9c7c-979ba3cd0120'
-      and teams @> '[{"team_name":"Other Team"}]'
+    where teams @> '[{"team_name":"Other Team"}]'
       and medals @> '[{"team_name":"Directory Check","medal":"gold"}]'
       and jsonb_array_length(medals) = 1
   ) or not exists (
     select 1 from public.wildcats_search_players('Late')
-    where id = '089a0182-719a-4710-8e30-705dceb89e38'
-      and medals = '[]'
+    where teams @> '[{"season_id":"directory-check"}]' and medals = '[]'
   ) then
     raise exception 'Medal credits changed with later roster edits';
+  end if;
+end;
+$$;
+
+-- The legacy GET view retains team metadata only. The POST RPC scopes rosters
+-- to one season and age, or to that season's medal winners.
+set local request.method = 'GET';
+do $$
+begin
+  if exists (select 1 from public.wildcats_team_directory where cardinality(player_names) > 0) then
+    raise exception 'Unmetered team request returned player names';
+  end if;
+  perform set_config('request.method', 'POST', true);
+  if not exists (select 1 from public.wildcats_get_teams('directory-check', 16)
+                 where player_names = array['Drew H.', 'Rostered E.'])
+     or (select count(*) from public.wildcats_get_teams('directory-check', null)
+         where outcome = 'gold' and cardinality(player_names) = 14) <> 1 then
+    raise exception 'Metered team or medal results were incorrect';
+  end if;
+end;
+$$;
+set local request.method = '';
+
+reset role;
+update wildcats_private.players set publication = 'private'
+where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32';
+
+set local role anon;
+do $$
+declare
+  withdrawn constant uuid := 'd717fea3-d309-48d3-ad43-ddded5cd5d32';
+begin
+  if exists (select 1 from wildcats_private.players where id = withdrawn)
+     or exists (select 1 from wildcats_private.roster_memberships where player_id = withdrawn)
+     or exists (select 1 from wildcats_private.medal_recipients where player_id = withdrawn)
+     or not exists (select 1 from public.wildcats_team_directory
+                    where season_id = 'directory-check' and outcome = 'gold'
+                      and cardinality(array_positions(player_names, 'Zéno’x H.')) = 1)
+     or (select count(*) from public.wildcats_search_players('zenox')
+         where teams @> '[{"season_id":"directory-check"}]') <> 1
+     or exists (select 1 from public.wildcats_search_players('zenox')
+                where medals @> '[{"season_id":"directory-check"}]') then
+    raise exception 'Withdrawal failed or affected a teammate with the same label';
+  end if;
+end;
+$$;
+
+reset role;
+do $$
+begin
+  if not exists (
+    select 1 from wildcats_private.players p
+    join wildcats_private.roster_memberships m on m.player_id = p.id
+    join wildcats_private.medal_recipients r on r.player_id = p.id
+    where p.id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32'
+      and p.publication = 'private' and p.publication_changed_at is not null
+  ) then
+    raise exception 'Withdrawal lost private history or the change timestamp';
   end if;
 end;
 $$;

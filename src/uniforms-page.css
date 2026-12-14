@@ -2,6 +2,7 @@
 
 @layer components {
   .club-info-content.uniforms-page {
+    --step-row-spacing: 1rem;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding-bottom: clamp(5rem, 13vw, 15.5rem);

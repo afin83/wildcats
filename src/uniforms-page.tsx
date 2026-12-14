@@ -89,7 +89,7 @@ function OrderGuide() {
         </li>
       </ol>
       <h3 id="app-steps" className="border-b border-border-subtle pb-4 text-ds-lead font-bold">How to order through the Basketball Connect app</h3>
-      <AppSteps steps={uniformOrderSteps} labelledBy="app-steps" />
+      <AppSteps steps={uniformOrderSteps} labelledBy="app-steps" guide />
     </section>
   )
 }
