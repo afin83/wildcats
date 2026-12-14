@@ -1,11 +1,31 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'wildcats-local-contact',
+      apply: 'serve',
+      configureServer(server) {
+        const env = loadEnv(server.config.mode, server.config.envDir, 'CONTACT_')
+        server.middlewares.use('/api/contact-email', (request, response, next) => {
+          if (!('method' in request) || request.method !== 'POST' || !('url' in request)) return next()
+          const topic = String(request.url).match(/^\/(general|uniforms|sponsorships)$/)?.[1]
+          if (!topic) return next()
+          const email = env[`CONTACT_${topic.toUpperCase()}_EMAIL`]
+          if (!email || !/^[a-z0-9._+-]+@capalabawildcats\.com\.au$/i.test(email)) {
+            response.writeHead(503)
+            response.end()
+            return
+          }
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          response.end(JSON.stringify({ email }))
+        })
+      },
+    },
     {
       name: 'wildcats-design-system-preview',
       apply: 'serve',

@@ -1,0 +1,70 @@
+@layer components {
+  .contact-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    width: min(100% - 2.5rem, 63.125rem);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 2vw, 2.5rem) clamp(4rem, 10vw, 12rem);
+  }
+
+  .contact-signup {
+    background: var(--ds-color-surface-brand) url('./assets/contact-signup.svg') calc(50% - 5px) calc(50% - 6px) no-repeat;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.375rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--ds-gray-300);
+    border-radius: 0.75rem;
+    cursor: pointer;
+  }
+
+  .contact-row:hover,
+  .contact-row[aria-expanded="true"] {
+    border-color: var(--ds-color-interaction-primary);
+    background: var(--ds-brand-primary-50);
+  }
+
+  .contact-copy[data-copied] {
+    --ds-button-palette-base: var(--ds-green-700);
+    --ds-button-hover-background: transparent;
+    --ds-button-active-background: transparent;
+  }
+
+  .contact-copy__success {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .contact-copy > [aria-hidden="true"] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-copy:not([data-copied]) {
+      transition: color 250ms ease-out, background-color 250ms ease-out;
+    }
+
+    .contact-copy:not([data-copied]) > span {
+      transition: opacity 250ms ease-out;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 575fr) minmax(0, 354fr);
+      gap: clamp(2.5rem, 5vw, 5.0625rem);
+    }
+  }
+}

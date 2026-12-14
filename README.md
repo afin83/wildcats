@@ -226,8 +226,18 @@ Privacy Policy and Terms of service link to `#` until their destinations are ava
 
 ## Hosting and data
 
-The public navigation and page heading copy are defined in `src/site-pages.ts`. Internal pages use the shared site header, AngledHeading, and footer. The homepage uses the Brand surface. The Contact and Sign up pages currently contain their page headings and introductions.
+The public navigation and page heading copy are defined in `src/site-pages.ts`. Internal pages use the shared site header, AngledHeading, and footer. The homepage uses the Brand surface.
 
 The Basketball seasons page at `/new-players/basketball-seasons` describes the stages of a junior season. The age-group calculator uses the season dates in `src/season-schedule.ts`. Families can check team fixtures in BasketballConnect.
 
 Vercel builds the Vite app using the root `vercel.json` and deploys `dist/`. Use Node 24 for parity with CI. The directory needs the two public Supabase build variables in `.env.example`. Keep database credentials and privileged keys out of the frontend.
+
+### Contact email
+
+Run `npm run dev` and open `/contact` to try the email reveals. The development server reads the server variables below from `.env.local`. Only addresses ending in `@capalabawildcats.com.au` are accepted. Missing or invalid addresses fall back to Facebook. Production defaults to a Facebook fallback. The enquiry form previews success locally without sending email.
+
+To activate protected email on Vercel later:
+
+1. Set production-only server variables `CONTACT_GENERAL_EMAIL`, `CONTACT_UNIFORMS_EMAIL` and `CONTACT_SPONSORSHIPS_EMAIL`. Never prefix an address with `VITE_`.
+2. Configure a Vercel firewall rate limit for `POST /api/contact-email`. Review the [BotID setup](https://vercel.com/docs/botid/get-started) and project settings. The client and function request Basic verification.
+3. Set the public flag `VITE_CONTACT_ENABLED=true` for Production, then redeploy. Check each topic on the production domain and confirm that unverified requests return no address. To disable, remove the flag and redeploy.
