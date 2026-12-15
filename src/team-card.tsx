@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { ImageIcon, LockSimpleIcon, StarIcon } from '@phosphor-icons/react'
+import { ImageIcon, StarIcon } from '@phosphor-icons/react'
 import { Button, ButtonLink } from '../packages/design-system/button'
 import { Icon } from '../packages/design-system/icon'
 import facebookIcon from './assets/team-groups/facebook.png'
@@ -14,6 +14,7 @@ type TeamCardProps = {
   team: Team
   headingLevel?: 'h2' | 'h3'
   medal?: TeamMedal
+  showFacebook?: boolean
 }
 
 function getMobileMapHref(href: string, userAgent: string) {
@@ -33,15 +34,15 @@ function getMobileMapHref(href: string, userAgent: string) {
   return isAndroid ? `geo:0,0?q=${destination}` : `https://maps.apple.com/search?query=${destination}`
 }
 
-export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal }: TeamCardProps) {
+export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, showFacebook = false }: TeamCardProps) {
   const headingId = useId()
   const cardId = `team-${team.id}`
   const card = useRef<HTMLElement>(null)
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string>()
-  const { teams, availableSeason, show } = useTeamAccess()
+  const { teams, show } = useTeamAccess()
   const details = teams?.find(item => item.id === team.id)
-  const countLabel = team.playerCount == null ? 'Team roster'
-    : `${team.playerCount} ${team.playerCount === 1 ? 'superstar' : 'superstars'} on this team`
+  const countLabel = team.playerCount == null ? 'team roster'
+    : `${team.playerCount} ${team.playerCount === 1 ? 'player' : 'players'} on the team`
   const photo = details?.photoAlt ? { url: '/api/training/photo?team=' + team.id, alt: details.photoAlt } : undefined
   const venueHref = directoryLink(details?.venue_url ?? null, 'venue')
   const mobileMapHref = !medal && venueHref ? getMobileMapHref(venueHref, navigator.userAgent) : undefined
@@ -81,10 +82,6 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal }: Tea
               {details?.assistantCoach && <p>Assistant coach: <strong>{details.assistantCoach}</strong></p>}
               {!medal && details?.training && <p>Training: <strong>{details.training}</strong></p>}
             </div>
-            {!details && availableSeason && (
-              <Button variant="outline" appearance={medal ? 'default' : 'inverse'} size="sm"
-                startIcon={LockSimpleIcon} aria-haspopup="dialog" onClick={show}>Show team details</Button>
-            )}
             {!medal && details?.venue && (venueHref ? (
               <a
                 className="team-card__venue text-ds-body font-bold"
@@ -101,11 +98,11 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal }: Tea
         </header>
         {!details?.players.length ? (
           <div className="team-card__players text-ds-body font-bold">
-            {details ? <p className="team-card__player text-center">{countLabel}</p> : (
+            {details ? <p className="team-card__player text-center">{team.playerCount == null ? 'Team roster' : countLabel}</p> : (
               <button type="button" className="team-card__player flex items-center justify-center gap-2"
                 aria-haspopup="dialog" onClick={show}>
-                <StarIcon weight="fill" size={22} aria-hidden />
-                {countLabel}
+                <StarIcon weight="fill" size={22} className="shrink-0" aria-hidden />
+                View {countLabel}
                 <span className="sr-only"> — Unlock {team.name} team details</span>
               </button>
             )}
@@ -120,10 +117,14 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal }: Tea
           </ul>
         )}
       </div>
-      {team.facebookHref && <footer className="team-card__facebook">
-        <ButtonLink variant="outline" className={facebookClass} href={team.facebookHref} target="_blank" rel="noopener noreferrer">
-          {facebookContent}
-        </ButtonLink>
+      {showFacebook && <footer className="team-card__facebook">
+        {team.facebookHref ? (
+          <ButtonLink variant="outline" className={facebookClass} href={team.facebookHref} target="_blank" rel="noopener noreferrer">
+            {facebookContent}
+          </ButtonLink>
+        ) : (
+          <Button variant="outline" className={facebookClass} disabled>{facebookContent}</Button>
+        )}
       </footer>}
     </article>
   )

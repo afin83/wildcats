@@ -2,7 +2,7 @@
 
 Use the [team access guide](../TRAINING_ACCESS.md) for the project setup, private photo proxy, session behaviour and [administrator SQL templates](admin/training_access.sql).
 
-The `wildcats_private` schema holds the club’s seasons, team entries, players, roster memberships and finals results. Keep that schema, `wildcats_training` and `wildcats_limits` out of the Data API’s exposed schemas. The app reads `wildcats_seasons` and calls `wildcats_get_teams` via POST. Only the private session API can run player search. Only use player IDs in the admin dashboard.
+The `wildcats_private` schema holds the club’s seasons, team entries, players, roster memberships and finals results. Keep that schema, `wildcats_training` and `wildcats_limits` out of the Data API’s exposed schemas. The app reads `wildcats_seasons` and calls `wildcats_get_teams` via POST. The app does not expose player search. Only use player IDs in the admin dashboard.
 
 Copy `.env.example` to `.env.local` for local development and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the project's Connect panel. Use a `sb_publishable_` key. Production builds use these same variable names with the club project’s values. Keep database credentials, player files and database exports outside Git.
 
@@ -20,17 +20,17 @@ Applying the player publication migration makes **every existing player private*
 
 In the Supabase Dashboard, open **Table Editor → wildcats_private → players**. Confirm the player by ID and team membership, edit `publication`, and save.
 
-| Setting | Team and Hall of Fame rosters | Player search, including past teams and medals |
-| --- | --- | --- |
-| `private` | Hidden | Hidden |
-| `roster` | Masked roster name | Hidden |
-| `searchable` | Masked roster name | First name and surname initial with history |
+| Setting | Unlocked team and Hall of Fame rosters |
+| --- | --- |
+| `private` | Hidden |
+| `roster` | Masked roster name |
+| `searchable` | Masked roster name, retained for compatibility |
 
-After unlock, rosters start with the first name and surname initial. When visible teammates share a label, the roster uses up to three surname characters to distinguish them, always hiding at least one character. If necessary, it falls back to numbered labels such as “Alex L. (1)” and “Alex L. (2)”. Numbers can change when the roster changes. Search never uses extended prefixes or numbers. One-character surnames are omitted everywhere in the directory.
+After unlock, rosters start with the first name and surname initial. When visible teammates share a label, the roster uses up to three surname characters to distinguish them, always hiding at least one character. If necessary, it falls back to numbered labels such as “Alex L. (1)” and “Alex L. (2)”. Numbers can change when the roster changes. One-character surnames are omitted everywhere in the directory.
 
 Only unlocked browsers can see approved player names. A roster-only player can still be found by browsing unlocked teams. The database records the latest setting change in `publication_changed_at`. Keep evidence of approval separately in the club’s private records.
 
-To withdraw publication, change the setting to `private` and save. Verify the team page and search in both locked and newly unlocked sessions. Existing open pages and previously downloaded copies can retain earlier information. Leave memberships and medal records intact. Review photos, captions and other manually written content separately. This setting only controls directory names and search results.
+To withdraw publication, change the setting to `private` and save. Verify the team page in both locked and newly unlocked sessions. Existing open pages and previously downloaded copies can retain earlier information. Leave memberships and medal records intact. Review photos, captions and other manually written content separately. This setting only controls directory names.
 
 ### Directory database permissions
 
@@ -38,7 +38,7 @@ The private views `team_roster_player_names` and `player_directory_names` use th
 
 ### Request limits
 
-The database allows 60 searches and 30 roster requests per fixed minute per IPv4 address or IPv6 /64. Team pages and Hall of Fame share the roster quota. Shared networks share a quota. The app displays a retry message on HTTP 429. Season lists and team metadata remain public. The GET view and POST directory both omit names and training details.
+The database allows 30 roster requests per fixed minute per IPv4 address or IPv6 /64. Team pages and Hall of Fame share the roster quota. Shared networks share a quota. The app displays a retry message on HTTP 429. Season lists and team metadata remain public. The GET view and POST directory both omit names and training details.
 
 The counter uses the gateway's Cloudflare client address or the first forwarded address, with a shared fallback when neither is present. Only use this behind a gateway that controls those headers. Counters contain a salted, minute-specific hash and expire on subsequent requests. These limits slow bulk requests but cannot prevent copying published data or requests from many addresses.
 

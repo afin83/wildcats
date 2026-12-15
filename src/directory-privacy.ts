@@ -3,13 +3,6 @@ export function rosterCount(row: { player_count?: number | null; player_names?: 
   return row.player_count ?? row.player_names?.length
 }
 
-// Keep the rest of a typed surname in the browser, including compound surnames.
-export function playerSearchTerm(query: string) {
-  const [first, next] = query.trim().split(/\s+/u, 2)
-  const initial = next?.match(/\p{L}\p{M}*/u)?.[0]
-  return initial ? `${first} ${initial}` : first
-}
-
 export function directoryLink(value: string | null, kind: 'facebook' | 'venue') {
   if (!value) return
   try {

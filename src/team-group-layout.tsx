@@ -4,8 +4,8 @@ import { Button, BackLink } from '../packages/design-system/button'
 import { ageGroupPages } from './age-group-guides'
 import ageGroupIcon from './assets/new-players/nav-age-groups.svg'
 import { GuideCardLink } from './guide-card-link'
-import { PlayerSearch } from './player-search'
 import { TeamGroupSidebar } from './team-group-navigation'
+import { TeamSeasonHeading } from './team-season-heading'
 import type { DivisionFilter, TeamDivision, TeamSeason } from './team-groups'
 import './team-group-page.css'
 
@@ -49,9 +49,7 @@ export function TeamGroupLayout({
   return (
     <div className="team-group-layout">
       <div className="team-group-main">
-        <BackLink className="team-group-back-link" href={backLink.href}>
-          {backLink.label}
-        </BackLink>
+        <BackLink className="team-group-back-link" href={backLink.href}>{backLink.label}</BackLink>
         <AngledHeading
           className="team-group-pattern"
           title={`U${age}s`}
@@ -65,11 +63,8 @@ export function TeamGroupLayout({
             <GuideCardLink href={guide.path} icon={ageGroupIcon} title={`New to ${guide.label}?`}
               description="See what to expect at training and on game day." />
           )}
-          <h2 id="team-group-season-title" className="text-section min-[68rem]:text-ds-section-wide">{sectionTitle}</h2>
-          <div className="team-group-rosters__controls">
-            {divisionFilters}
-            <PlayerSearch hallOfFame={hallOfFame} triggerLabel="Search for players" />
-          </div>
+          <TeamSeasonHeading id="team-group-season-title" title={sectionTitle} />
+          {divisionFilters}
           {children}
         </section>
       </div>

@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { NativeSelect } from '../packages/design-system/form-controls'
 import directoryArrow from './assets/team-groups/directory-arrow.svg'
-import { PlayerSearch } from './player-search'
 import { getTeamSeasons } from './team-data'
+import { TeamSeasonHeading } from './team-season-heading'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import './teams-landing-page.css'
 
@@ -43,12 +43,7 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
       <section className="teams-landing__directory" aria-labelledby={sectionTitle ? 'teams-landing-season' : undefined} aria-label={sectionTitle ? undefined : `${title} directory`}>
         <div className="teams-landing__tools">
           {(sectionTitle || reserveSeasonTitle) && (
-            <div className={[
-              'text-section min-[68rem]:text-ds-section-wide',
-              reserveSeasonTitle && 'min-h-[1lh] max-[30rem]:min-h-[2lh]',
-            ].filter(Boolean).join(' ')}>
-              {sectionTitle && <h2 id="teams-landing-season">{sectionTitle}</h2>}
-            </div>
+            <TeamSeasonHeading id="teams-landing-season" title={sectionTitle} reserveSpace={reserveSeasonTitle} />
           )}
           {tools}
         </div>
@@ -58,20 +53,19 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
   )
 }
 
-export function TeamDirectoryControls({ seasons, selectedSeason, onSeasonChange, hallOfFame, loadingSeason }: {
+export function TeamDirectoryControls({ seasons, selectedSeason, onSeasonChange, loadingSeason }: {
   seasons?: readonly TeamSeason[] | null
   selectedSeason?: string
   onSeasonChange: (season: string) => void
-  hallOfFame?: boolean
   loadingSeason?: boolean
 }) {
+  if (!loadingSeason && !seasons?.length) return null
   return (
-    <PlayerSearch hallOfFame={hallOfFame} seasonControl={loadingSeason || seasons?.length ? (
-      <NativeSelect label={null} aria-label="Season" className="teams-player-search__season" value={selectedSeason ?? ''} disabled={loadingSeason} onChange={event => onSeasonChange(event.currentTarget.value)}>
-        {loadingSeason && <option value="">Loading seasons…</option>}
-        {seasons?.map(season => <option key={season.id} value={season.id}>{season.label}</option>)}
-      </NativeSelect>
-    ) : undefined} />
+    <NativeSelect label={null} aria-label="Season" className="w-full text-ellipsis"
+      value={selectedSeason ?? ''} disabled={loadingSeason} onChange={event => onSeasonChange(event.currentTarget.value)}>
+      {loadingSeason && <option value="">Loading seasons…</option>}
+      {seasons?.map(season => <option key={season.id} value={season.id}>{season.label}</option>)}
+    </NativeSelect>
   )
 }
 

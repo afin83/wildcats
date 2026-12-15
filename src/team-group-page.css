@@ -53,9 +53,9 @@
   .team-group-back-link {
     position: absolute;
     z-index: 1;
-    inset-block-start: calc(var(--team-group-title-start) - 0.25rem);
+    inset-block-start: calc(var(--team-group-title-start) / 2);
     inset-inline-start: var(--team-group-column-start);
-    translate: 0 -100%;
+    translate: 0 -50%;
   }
 
   .team-group-pattern.ds-angled-heading {
@@ -91,11 +91,6 @@
     inset: 0 0 auto;
     border-block-start: 1px solid var(--ds-color-border-subtle);
     content: "";
-  }
-
-  .team-group-rosters__controls {
-    display: grid;
-    gap: 1rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -276,10 +271,6 @@
       gap: 1.5rem;
       margin-inline: var(--team-group-column-start) var(--team-group-column-end);
       padding-block: 2rem 5.5rem;
-    }
-
-    .team-group-rosters__controls:has(> .team-directory__filters) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .team-group-sidebar {

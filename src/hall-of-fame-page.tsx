@@ -128,7 +128,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
       sectionTitle={season?.label}
       mobileTitleLines={['Hall of', 'Fame']}
       theme="dark"
-      tools={<TeamDirectoryControls seasons={seasons} selectedSeason={selectedSeason} onSeasonChange={onSeasonChange} hallOfFame />}
+      tools={<TeamDirectoryControls seasons={seasons} selectedSeason={selectedSeason} onSeasonChange={onSeasonChange} />}
     >
       {content}
     </TeamsDirectoryLayout>

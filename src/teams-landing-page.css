@@ -29,7 +29,7 @@
   .teams-landing__tools {
     display: grid;
     gap: clamp(1rem, 1.25vw, 1.5rem);
-    width: min(100%, 46.3125rem);
+    width: 100%;
     margin-inline: auto;
   }
 
@@ -38,48 +38,15 @@
     border-block-start: 1px solid var(--ds-color-border-subtle);
   }
 
-  .teams-player-search {
-    scroll-margin-block-start: calc(var(--club-header-mobile-bar-height) + 1.5rem);
-  }
-
-  .teams-player-search__controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(0.5rem, 1.25vw, 1rem);
-  }
-
-  .teams-player-search__season {
-    text-overflow: ellipsis;
-  }
-
-  .teams-player-search__trigger {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-block-size: var(--ds-control-height-md);
-    padding-inline: 1rem;
-    border: 1px solid var(--ds-color-border-default);
-    border-radius: var(--ds-radius-lg);
-    corner-shape: var(--ds-control-shape);
-    background: var(--ds-color-surface-default);
-    color: var(--ds-color-text-primary);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .teams-player-search__trigger:hover {
-    background: var(--ds-color-surface-raised);
-  }
-
-  .teams-player-search__dialog {
+  .site-search__dialog {
     --ds-modal-panel-width: min(100%, 38rem);
   }
 
-  .teams-player-search__input-wrap {
+  .site-search__input-wrap {
     position: relative;
   }
 
-  .teams-player-search__input-wrap > svg {
+  .site-search__input-wrap > svg {
     position: absolute;
     inset-inline-start: 1rem;
     inset-block-start: 50%;
@@ -88,16 +55,16 @@
     pointer-events: none;
   }
 
-  .teams-player-search__input {
+  .site-search__input {
     padding-inline-start: 2.75rem;
   }
 
-  .teams-player-search__status {
+  .site-search__status {
     margin-block-start: 1rem;
     color: var(--ds-color-text-primary);
   }
 
-  .teams-player-search__results {
+  .site-search__results {
     display: grid;
     gap: 0.75rem;
     max-block-size: min(22rem, 46dvh);
@@ -107,17 +74,17 @@
     overscroll-behavior: contain;
   }
 
-  .teams-player-search__group-title {
+  .site-search__group-title {
     padding: 0.375rem 1rem;
     color: var(--ds-color-text-primary);
   }
 
-  .teams-player-search__results ul {
+  .site-search__results ul {
     display: grid;
     gap: 0.25rem;
   }
 
-  .teams-player-search__result {
+  .site-search__result {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -127,54 +94,53 @@
     color: var(--ds-color-text-primary);
   }
 
-  .teams-player-search__result:is(:hover, :focus-visible) {
+  .site-search__result:is(:hover, :focus-visible) {
     background: var(--ds-color-surface-raised);
   }
 
-  .teams-player-search__subtitle {
+  .site-search__subtitle {
     display: block;
     color: var(--ds-color-text-primary);
   }
 
-  .teams-player-search__trigger:focus-visible,
-  .teams-player-search__result:focus-visible,
+  .site-search__result:focus-visible,
   .teams-landing__group:focus-visible {
     outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: 2px;
   }
 
   .teams-landing__group:focus-visible,
-  .teams-player-search__result:focus-visible {
+  .site-search__result:focus-visible {
     outline-offset: -2px;
   }
 
   @media (width < 40rem) {
-    .ds-modal.teams-player-search__dialog[data-presentation="responsive"] {
-      --player-search-visible-height: var(--player-search-viewport-height, 100dvh);
+    .ds-modal.site-search__dialog[data-presentation="responsive"] {
+      --site-search-visible-height: var(--site-search-viewport-height, 100dvh);
       /* The keyboard can shrink the visual viewport without shrinking the page. */
-      --player-search-keyboard-space: max(0px, calc(100dvh - var(--player-search-visible-height)));
-      inset-block-start: var(--player-search-viewport-top, 0px);
-      block-size: calc(var(--player-search-visible-height) + var(--player-search-keyboard-space));
+      --site-search-keyboard-space: max(0px, calc(100dvh - var(--site-search-visible-height)));
+      inset-block-start: var(--site-search-viewport-top, 0px);
+      block-size: calc(var(--site-search-visible-height) + var(--site-search-keyboard-space));
       padding: 0;
     }
 
-    .teams-player-search__dialog .ds-modal__panel {
-      block-size: calc(var(--player-search-visible-height) * 0.94 + var(--player-search-keyboard-space));
-      padding-block-end: calc(max(1.5rem, env(safe-area-inset-bottom)) + var(--player-search-keyboard-space));
+    .site-search__dialog .ds-modal__panel {
+      block-size: calc(var(--site-search-visible-height) * 0.94 + var(--site-search-keyboard-space));
+      padding-block-end: calc(max(1.5rem, env(safe-area-inset-bottom)) + var(--site-search-keyboard-space));
       grid-template-rows: auto minmax(0, 1fr);
     }
 
-    .teams-player-search__body {
+    .site-search__body {
       display: flex;
       flex-direction: column;
       block-size: 100%;
     }
 
-    .teams-player-search__input-wrap {
+    .site-search__input-wrap {
       flex: none;
     }
 
-    .teams-player-search__results {
+    .site-search__results {
       min-block-size: 0;
       max-block-size: none;
     }
@@ -221,11 +187,7 @@
   }
 
   @media (width >= 40rem) {
-    .teams-player-search__controls[data-has-season] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .teams-player-search__dialog {
+    .site-search__dialog {
       --ds-modal-align: start;
       --ds-modal-padding: clamp(2rem, 12dvh, 7rem) 1.5rem 1.5rem;
     }
@@ -238,10 +200,6 @@
 
     .teams-landing__directory {
       margin-block-start: -1rem;
-    }
-
-    .teams-player-search {
-      scroll-margin-block-start: calc(var(--club-header-desktop-bar-height) + 1.5rem);
     }
 
     .teams-landing__group {

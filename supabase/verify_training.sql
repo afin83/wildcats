@@ -61,6 +61,7 @@ declare
   result jsonb;
 begin
   if has_function_privilege(current_user,'wildcats_training.manage(text,text,uuid,int,text)','execute')
+    or has_function_privilege(current_user,'wildcats_training.personal_code(text,text)','execute')
     or has_table_privilege(current_user,'wildcats_training.credentials','select') then raise exception 'Excess runtime grants'; end if;
   if wildcats_training.details('active',12,null) ? 'teams'
     or wildcats_training.search('Fixture',null,'192.0.2.1') is not null
@@ -86,7 +87,19 @@ reset role;
 
 do $$
 declare a uuid := (select team_id from issued where age=12);
+  personal text := upper(replace(wildcats_training.personal_code('active','issue'),'-',''));
 begin
+  if wildcats_training.unlock('active',personal,null,'me','P',null)->>'status' is distinct from '200'
+    or not wildcats_training.details('past',16,'P') ? 'teams'
+    or wildcats_training.details('next',18,'P') ? 'teams'
+    then raise exception 'Personal access'; end if;
+  perform wildcats_training.personal_code('active','revoke');
+  if wildcats_training.details('active',12,'P') ? 'teams'
+    or wildcats_training.unlock('active',personal,null,'me','P',null)->>'status'<>'401'
+    or not wildcats_training.details('active',12,'A') ? 'teams'
+    then raise exception 'Personal revocation'; end if;
+  personal:=upper(replace(wildcats_training.personal_code('active','issue'),'-',''));
+  perform wildcats_training.unlock('active',personal,null,'me','P',null);
   if exists(select from wildcats_training.manage('active','issue_missing')) then raise exception 'Repeated issuance'; end if;
   perform * from wildcats_training.manage('active','reset_team',a,1);
   if wildcats_training.details('active',12,'A') ? 'teams'
@@ -111,6 +124,9 @@ begin
     'two','B',null);
   if not wildcats_training.details('past',16,'B') ? 'teams' then raise exception 'Re-entry after forget'; end if;
   perform * from wildcats_training.manage('active','revoke_season',confirm_season=>'active');
+  if exists(select from wildcats_training.season_access where season='active' and personal_hash is not null)
+    or exists(select from wildcats_training.sessions where personal_season='active')
+    then raise exception 'Personal season revoke'; end if;
   if wildcats_training.details('past',16,'B') ? 'teams' then raise exception 'Revocation'; end if;
   if (select count(*) from wildcats_training.manage('active','reissue_season',confirm_season=>'active'))<>1
     or wildcats_training.available('active') then raise exception 'Reissue'; end if;

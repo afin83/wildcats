@@ -19,8 +19,16 @@ let cachedSeasons: TeamSeason[] | undefined
 
 type LoadedRoster = { age: number; season: TeamSeason; teams: Team[] | null; error?: string }
 
-function TeamDirectory({ age, teams, division }: { age: number; teams: Team[]; division: DivisionFilter }) {
+function TeamDirectory({ age, teams, division, isCurrent }: { age: number; teams: Team[]; division: DivisionFilter; isCurrent: boolean }) {
   const visibleTeams = teams.filter(team => division === 'All' || team.division === division)
+
+  if (!teams.length && age === 21) {
+    return (
+      <Alert variant="info" role="status">
+        Looking to play Under 21s? We don’t currently have a team listed for this season, but we’d love to hear from you. <a className="underline" href={sitePages.contact.path}>Contact us</a>.
+      </Alert>
+    )
+  }
 
   if (!teams.length) return <p className="text-body">No teams are listed for Under {age}s this season yet.</p>
 
@@ -28,7 +36,7 @@ function TeamDirectory({ age, teams, division }: { age: number; teams: Team[]; d
     <div className="team-directory">
       <p role="status" className="sr-only">{`${visibleTeams.length} ${visibleTeams.length === 1 ? 'team' : 'teams'} shown.`}</p>
       {visibleTeams.map(team => (
-        <TeamCard key={team.id} age={age} team={team} headingLevel="h3" />
+        <TeamCard key={team.id} age={age} team={team} headingLevel="h3" showFacebook={isCurrent} />
       ))}
     </div>
   )
@@ -114,7 +122,7 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
         )}>
         {roster ? (
           <div className="team-roster-content" key={`${roster.age}-${roster.season.id}`}>
-            {roster.teams ? <TeamDirectory age={roster.age} teams={roster.teams} division={division} /> : (
+            {roster.teams ? <TeamDirectory age={roster.age} teams={roster.teams} division={division} isCurrent={roster.season.isCurrent} /> : (
               <Alert variant="error" role="alert">{roster.error ?? 'Teams could not be loaded. Try refreshing the page.'}</Alert>
             )}
           </div>

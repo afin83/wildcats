@@ -1,4 +1,3 @@
-import { trainingRequest } from './team-access'
 import { directoryLink, rosterCount } from './directory-privacy'
 import type { Team, TeamDivision, TeamMedal, TeamOutcome, TeamSeason } from './team-groups'
 
@@ -76,27 +75,5 @@ export async function getMedalTeams(season: string, signal: AbortSignal): Promis
     const outcome = row.outcome
     if (outcome !== 'gold' && outcome !== 'silver' && outcome !== 'bronze') return []
     return [{ ...directoryTeam(row), age: row.age_group, outcome }]
-  })
-}
-
-type PlayerTeam = {
-  team_id: string
-  team_name: string
-  age_group: number
-  division: TeamDivision
-  season_id: string
-  season_label: string
-}
-
-export type PlayerSearchResult = {
-  display_name: string
-  teams: (PlayerTeam & { is_current: boolean })[]
-  medals: (PlayerTeam & { medal: 'gold' | 'silver' | 'bronze' })[]
-}
-
-export function searchPlayers(query: string, signal: AbortSignal): Promise<PlayerSearchResult[]> {
-  return trainingRequest<PlayerSearchResult[]>('search', { term: query }, signal).catch(error => {
-    if (error.message === '429') throw new DirectoryRateLimitError()
-    throw error
   })
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { localTrainingHandler, trainingHandler } from '../server/training.js'
 
 test('Vite accepts both loopback names only with matching origins on the configured port', async () => {
-  const handler = localTrainingHandler('search', { TRAINING_ORIGIN: 'http://127.0.0.1:3000' })
+  const handler = localTrainingHandler('details', { TRAINING_ORIGIN: 'http://127.0.0.1:3000' })
   async function status(host, origin = 'http://' + host) {
     const res = { setHeader() {}, end() {} }
     await handler({ method: 'POST', headers: { host, origin }, body: {} }, res)
@@ -20,6 +20,28 @@ const origin = 'https://example.test'
 const env = { TRAINING_ORIGIN: origin, TRAINING_FINGERPRINT_KEY: 'x'.repeat(32), VERCEL: '1' }
 const headers = { origin, 'content-type': 'application/json', 'x-vercel-forwarded-for': '192.0.2.10' }
 const code = { season: 'summer', code: 'abcd-2345', remember: true }
+test('only direct local Vite requests can use the configured shortcut', async () => {
+  const settings = { ...env, VERCEL: undefined, TRAINING_ORIGIN: 'http://localhost:3000',
+    TRAINING_LOCAL_SHORTCUT: 'sample', TRAINING_LOCAL_PERSONAL_CODE: 'example-code' }
+  let received
+  const db = () => async (_, season, normal) => {
+    received = normal
+    return [{ result: { status: 401 } }]
+  }
+  async function check(handler, remoteAddress, extra = {}) {
+    received = undefined
+    await handler({ method: 'POST', socket: { remoteAddress }, body: { ...code, code: 'Sam-ple' },
+      headers: { ...headers, host: 'localhost:3000', origin: settings.TRAINING_ORIGIN, ...extra } },
+    { setHeader() {}, end() {} })
+    return received
+  }
+  const local = localTrainingHandler('unlock', settings, db)
+  assert.equal(await check(local, '127.0.0.1'), 'EXAMPLECODE')
+  assert.equal(await check(local, '192.0.2.1'), 'SAMPLE')
+  assert.equal(await check(local, '::1', { 'x-forwarded-for': '192.0.2.1' }), 'SAMPLE')
+  assert.equal(await check(trainingHandler('unlock', settings, db), '127.0.0.1'), 'SAMPLE')
+})
+
 async function call(action, body, sql, options = {}) {
   const req = { method: 'POST', headers, body, ...options }
   const res = {
@@ -58,7 +80,7 @@ test('rejects cross-origin and malformed requests before SQL', async () => {
   assert.equal((await call('unlock', code, sql, { headers: { ...headers, origin: 'https://other.test' } })).statusCode, 403)
   assert.equal((await call('unlock', { ...code, token: 'x' }, sql)).statusCode, 400)
   assert.equal((await call('details', { team: 'x' }, sql)).statusCode, 400)
-  assert.equal((await call('search', { term: 'abc' }, sql)).statusCode, 401)
+  assert.equal((await call('search', { term: 'abc' }, sql)).statusCode, 400)
   assert.equal((await call('photo', {}, sql, { method: 'GET', url: '/photo?team=10000000-0000-4000-8000-000000000001' })).statusCode, 404)
 })
 

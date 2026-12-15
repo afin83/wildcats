@@ -9,7 +9,7 @@ import {
 import { CalendarBlankIcon, CourtBasketballIcon, DeviceMobileCameraIcon, HouseIcon, MagnifyingGlassIcon, PersonSimpleRunIcon, TrophyIcon, UsersFourIcon } from '@phosphor-icons/react'
 import { Logo } from '../packages/design-system/logo'
 import { aboutSectionPages } from './about-section'
-import { PlayerSearchDialog } from './player-search'
+import { SiteSearchDialog } from './site-search-dialog'
 import { newPlayerPages, sitePages } from './site-pages'
 import './header.css'
 
@@ -88,7 +88,6 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
   const [searchOpen, setSearchOpen] = useState(false)
   const dialogId = useId()
   const searchDialogId = `${dialogId}-search`
-  const hallOfFame = sitePages.hallOfFame.path
   const homeHref = navigationOrigin + home.path
   const joinHref = navigationOrigin + sitePages.signUp.path
   const navAppearance = appearance === 'primary' ? 'inverse' : 'default'
@@ -162,7 +161,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
             {desktopLink(costs)}
             {desktopLink(uniforms)}
             {showSiteSearch && (
-              <IconButton icon={MagnifyingGlassIcon} label="Search site and players" appearance={navAppearance} variant="text" size="sm"
+              <IconButton icon={MagnifyingGlassIcon} label="Search site" appearance={navAppearance} variant="text" size="sm"
                 aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
             )}
           </div>
@@ -174,7 +173,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         <ButtonLink className="club-header__signup" href={joinHref} appearance={navAppearance} size="sm">Sign up</ButtonLink>
         {showSiteSearch && (
           <IconButton className="club-header__mobile-search" appearance={navAppearance} variant="outline" size="md" icon={MagnifyingGlassIcon}
-            label="Search site and players" aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
+            label="Search site" aria-haspopup="dialog" aria-controls={searchDialogId} onClick={openSearch} />
         )}
         <IconButton className="club-header__menu-toggle" appearance={navAppearance} variant="outline" size="md" icon={ListIcon} label="Open navigation" aria-haspopup="dialog" aria-controls={dialogId} onClick={openDrawer} />
       </div>
@@ -211,8 +210,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
         </div>
       </dialog>
       {showSiteSearch && (
-        <PlayerSearchDialog id={searchDialogId} open={searchOpen} onClose={() => setSearchOpen(false)} scope="global"
-          hallOfFame={currentPath === hallOfFame || currentPath.startsWith(`${hallOfFame}/`)} />
+        <SiteSearchDialog id={searchDialogId} open={searchOpen} onClose={() => setSearchOpen(false)} />
       )}
     </header>
   )

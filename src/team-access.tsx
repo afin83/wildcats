@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../packages/design-system/button'
-import { Checkbox, TextInput } from '../packages/design-system/form-controls'
+import { TextInput } from '../packages/design-system/form-controls'
 import { Modal } from '../packages/design-system/modal'
 import { sitePages } from './site-pages'
 import { teamGroupPath } from './team-groups'
@@ -196,19 +196,17 @@ export function TeamAccessProvider({ children }: { children: ReactNode }) {
       {children}
       {notice && location.pathname.match(/^\/(team-information|hall-of-fame)/) &&
         <p role="alert" className="fixed inset-x-0 bottom-0 z-50 bg-surface p-4 text-center text-body">{notice}</p>}
-      <Modal open={open} title="Show team details" onClose={close} initialFocusRef={input}>
+      <Modal open={open} title="Show team info" onClose={close} initialFocusRef={input}>
         {open && <form className="grid gap-5" onSubmit={event => {
           event.preventDefault()
           if (busy) return
           const form = new FormData(event.currentTarget)
-          void unlock({ season: access.availableSeason, code: form.get('code'), remember: form.has('remember') }, false)
+          void unlock({ season: access.availableSeason, code: form.get('code'), remember: true }, false)
         }}>
-          <p>Enter your team access code to see player names, training times and locations, and Hall of Fame photos.</p>
           <TextInput ref={input} label="Team access code" name="code" required maxLength={32}
             autoComplete="off" autoCapitalize="characters" spellCheck={false} className="uppercase" />
           {error && <p role="alert" className="text-small">{error}</p>}
-          <Checkbox name="remember" defaultChecked label="Remember this device until the end of the season" />
-          <Button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Show team details'}</Button>
+          <Button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Show team info'}</Button>
           <p className="text-small"><strong>Need the code?</strong> Check your email. We’ve sent the code to all registered parents. Alternatively, <a className="underline" href={sitePages.contact.path} onClick={close}>contact us</a> for help.</p>
         </form>}
       </Modal>

@@ -1,6 +1,6 @@
 # Team access and club handover
 
-The implementation covers **Our Teams, Hall of Fame and player search**, including past seasons. The database schema and API names use `training` throughout. These controls take effect only after migration and deployment.
+The implementation covers **Our Teams and Hall of Fame**, including past seasons. The database schema and API names use `training` throughout. These controls take effect only after migration and deployment.
 
 ## What families can see
 
@@ -57,9 +57,9 @@ ALTER ROLE wildcats_training_runtime LOGIN;
 
 - The directory still returns the established response shape with null schedule and photo fields, an empty names array and a new player_count. Visitor access to the search RPC is revoked. Only the server can request private data after checking a session.
 - Vercel and the local Vite middleware run the same handlers. JSON POST requests require the configured origin. The unlock route accepts a season and either a normalised eight-character code or a 32-byte link token. The browser strips the link fragment before React mounts. Issuance and rotation lock the same season row as session creation.
-- The browser receives an opaque Secure, HttpOnly, SameSite=Lax cookie. Remember is selected by default and automatic for links. Uncheck it for a browser-session cookie. Browser session restoration may preserve it. Only the session digest is stored. The server verifies issuer version, availability and expiry on every private request. Visible pages refresh within five minutes and on return to the tab.
-- The photo route accepts a team UUID, checks access and looks up the approved path server-side. It streams the image without returning a storage key or reusable public URL. The search route filters results to allowed seasons. Private responses use no-store.
-- Five failed attempts per client per season or twenty across seasons in a fixed minute lead to a retry message. Search and public directory limits remain separate. On Vercel use the platform's [forwarded client address](https://vercel.com/docs/headers/request-headers). Local development uses the socket address.
+- The browser receives an opaque Secure, HttpOnly, SameSite=Lax cookie. Codes and magic links automatically remember access until the season ends. Select **Forget access** to sign out earlier. Only the session digest is stored. The server verifies issuer version, availability and expiry on every private request. Visible pages refresh within five minutes and on return to the tab.
+- The photo route accepts a team UUID, checks access and looks up the approved path server-side. It streams the image without returning a storage key or reusable public URL. The app has no player search endpoint. Private responses use no-store.
+- Five failed attempts per client per season or twenty across seasons in a fixed minute lead to a retry message. Public directory limits remain separate. On Vercel use the platform's [forwarded client address](https://vercel.com/docs/headers/request-headers). Local development uses the socket address.
 
 ### Release verification
 

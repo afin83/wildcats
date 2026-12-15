@@ -12,7 +12,7 @@ export default defineConfig({
       async configureServer(server) {
         const env = loadEnv(server.config.mode, server.config.envDir, ['TRAINING_', 'VITE_SUPABASE_URL'])
         const { localTrainingHandler } = await import('./server/training.js')
-        for (const action of ['details', 'unlock', 'forget', 'search', 'photo']) {
+        for (const action of ['details', 'unlock', 'forget', 'photo']) {
           server.middlewares.use('/api/training/' + action, localTrainingHandler(action, env))
         }
       },

@@ -76,12 +76,19 @@ async function photo(req, res, sql, env, session) {
 }
 
 // Vite only. Accept either loopback name on the configured port, with matching Host and Origin.
-export function localTrainingHandler(action, env) {
+export function localTrainingHandler(action, env, database = connection) {
   const local = /^http:\/\/(localhost|127\.0\.0\.1):(\d+)$/.exec(env.TRAINING_ORIGIN)
-  if (!local) return trainingHandler(action, env)
+  if (!local || env.VERCEL) return trainingHandler(action, env, database)
+  const shortcut = normaliseCode(env.TRAINING_LOCAL_SHORTCUT)
+  const personal = normaliseCode(env.TRAINING_LOCAL_PERSONAL_CODE)
+  function resolveCode(code, req) {
+    const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+    if (!loopback || req.headers.forwarded || req.headers['x-forwarded-for']) return code
+    return shortcut && personal && code === shortcut ? personal : code
+  }
   const hosts = new Map(['localhost', '127.0.0.1'].map(name => {
     const host = name + ':' + local[2]
-    return [host, trainingHandler(action, { ...env, TRAINING_ORIGIN: 'http://' + host })]
+    return [host, trainingHandler(action, { ...env, TRAINING_ORIGIN: 'http://' + host }, database, resolveCode)]
   }))
   return (req, res) => {
     const handler = hosts.get(req.headers.host)
@@ -89,7 +96,9 @@ export function localTrainingHandler(action, env) {
   }
 }
 
-export function trainingHandler(action, env = process.env, database = connection) {
+const normaliseCode = code => code?.toUpperCase().replace(/[\s-]/g,'') ?? null
+
+export function trainingHandler(action, env = process.env, database = connection, resolveCode = code => code) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -103,11 +112,11 @@ export function trainingHandler(action, env = process.env, database = connection
       let body
       try { body = await readBody(req) } catch { return send(res, 400) }
       const fields = {
-        unlock: ['season','code','token','remember'], details: ['season','age'], forget: [], search: ['term'],
+        unlock: ['season','code','token','remember'], details: ['season','age'], forget: [],
       }[action]
       if (!fields || !body || typeof body !== 'object' || Array.isArray(body) ||
           Object.keys(body).some(key => !fields.includes(key))) return send(res, 400)
-      const { season = null, age = null, term, remember, token = null, code = null } = body
+      const { season = null, age = null, remember, token = null, code = null } = body
       if (season !== null && (typeof season !== 'string' || !/^[a-z0-9-]{1,80}$/.test(season))) return send(res, 400)
       const sql = database(env)
       if (action === 'forget') {
@@ -122,19 +131,13 @@ export function trainingHandler(action, env = process.env, database = connection
       }
       const ip = env.VERCEL ? req.headers['x-vercel-forwarded-for'] : req.socket.remoteAddress
       if (!isIP(ip)) return send(res, 503)
-      if (action === 'search') {
-        if (!session) return send(res, 401)
-        if (typeof term !== 'string' || term.length < 2 || term.length > 70) return send(res, 400)
-        const [{ result }] = await sql`select wildcats_training.search(${term},${session},${ip}) as result`
-        return result ? send(res, 200, result) : send(res, 401)
-      }
       if (!season || typeof remember !== 'boolean' || (code === null) === (token === null) ||
           (code !== null && (typeof code !== 'string' || code.length > 32)) ||
           (token !== null && (typeof token !== 'string' || !/^[\w-]{43}$/.test(token)))) return send(res, 400)
       if (!env.TRAINING_FINGERPRINT_KEY || env.TRAINING_FINGERPRINT_KEY.length < 32) return send(res, 503)
       const fingerprint = createHmac('sha256', env.TRAINING_FINGERPRINT_KEY).update(ip).digest()
       const next = randomBytes(32).toString('base64url')
-      const normal = code?.toUpperCase().replace(/[\s-]/g,'') ?? null
+      const normal = resolveCode(normaliseCode(code), req)
       const [{ result }] = await sql`select wildcats_training.unlock(${season},${normal},${token},
         ${fingerprint},${digest(next)},${session}) as result`
       if (result.status !== 200) return send(res, result.status)

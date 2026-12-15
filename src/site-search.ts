@@ -1,5 +1,9 @@
 import { sitePages } from './site-pages'
-import { normalisePlayerName, teamGroupPath, teamGroups } from './team-groups'
+import { teamGroupPath, teamGroups } from './team-groups'
+
+function normaliseSearchText(value: string) {
+  return value.normalize('NFD').replace(/[\p{M}'’‘]/gu, '').toLowerCase()
+}
 
 const pages = [
   { path: '/', title: 'Home', label: 'Capalaba Wildcats home', intro: 'Welcome to Capalaba Wildcats Basketball Club.' },
@@ -12,12 +16,12 @@ const pages = [
   })),
 ].map(page => ({
   ...page,
-  keywords: normalisePlayerName(`${page.title} ${page.label} ${page.path.replace(/[-/]/g, ' ')}`),
-  summary: normalisePlayerName(`${'searchKeywords' in page ? page.searchKeywords : ''} ${page.intro}`),
+  keywords: normaliseSearchText(`${page.title} ${page.label} ${page.path.replace(/[-/]/g, ' ')}`),
+  summary: normaliseSearchText(`${'searchKeywords' in page ? page.searchKeywords : ''} ${page.intro}`),
 }))
 
 export function searchSitePages(query: string) {
-  const terms = normalisePlayerName(query).match(/[\p{L}\p{N}]+/gu)
+  const terms = normaliseSearchText(query).match(/[\p{L}\p{N}]+/gu)
   if (!terms?.length) return []
 
   return pages.flatMap(page => {

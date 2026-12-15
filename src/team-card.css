@@ -16,15 +16,26 @@
 
   .team-card__main {
     --team-card-inset: clamp(1.25rem, 8.16cqi, 4rem);
+    --team-heading-inset: clamp(1.75rem, 8.16cqi, 4rem);
     padding-inline: var(--team-card-inset);
     padding-block-end: 2rem;
     background: var(--team-card-background) center top no-repeat;
   }
 
+  .team-card:not([data-medal]) .team-card__main:has(button.team-card__player) {
+    background: var(--ds-gray-800);
+    /* Account for the roster's outline outside its box. */
+    padding-block-end: calc(var(--team-heading-inset) + 0.5rem);
+  }
+
+  .team-card[data-division="Girls"]:not([data-medal]) .team-card__main:has(button.team-card__player) {
+    background: var(--ds-brand-primary-800);
+  }
+
   .team-card__heading {
     display: grid;
     gap: 1rem;
-    padding-block: clamp(1.75rem, 8.16cqi, 4rem) 3rem;
+    padding-block: var(--team-heading-inset) 3rem;
     color: var(--ds-white);
   }
 
@@ -78,7 +89,13 @@
   }
 
   button.team-card__player:hover {
-    text-decoration: underline;
+    background: color-mix(in srgb, var(--ds-color-interaction-primary) 6%, var(--ds-color-surface-default));
+    color: var(--ds-color-interaction-primary);
+    text-decoration: none;
+  }
+
+  [data-theme="dark"] button.team-card__player:hover {
+    background: var(--ds-color-surface-overlay);
   }
 
   button.team-card__player:focus-visible {
@@ -205,13 +222,14 @@
 
   @container team-card (width < 34rem) {
     .team-card__main {
+      --team-heading-inset: 1.75rem;
       padding-inline: 1.25rem;
       padding-block-end: 1rem;
     }
 
     .team-card__heading {
       gap: 0.5rem;
-      padding: 1.75rem 0.5rem 1.75rem;
+      padding: var(--team-heading-inset) 0.5rem;
     }
 
     .team-card__details {
