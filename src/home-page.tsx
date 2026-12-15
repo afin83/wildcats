@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ButtonLink } from '../packages/design-system/button'
-import gamePhoto from './assets/home/game-desktop.png'
-import gameHeroPhoto from './assets/home/game-desktop-hero.webp'
-import voucherPhoto from './assets/home/voucher-game.png'
-import voucherHeroPhoto from './assets/home/voucher-game-hero.webp'
+import drivePhoto from './assets/home/wildcats-1.jpg'
+import layupPhoto from './assets/home/wildcats-2.jpg'
+import jerseyPhoto from './assets/home/wildcats-3.jpg'
+import teammatesPhoto from './assets/home/wildcats-4.jpg'
+import tipoffPhoto from './assets/home/wildcats-5.jpg'
+import coachingPhoto from './assets/home/coaching.jpg'
 import playOnMobile from './assets/home/play-on-mobile.svg'
-import teamHoverPhoto from './assets/home/team-under-18.png'
-import teamHeroPhoto from './assets/home/team-under-18-hero.webp'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
 import { ClubSignup } from './club-signup'
@@ -16,18 +16,25 @@ import { useReducedMotion } from './use-reduced-motion'
 import './home-page.css'
 
 const gallery = [
-  { photo: teamHoverPhoto, desktopPhoto: teamHeroPhoto, description: 'Wildcats basketball players on court' },
-  { photo: gamePhoto, desktopPhoto: gameHeroPhoto, description: 'Junior basketball players contest a shot at the hoop' },
-  { photo: voucherPhoto, desktopPhoto: voucherHeroPhoto, description: 'A junior basketball player dribbles past a defender' },
+  { photo: jerseyPhoto, description: 'Close-up of a white Capalaba jersey with the number 32' },
+  { photo: drivePhoto, description: 'Wildcats player number 80 dribbles past a defender' },
+  { photo: layupPhoto, description: 'Two defenders contest a layup by a player in white' },
+  { photo: teammatesPhoto, description: 'Three Wildcats teammates in purple walk onto the court' },
+  { photo: tipoffPhoto, description: 'Two Wildcats players leap for the ball at tip-off' },
 ]
 
-const initialPhoto = 1
+const initialPhoto = 2
+const mobileSlides = [...gallery, ...gallery, ...gallery]
 const desktopFeatureMedia = '(min-width: 68rem)'
-const desktopPhotoSets = [
-  [0, 2, 1, 0, 2],
-  [2, 1, 0, 2, 1],
-  [1, 0, 2, 1, 0],
-]
+const desktopPanelCount = 5
+// Wrap to the first photos to fill any empty panels in the last set.
+const desktopPhotoSets = Array.from(
+  { length: Math.ceil(gallery.length / desktopPanelCount) },
+  (_, setIndex) => Array.from({ length: desktopPanelCount }, (_, panel) =>
+    gallery[(setIndex * desktopPanelCount + panel) % gallery.length]
+  )
+)
+const canRotate = desktopPhotoSets.length > 1
 const desktopPhotoInterval = 6000
 
 const sponsors = [
@@ -60,6 +67,7 @@ const competitionTopics = [
   },
   {
     id: 'coaches-and-referees',
+    photo: coachingPhoto,
     kicker: 'In good hands',
     title: 'Qualified coaches and referees',
     paragraphs: [
@@ -85,7 +93,7 @@ function PhotoGallery() {
 
     function showInitialPhoto() {
       if (desktop.matches || !track) return
-      track.scrollLeft = photoPosition(track, initialPhoto)
+      track.scrollLeft = photoPosition(track, gallery.length + initialPhoto)
       setIndex(initialPhoto)
     }
 
@@ -102,18 +110,32 @@ function PhotoGallery() {
         tabIndex={0}
         aria-label="Swipe or use the left and right arrow keys to browse photos"
         onScroll={({ currentTarget: track }) => {
-          const step = photoPosition(track, 1) - photoPosition(track, 0)
-          if (step > 0) setIndex(Math.min(gallery.length - 1, Math.max(0, Math.round(track.scrollLeft / step))))
+          const step = (photoPosition(track, gallery.length) - photoPosition(track, 0)) / gallery.length
+          if (step <= 0) return
+          const slide = Math.max(0, Math.min(mobileSlides.length - 1, Math.round(track.scrollLeft / step)))
+          const photoIndex = slide % gallery.length
+          setIndex(photoIndex)
+
+          // Once a copy snaps into place, return to its identical position in the middle set.
+          const middle = gallery.length + photoIndex
+          if (slide !== middle && Math.abs(track.scrollLeft - photoPosition(track, slide)) <= 1) {
+            track.scrollLeft = photoPosition(track, middle)
+          }
         }}
         onKeyDown={event => {
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
           event.preventDefault()
-          const next = Math.min(gallery.length - 1, Math.max(0, index + (event.key === 'ArrowRight' ? 1 : -1)))
+          const next = gallery.length + index + (event.key === 'ArrowRight' ? 1 : -1)
           event.currentTarget.scrollLeft = photoPosition(event.currentTarget, next)
         }}
       >
-        {gallery.map(({ photo, description }, photoIndex) => (
-          <li className="home-gallery__slide" data-active={photoIndex === index || undefined} key={photo}>
+        {mobileSlides.map(({ photo, description }, slide) => (
+          <li
+            className="home-gallery__slide"
+            data-active={slide % gallery.length === index || undefined}
+            aria-hidden={slide < gallery.length || slide >= 2 * gallery.length || undefined}
+            key={slide}
+          >
             <img src={photo} alt={description} loading="lazy" decoding="async" draggable={false} />
           </li>
         ))}
@@ -129,12 +151,12 @@ function photoPosition(track: HTMLUListElement, index: number) {
 }
 
 function DesktopPhotoGallery() {
-  const [pageLoaded, setPageLoaded] = useState(() => document.readyState === 'complete')
+  const [pageLoaded, setPageLoaded] = useState(() => !canRotate || document.readyState === 'complete')
   const [rotation, setRotation] = useState<{
     index: number
     target: number
     phase: 'entering' | 'idle' | 'exiting'
-  }>({ index: 0, target: 0, phase: 'entering' })
+  }>({ index: 0, target: 0, phase: canRotate ? 'entering' : 'idle' })
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const reduceMotion = useReducedMotion()
@@ -160,7 +182,7 @@ function DesktopPhotoGallery() {
   }, [phase, reduceMotion, target])
 
   useEffect(() => {
-    if (!pageLoaded || phase !== 'idle' || reduceMotion || hovered || focused) return
+    if (!canRotate || !pageLoaded || phase !== 'idle' || reduceMotion || hovered || focused) return
 
     let timer: number
     function scheduleRotation() {
@@ -196,7 +218,7 @@ function DesktopPhotoGallery() {
     <div
       className="home-hero__gallery"
       role="group"
-      aria-roledescription="carousel"
+      aria-roledescription={canRotate ? 'carousel' : undefined}
       aria-label="Basketball photos"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -205,17 +227,19 @@ function DesktopPhotoGallery() {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
     >
-      <div className="home-hero__gallery-controls" role="group" aria-label="Photo sets">
-        {desktopPhotoSets.map((_, setIndex) => (
-          <button
-            key={setIndex}
-            type="button"
-            aria-label={`Show photo set ${setIndex + 1} of ${desktopPhotoSets.length}`}
-            aria-pressed={setIndex === target}
-            onClick={() => selectSet(setIndex)}
-          />
-        ))}
-      </div>
+      {canRotate && (
+        <div className="home-hero__gallery-controls" role="group" aria-label="Photo sets">
+          {desktopPhotoSets.map((_, setIndex) => (
+            <button
+              key={setIndex}
+              type="button"
+              aria-label={`Show photo set ${setIndex + 1} of ${desktopPhotoSets.length}`}
+              aria-pressed={setIndex === target}
+              onClick={() => selectSet(setIndex)}
+            />
+          ))}
+        </div>
+      )}
       <div
         key={index}
         className="home-hero__gallery-panels"
@@ -230,11 +254,11 @@ function DesktopPhotoGallery() {
           }
         }}
       >
-        {desktopPhotoSets[index].map((photoIndex, panelIndex) => (
+        {desktopPhotoSets[index].map(({ photo, description }, panelIndex) => (
           <img
             key={panelIndex}
-            src={gallery[photoIndex].desktopPhoto}
-            alt={panelIndex === 0 || panelIndex === 4 ? '' : gallery[photoIndex].description}
+            src={photo}
+            alt={description}
             draggable={false}
           />
         ))}
@@ -301,6 +325,15 @@ function SectionLettering({ title, id }: { title: string; id?: string }) {
   )
 }
 
+const teamPhotos: Record<number, string> = {
+  10: teammatesPhoto,
+  12: jerseyPhoto,
+  14: drivePhoto,
+  16: tipoffPhoto,
+  18: layupPhoto,
+  21: jerseyPhoto,
+}
+
 function HomeTeams() {
   return (
     <section className="home-teams" aria-labelledby="home-teams-title">
@@ -310,7 +343,7 @@ function HomeTeams() {
           {teamGroups.map(({ age, gameDay }) => (
             <li key={age}>
               <a className="home-team" href={teamGroupPath(age)}>
-                <img className="home-team__photo" src={teamHoverPhoto} alt="" width="2731" height="4096" loading="lazy" decoding="async" />
+                <img className="home-team__photo" src={teamPhotos[age]} alt="" width="928" height="1282" loading="lazy" decoding="async" />
                 <h3 className="home-team__age font-club-display">
                   <span className="text-ds-section-loose min-[64rem]:text-ds-section-wide font-light uppercase">Under</span>{' '}
                   <span className="text-ds-section-loose min-[64rem]:text-ds-club-age-wide font-bold">{age}s</span>
@@ -553,7 +586,11 @@ export function HomeCompetition() {
             ))}
             </div>
           </div>
-          <div className="home-competition__media" aria-hidden="true" />
+          <div className="home-competition__media relative" aria-hidden="true">
+            {competitionTopics[activeTopic].photo && (
+              <img className="absolute inset-0 size-full object-cover" src={competitionTopics[activeTopic].photo} alt="" />
+            )}
+          </div>
         </div>
       </div>
     </section>

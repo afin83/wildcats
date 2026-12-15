@@ -1,5 +1,6 @@
 import { ImageIcon, MapPinIcon } from '@phosphor-icons/react'
 import { ArrowUpRightIcon, Icon } from '../packages/design-system/icon'
+import pcycPhoto from './assets/locations/pcyc-redlands.jpg'
 import './locations.css'
 
 type Venue = {
@@ -16,6 +17,7 @@ const venues: Venue[] = [
     description: 'This is our main venue. We hold tryouts, most training sessions and some games here.',
     address: 'Corner of Mount Cotton Road and Degen Road, Capalaba QLD 4157',
     pin: '-27.5484099,153.1943271',
+    photo: { src: pcycPhoto, alt: 'Front entrance to PCYC Redlands viewed from the car park' },
   },
   {
     name: 'Paul Bancroft Centre (PBC)',

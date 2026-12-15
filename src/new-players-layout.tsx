@@ -5,6 +5,7 @@ import { NavigationTrigger } from './mobile-page-navigation'
 import { SectionNavigation, type SectionLink } from './section-navigation'
 import { Modal } from '../packages/design-system/modal'
 import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
+import newPlayersPhoto from './assets/new-players/new-players.jpg'
 import seasonsPhoto from './assets/new-players/season-game.jpg'
 import trainingPhoto from './assets/new-players/training-and-games.jpg'
 import tryoutsPhoto from './assets/new-players/tryouts.jpg'
@@ -32,20 +33,25 @@ type PageLink = Pick<SectionLink, 'path' | 'label'> & { description: string }
 
 const pagePhotos: Partial<Record<string, HeroPhoto>> = {
   ...Object.fromEntries(ageGroupPages.map(page => [page.path, photos[page.guide.hero]])),
+  [sitePages.newToBasketball.path]: {
+    src: newPlayersPhoto,
+    alt: 'Four junior Wildcats players in purple Capalaba jerseys walk onto the court',
+    position: '50% 0%',
+  },
   [newPlayerPages.seasons.path]: {
     src: seasonsPhoto,
-    alt: 'A player drives past a defender during an indoor basketball game',
-    position: '50% 54%',
+    alt: 'Two Wildcats players jump for the ball at tip-off as their teammates watch',
+    position: '50% 0%',
   },
   [newPlayerPages.tryOuts.path]: {
     src: tryoutsPhoto,
-    alt: 'A basketball coach high-fives junior players gathered around him',
+    alt: 'A Wildcats coach speaks to junior players seated on the sideline',
     position: '50% 8%',
   },
   [newPlayerPages.trainingAndGames.path]: {
     src: trainingPhoto,
-    alt: 'A junior basketball player carries the ball past a defender on an indoor court',
-    position: '50% 34%',
+    alt: 'Two Wildcats defenders in purple contest a layup by a player in white',
+    position: '55% 0%',
   },
 }
 
