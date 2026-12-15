@@ -1,3 +1,4 @@
+import { TeamAccessProvider } from './team-access'
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AngledHeading } from '../packages/design-system/angled-heading'
@@ -170,6 +171,6 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <TeamAccessProvider><App /></TeamAccessProvider>
   </StrictMode>,
 )

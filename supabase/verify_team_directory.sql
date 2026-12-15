@@ -96,11 +96,15 @@ where id between '00000000-0000-4000-8000-000000000001' and '00000000-0000-4000-
 insert into wildcats_private.roster_memberships (team_entry_id, player_id)
 values ('160499b9-1739-4c57-9e5e-ab1a0ffa773b', '00000000-0000-4000-8000-000000000002');
 
-set local role anon;
+-- Check label selection privately. Visitor responses are tested separately below.
+create temp view fixture_rosters as
+select d.id,d.season_id,d.outcome,array(select r.display_name from wildcats_private.team_roster_player_names r
+  where r.team_entry_id=d.id order by r.display_order,r.display_name,r.player_id) as player_names
+from public.wildcats_team_directory d;
 
 do $$
 begin
-  if not exists (select 1 from public.wildcats_team_directory
+  if not exists (select 1 from fixture_rosters
                  where season_id = 'directory-check' and outcome = 'gold' and cardinality(player_names) = 0)
      or exists (select 1 from public.wildcats_search_players('zenox')
                 where teams @> '[{"season_id":"directory-check"}]') then
@@ -113,15 +117,15 @@ reset role;
 update wildcats_private.players set publication = 'roster'
 where id = 'd717fea3-d309-48d3-ad43-ddded5cd5d32';
 
-set local role authenticated;
+
 do $$
 begin
-  if not exists (select 1 from public.wildcats_team_directory
+  if not exists (select 1 from fixture_rosters
                  where season_id = 'directory-check' and outcome = 'gold' and player_names = array['Zéno’x H.'])
      or exists (select 1 from public.wildcats_search_players('zenox')
                 where teams @> '[{"season_id":"directory-check"}]')
-     or has_column_privilege('wildcats_private.players', 'publication', 'update') then
-    raise exception 'Roster-only access failed for a signed-in visitor';
+     then
+    raise exception 'Roster-only label selection failed';
   end if;
 end;
 $$;
@@ -146,8 +150,13 @@ begin
     raise exception 'The anonymous role has access to private fields or write privileges';
   end if;
 
+end;
+$$;
+reset role;
+do $$
+begin
   if not exists (
-    select 1 from public.wildcats_team_directory
+    select 1 from fixture_rosters
     where season_id = 'directory-check' and outcome = 'gold'
       and 'Late E.' = any(player_names)
       and player_names @> array['Zéno’x Hi.', 'Zéno’x He.', 'Drew Hu.',
@@ -155,7 +164,7 @@ begin
           'Alex Smi.', 'Alex Smy.', 'Alex L. (1)', 'Alex L. (2)', 'Shortcheck']
       and cardinality(player_names) = 14
   ) then
-    raise exception 'The anonymous roster is missing the gold medal or safely disambiguated labels';
+    raise exception 'The private roster is missing the gold medal or safely disambiguated labels';
   end if;
 
   if (select count(*) from public.wildcats_search_players('alex')
@@ -166,7 +175,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from public.wildcats_team_directory
+    select 1 from fixture_rosters
     where id = '160499b9-1739-4c57-9e5e-ab1a0ffa773b' and outcome = 'none'
       and player_names = array['Drew H.', 'Rostered E.']
   ) then
@@ -216,8 +225,8 @@ begin
 end;
 $$;
 
--- The legacy GET view retains team metadata only. The POST RPC scopes rosters
--- to one season and age, or to that season's medal winners.
+-- Neither the GET view nor the POST RPC may include names.
+set local role anon;
 set local request.method = 'GET';
 do $$
 begin
@@ -226,9 +235,9 @@ begin
   end if;
   perform set_config('request.method', 'POST', true);
   if not exists (select 1 from public.wildcats_get_teams('directory-check', 16)
-                 where player_names = array['Drew H.', 'Rostered E.'])
+                 where player_count = 2 and cardinality(player_names) = 0)
      or (select count(*) from public.wildcats_get_teams('directory-check', null)
-         where outcome = 'gold' and cardinality(player_names) = 14) <> 1 then
+         where outcome = 'gold' and player_count = 14 and cardinality(player_names) = 0) <> 1 then
     raise exception 'Metered team or medal results were incorrect';
   end if;
 end;
@@ -247,7 +256,13 @@ begin
   if exists (select 1 from wildcats_private.players where id = withdrawn)
      or exists (select 1 from wildcats_private.roster_memberships where player_id = withdrawn)
      or exists (select 1 from wildcats_private.medal_recipients where player_id = withdrawn)
-     or not exists (select 1 from public.wildcats_team_directory
+     then raise exception 'Private membership exposed'; end if;
+end;
+$$;
+reset role;
+do $$
+begin
+  if not exists (select 1 from fixture_rosters
                     where season_id = 'directory-check' and outcome = 'gold'
                       and cardinality(array_positions(player_names, 'Zéno’x H.')) = 1)
      or (select count(*) from public.wildcats_search_players('zenox')

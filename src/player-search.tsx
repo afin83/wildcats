@@ -1,3 +1,6 @@
+import { useTeamAccess } from './team-access'
+import { Button } from '../packages/design-system/button'
+import { LockSimpleIcon } from '@phosphor-icons/react'
 import { ArrowRightIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
@@ -66,6 +69,7 @@ export function PlayerSearch({ seasonControl, hallOfFame, triggerLabel = 'Search
   hallOfFame?: boolean
   triggerLabel?: string
 }) {
+  const access = useTeamAccess()
   const dialogId = useId()
   const section = useRef<HTMLElement>(null)
   const [open, setOpen] = useState(false)
@@ -78,7 +82,8 @@ export function PlayerSearch({ seasonControl, hallOfFame, triggerLabel = 'Search
     <section id="player-search" ref={section} className="teams-player-search" aria-label="Player search">
       <div className="teams-player-search__controls" data-has-season={Boolean(seasonControl) || undefined}>
         {seasonControl}
-        <button type="button" className="teams-player-search__trigger text-body" aria-haspopup="dialog" aria-controls={dialogId}
+        {!access.issuerSeason && access.availableSeason && <Button variant="outline" startIcon={LockSimpleIcon} onClick={access.show}>Show team details</Button>}
+        {access.issuerSeason && <button type="button" className="teams-player-search__trigger text-body" aria-haspopup="dialog" aria-controls={dialogId}
           onClick={event => {
             event.currentTarget.focus({ preventScroll: true })
             // Focus the input during the tap so mobile browsers can open the keyboard.
@@ -86,8 +91,9 @@ export function PlayerSearch({ seasonControl, hallOfFame, triggerLabel = 'Search
           }}>
           <Icon icon={MagnifyingGlassIcon} size={24} />
           {triggerLabel}
-        </button>
+        </button>}
       </div>
+      {access.issuerSeason && <Button size="sm" variant="text" onClick={access.forget}>Forget access</Button>}
       <PlayerSearchDialog id={dialogId} open={open} onClose={() => setOpen(false)} hallOfFame={hallOfFame} />
     </section>
   )
@@ -100,12 +106,13 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   hallOfFame?: boolean
   scope?: 'players' | 'global'
 }) {
+  const { issuerSeason } = useTeamAccess()
   const searchInput = useRef<HTMLInputElement>(null)
   const resultsList = useRef<HTMLDivElement>(null)
   const [input, setInput] = useState('')
   const [response, setResponse] = useState<SearchResponse>()
   const query = input.trim().replace(/\s+/g, ' ')
-  const players = response?.query === query ? response.players : undefined
+  const players = !issuerSeason ? [] : response?.query === query ? response.players : undefined
   const hasSharedName = players && new Set(players.map(player =>
     normalisePlayerName(player.display_name).replaceAll('.', ''),
   )).size < players.length
@@ -141,6 +148,7 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   }, [open])
 
   useEffect(() => {
+    if (!issuerSeason) { setResponse(undefined); return }
     if (!open || query.length < 2) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
@@ -157,7 +165,7 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [open, query])
+  }, [open, query, issuerSeason])
 
   function close() {
     onClose()
@@ -212,7 +220,8 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
   }
 
   let status = ''
-  if (query.length < 2) status = global ? 'Enter at least two characters to find a page or player.' : 'Enter at least two characters to find a player.'
+  if (!issuerSeason) status = global ? (query.length < 2 ? 'Enter at least two characters to find a page.' : !pages.length ? 'No pages match your search.' : '') : 'Unlock team details to search for players.'
+  else if (query.length < 2) status = global ? 'Enter at least two characters to find a page or player.' : 'Enter at least two characters to find a player.'
   else if (players === undefined && !resultCount) status = 'Searching players…'
   else if (players === null) status = response?.error ?? 'Player search is unavailable. Try again.'
   else if (!resultCount) status = global ? 'No pages or players match your search.' : 'No players match your search.'
@@ -222,12 +231,12 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
 
   return (
     <Modal id={id} className="teams-player-search__dialog" open={open} onClose={close} title={global ? 'Search the Wildcats site' : 'Search for a player'} initialFocusRef={searchInput}>
-      <div className="teams-player-search__body" role="search" aria-label={global ? 'Search pages and players' : 'Search players across seasons'} onKeyDown={navigateResults}>
-        <label className="sr-only" htmlFor={`${id}-input`}>{global ? 'Search pages and players' : 'Player name'}</label>
+      <div className="teams-player-search__body" role="search" aria-label={global ? issuerSeason ? 'Search pages and players' : 'Search pages' : 'Search players across seasons'} onKeyDown={navigateResults}>
+        <label className="sr-only" htmlFor={`${id}-input`}>{global ? issuerSeason ? 'Search pages and players' : 'Search pages' : 'Player name'}</label>
         <div className="teams-player-search__input-wrap">
           <Icon icon={MagnifyingGlassIcon} size={20} />
           <TextInput label={null} ref={searchInput} id={`${id}-input`} className="teams-player-search__input" type="search"
-            placeholder={global ? 'Search pages and players' : 'Enter a player name'} autoComplete="off" maxLength={70} value={input} onChange={event => setInput(event.currentTarget.value)} />
+            placeholder={global ? issuerSeason ? 'Search pages and players' : 'Search pages' : 'Enter a player name'} autoComplete="off" maxLength={70} value={input} onChange={event => setInput(event.currentTarget.value)} />
         </div>
         <p className={status ? 'teams-player-search__status text-small' : 'sr-only'} role="status">
           {status || `${resultCount} ${resultCount === 1 ? 'result' : 'results'} found.`}

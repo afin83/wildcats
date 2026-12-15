@@ -1,4 +1,5 @@
-import { directoryLink } from './directory-privacy'
+import { trainingRequest } from './team-access'
+import { directoryLink, rosterCount } from './directory-privacy'
 import type { Team, TeamDivision, TeamMedal, TeamOutcome, TeamSeason } from './team-groups'
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
@@ -40,15 +41,10 @@ type TeamRow = {
   name: string
   division: TeamDivision
   coach: string
-  assistant_coach: string | null
-  training: string
-  venue: string
-  venue_url: string | null
+  player_count?: number | null
+  player_names?: unknown[] | null
   facebook_url: string | null
-  player_names: string[]
   outcome?: TeamOutcome | null
-  photo_path?: string | null
-  photo_alt_text?: string | null
 }
 
 function directoryTeam(row: TeamRow): Team {
@@ -57,13 +53,9 @@ function directoryTeam(row: TeamRow): Team {
     name: row.name,
     division: row.division,
     coach: row.coach,
-    assistantCoach: row.assistant_coach ?? undefined,
-    training: row.training === 'Closed' ? undefined : row.training,
-    venue: row.venue === 'Closed' ? undefined : row.venue,
     outcome: row.outcome ?? undefined,
-    venueHref: directoryLink(row.venue_url, 'venue'),
     facebookHref: directoryLink(row.facebook_url, 'facebook'),
-    players: row.player_names,
+    playerCount: rosterCount(row),
   }
 }
 
@@ -74,8 +66,7 @@ export async function getTeams(age: number, season: string, signal: AbortSignal)
   return rows.map(directoryTeam)
 }
 
-export type TeamPhoto = { url: string; alt: string }
-export type MedalTeam = Team & { age: number; outcome: TeamMedal; photo?: TeamPhoto }
+export type MedalTeam = Team & { age: number; outcome: TeamMedal }
 
 export async function getMedalTeams(season: string, signal: AbortSignal): Promise<MedalTeam[]> {
   const rows = await readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, {
@@ -84,11 +75,7 @@ export async function getMedalTeams(season: string, signal: AbortSignal): Promis
   return rows.flatMap(row => {
     const outcome = row.outcome
     if (outcome !== 'gold' && outcome !== 'silver' && outcome !== 'bronze') return []
-    const photo = row.photo_path && row.photo_alt_text ? {
-      url: `${projectUrl}/storage/v1/object/public/hall-of-fame-photos/${row.photo_path.split('/').map(encodeURIComponent).join('/')}`,
-      alt: row.photo_alt_text,
-    } : undefined
-    return [{ ...directoryTeam(row), age: row.age_group, outcome, photo }]
+    return [{ ...directoryTeam(row), age: row.age_group, outcome }]
   })
 }
 
@@ -108,5 +95,8 @@ export type PlayerSearchResult = {
 }
 
 export function searchPlayers(query: string, signal: AbortSignal): Promise<PlayerSearchResult[]> {
-  return readDirectory('rpc/wildcats_search_players', signal, { search_term: query })
+  return trainingRequest<PlayerSearchResult[]>('search', { term: query }, signal).catch(error => {
+    if (error.message === '429') throw new DirectoryRateLimitError()
+    throw error
+  })
 }

@@ -1,3 +1,4 @@
+import { useDirectoryScope } from './team-access'
 import { Alert } from '../packages/design-system/alert'
 import { useEffect, useState, type ReactNode } from 'react'
 import { sitePages } from './site-pages'
@@ -23,6 +24,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
   const [divisionSelection, setDivisionSelection] = useState<{ age: number; season: string; division: DivisionFilter }>()
   const season = seasons?.find(item => item.id === seasonId) ?? seasons?.[0]
   const selectedSeason = season?.id
+  useDirectoryScope(selectedSeason, age)
   const medalTeams = results?.season === selectedSeason ? results?.teams : undefined
   const medalCount = (groupAge: number) => medalTeams?.filter(team => team.age === groupAge).length
   const isGroupDisabled = (groupAge: number) => medalCount(groupAge) === 0
@@ -90,7 +92,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
     content = (
       <div className="hall-of-fame__cards">
         <p role="status" className="sr-only">{`${visibleTeams.length} ${visibleTeams.length === 1 ? 'team' : 'teams'} shown.`}</p>
-        {visibleTeams.map(team => <TeamCard key={team.id} age={age} team={team} medal={team.outcome} photo={team.photo} headingLevel="h3" />)}
+        {visibleTeams.map(team => <TeamCard key={team.id} age={age} team={team} medal={team.outcome} headingLevel="h3" />)}
       </div>
     )
   }

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { directoryLink, playerSearchTerm } from '../src/directory-privacy.ts'
+import { directoryLink, playerSearchTerm, rosterCount } from '../src/directory-privacy.ts'
+
+test('locked cards prefer the total count and support older roster responses', () => {
+  assert.equal(rosterCount({ player_count: 8, player_names: [] }), 8)
+  assert.equal(rosterCount({ player_count: 0, player_names: ['Alex'] }), 0)
+  assert.equal(rosterCount({ player_names: ['Alex', 'Sam'] }), 2)
+  assert.equal(rosterCount({ player_names: [] }), 0)
+  assert.equal(rosterCount({}), undefined)
+})
 
 test('player searches send only the first word and next initial', () => {
   for (const [input, expected] of [

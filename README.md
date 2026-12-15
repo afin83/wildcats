@@ -13,7 +13,7 @@ React and TypeScript with Vite and Tailwind CSS v4. Use Node 22.12+ within the N
 
 One development server serves both the public app and the local DesignSystem reference.
 
-The team directory and player search use Supabase. See [directory administration](supabase/README.md) for everyday updates. **Before moving from personal accounts to Wildcats ownership, follow the [club handover guide](HANDOVER.md).** It covers GitHub, Supabase, Storage, Vercel, DNS, verification and rollback.
+See [directory administration](supabase/README.md) for everyday updates and [team access](TRAINING_ACCESS.md) for the private API, code resets, photo protection and server configuration. **Before moving from personal accounts to Wildcats ownership, follow the [club handover guide](HANDOVER.md).** It covers GitHub, Supabase, Storage, Vercel, DNS, verification and rollback.
 
 ## Design system
 

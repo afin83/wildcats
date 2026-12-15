@@ -35,6 +35,10 @@ left join storage.objects o on o.bucket_id = 'hall-of-fame-photos' and o.name = 
 where f.photo_path is not null;
 
 select visitor,
+       (select public from storage.buckets where id='hall-of-fame-photos') as public_photos,
+       has_schema_privilege(visitor,'wildcats_training','usage') as private_access,
+       has_column_privilege(visitor,'wildcats_private.team_entries','training','select') as training_read,
+       has_column_privilege(visitor,'wildcats_private.finals_results','photo_path','select') as photo_read,
        has_column_privilege(visitor, 'wildcats_private.players', 'last_name', 'select') as surname_read,
        has_column_privilege(visitor, 'wildcats_private.players', 'roster_labels', 'select') as prefixes_read,
        has_column_privilege(visitor, 'wildcats_private.players', 'publication', 'update') as publication_write,

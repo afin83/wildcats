@@ -13,7 +13,7 @@ Observed 13 December 2026. Recheck before the move.
 | Source | Personal GitHub repository `afin83/wildcats`, public, branch `main` | Club GitHub organisation, nominated maintainers and a reviewed release commit |
 | Hosting | Personal Vercel project `wildcats`, Vite, Node 26.x configured, Supabase variables scoped to Production | Club Vercel team and project, Node 24 to match CI and `package.json`, separate Preview settings |
 | Data | Personal Supabase project `wildcats-dev`, Free plan, PostgreSQL 17. Despite the name, treat it as containing real player data. | Club Supabase organisation with separate production and non-production projects |
-| Files | Public `hall-of-fame-photos` bucket. 12 stored objects, 11 finals records with paths and no missing references at review. | Approved files, original relative paths, public download and admin-only upload |
+| Files | Previously public `hall-of-fame-photos` bucket. 12 stored objects, 11 finals records with paths and no missing references at review. | Approved files, original relative paths, private session-checked download and admin-only upload |
 | Domain | Personal preview subdomain and Vercel alias. Club registrar, DNS host and final hostname still need confirmation. | Club control of registration, DNS, TLS, renewal and billing |
 | Working copy | Database migrations applied to the source. Security changes, frontend and CI were still local at review. | Include the reviewed local files in the release. Verify the exact commit deployed. |
 
@@ -52,7 +52,7 @@ Confirm both jobs in [Application checks](.github/workflows/typography.yml) pass
 | Preview | Separate club test project with synthetic records | Vercel Preview variables and preview access controls |
 | Production | Club production only | Vercel Production variables from that project's Connect panel |
 
-Create empty Supabase projects. Enable the Data API for the app's public endpoints, disable automatic API grants and keep `wildcats_private` and `wildcats_limits` out of exposed schemas. Check for Auth users, Edge Functions, scheduled jobs, custom settings or integrations added since this guide was written. The current app has no member login. Club administrators use the Dashboard.
+Create empty Supabase projects. Enable the Data API for the app's public endpoints, disable automatic API grants and keep `wildcats_private`, `wildcats_training` and `wildcats_limits` out of exposed schemas. Check for Auth users, Edge Functions, scheduled jobs, custom settings or integrations added since this guide was written. Follow the [team access migration and credential reissue steps](TRAINING_ACCESS.md#deploying-to-a-fresh-project). The app uses shared codes without individual member logins. Club administrators use the Dashboard.
 
 Apply migrations first in non-production, then separately in empty production. Set `WILDCATS_TARGET_REF` to the verified **destination** project reference. Sign in to the CLI with club access and confirm the selected organisation.
 
@@ -109,19 +109,21 @@ psql -X --dbname=$clubDb --single-transaction -v ON_ERROR_STOP=1 `
 if ($LASTEXITCODE -ne 0) { throw 'Restore failed. Inspect the target before retrying.' }
 ```
 
-6. Copy approved files separately through Supabase Storage. Inventory the whole `hall-of-fame-photos` bucket, including unreferenced objects. Preserve relative paths, case, content types and file bytes. Compare a private path and checksum manifest. Investigate discrepancies before approving any omissions. Only approved public photos belong in this public bucket. Verify anonymous upload, overwrite and deletion remain disallowed.
-7. Rerun the comparison against both projects. Match the six counts **and fingerprints**, publication totals and current season. Expect zero missing photo references. For both visitor roles only `roster_rpc` and `search_rpc` should be true in the last result. Check the Supabase Security Advisor and confirm the medal trigger is enabled. Resolve differences before launch. A changed source requires a new consistent snapshot.
+6. Copy approved files separately through Supabase Storage. Inventory the whole `hall-of-fame-photos` bucket, including unreferenced objects. Preserve relative paths, case, content types and file bytes. Compare a private path and checksum manifest. Investigate discrepancies before approving any omissions. Keep this bucket private on both projects. Verify anonymous reads, listing, upload, overwrite and deletion are disallowed, including via previously public URLs.
+7. Rerun the comparison against both projects. Match the six counts **and fingerprints**, publication totals and current season. Expect zero missing photo references. For both visitor roles only `roster_rpc` should be true in the last result. Check the Supabase Security Advisor and confirm the medal trigger is enabled. Resolve differences before launch. A changed source requires a new consistent snapshot.
 8. Establish club-managed recurring encrypted backups with a named owner, frequency, retention period, separate recovery key custody and off-device storage. Include Storage files and the matching Git revision. Prove a club administrator can restore into an isolated empty target and repeat the checks. See [Supabase backup coverage](https://supabase.com/docs/guides/platform/backups).
 
 The 13 December 2026 recovery rehearsal used an encrypted JSON snapshot of the six tables. Its recovery key depends on the original Windows profile. The snapshot folder includes `Verify-Restore.ps1` for an isolated test. It excludes Storage files and predates the rate-limit migrations. Use a fresh export for handover. The local snapshot alone cannot provide independent club recovery.
 
 ## 5. Build and verify the club site
 
+Deploy the [team-photo function](supabase/functions/team-photo/index.ts) and verify the [server environment and session checks](TRAINING_ACCESS.md#environment-and-runtime) on the destination before opening the new season. Database migrations alone do not transfer Edge Functions.
+
 - [ ] Import the reviewed club repository into the club Vercel team. Use root directory `.`, Vite, Node 24, `npm ci`, `npm run build`, output `dist` and production branch `main`. Keep [vercel.json](vercel.json) for routing and security headers.
 - [ ] Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` together in each environment. Use its own `sb_publishable_` key. Vite embeds these values at build time. Redeploy after changes and check the actual request hostname in browser developer tools. Database passwords, service-role keys and secret keys must never be in `VITE_*`.
 - [ ] Verify the Content Security Policy allows the target Supabase API and photo origins. The current policy allows HTTPS subdomains of `supabase.co`. Adjust it if the club uses a custom API hostname. Check the browser console for blocked assets.
 - [ ] Test the club production build on its temporary address before changing DNS. Confirm the commit, TLS, security headers and direct refreshes of `/team-information`, `/hall-of-fame`, `/new-players/basketball-seasons` and `/basketballconnect-registration`. Check mobile navigation, training links, photos and season changes.
-- [ ] Check the season list and both POST calls in the network panel. The app should use `wildcats_get_teams` for team and medal pages and `wildcats_search_players` for search. The older GET directory intentionally omits names. Keep the new frontend and migrations together.
+- [ ] Check the public season list and `wildcats_get_teams`. Neither visitor roles nor direct RPC calls should return player names, training details or photo paths. Verify search, photos and rosters via the private API after unlocking. Reissue credentials on the new project. Keep the old project locked.
 - [ ] Use synthetic players in non-production to verify all three publication settings, same-team collisions, withdrawal and retry messages. In production verify only approved names are visible. If all players are private, expect team cards with no names and empty player searches. Do not change real permissions to run a test.
 - [ ] Confirm previews cannot read production data through their configured credentials. Public data remains internet-accessible. Keep preview access protected. The current site sends `X-Robots-Tag: noindex, nofollow, noimageindex`. Make any change to search visibility a separate club decision. This header provides no access control.
 

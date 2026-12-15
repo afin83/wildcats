@@ -20,12 +20,8 @@ export type Team = {
   name: string
   division: TeamDivision
   coach: string
-  assistantCoach?: string
-  training?: string
-  venue?: string
+  playerCount?: number
   outcome?: TeamOutcome
-  venueHref?: string
-  players: readonly string[]
   facebookHref?: string
 }
 

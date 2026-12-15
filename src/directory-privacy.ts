@@ -1,3 +1,8 @@
+// Older directory responses only include the published roster. Never retain its labels.
+export function rosterCount(row: { player_count?: number | null; player_names?: unknown[] | null }) {
+  return row.player_count ?? row.player_names?.length
+}
+
 // Keep the rest of a typed surname in the browser, including compound surnames.
 export function playerSearchTerm(query: string) {
   const [first, next] = query.trim().split(/\s+/u, 2)

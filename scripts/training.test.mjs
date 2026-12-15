@@ -1,0 +1,74 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { localTrainingHandler, trainingHandler } from '../server/training.js'
+
+test('Vite accepts both loopback names only with matching origins on the configured port', async () => {
+  const handler = localTrainingHandler('search', { TRAINING_ORIGIN: 'http://127.0.0.1:3000' })
+  async function status(host, origin = 'http://' + host) {
+    const res = { setHeader() {}, end() {} }
+    await handler({ method: 'POST', headers: { host, origin }, body: {} }, res)
+    return res.statusCode
+  }
+  // A matching origin reaches JSON content-type validation.
+  assert.equal(await status('localhost:3000'), 415)
+  assert.equal(await status('127.0.0.1:3000'), 415)
+  assert.equal(await status('localhost:3000', 'https://other.test'), 403)
+  assert.equal(await status('localhost:3001'), 403)
+})
+
+const origin = 'https://example.test'
+const env = { TRAINING_ORIGIN: origin, TRAINING_FINGERPRINT_KEY: 'x'.repeat(32), VERCEL: '1' }
+const headers = { origin, 'content-type': 'application/json', 'x-vercel-forwarded-for': '192.0.2.10' }
+const code = { season: 'summer', code: 'abcd-2345', remember: true }
+async function call(action, body, sql, options = {}) {
+  const req = { method: 'POST', headers, body, ...options }
+  const res = {
+    headers: {},
+    setHeader(key, value) { this.headers[key] = value },
+    end(data) { this.body = data },
+  }
+  await trainingHandler(action, env, () => sql)(req, res)
+  assert.equal(res.headers['Cache-Control'], 'private, no-store')
+  return res
+}
+
+test('normalises codes, hashes sessions and remembers only on request', async () => {
+  const queries = []
+  const sql = async (_, ...args) => {
+    queries.push(args)
+    return [{ result: { status: 200, expiresAt: new Date(Date.now()+3600000).toISOString() } }]
+  }
+  const res = await call('unlock', code, sql)
+  assert.equal(res.statusCode, 200)
+  assert.equal(queries[0][1], 'ABCD2345')
+  assert.equal(queries[0][4].length, 32)
+  const cookie = res.headers['Set-Cookie']
+  assert.match(cookie, /^__Host-wildcats=[\w-]{43}; Secure; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+/)
+  assert.ok(!res.body.includes(cookie.split(';')[0].split('=')[1]))
+  const second = await call('unlock', { ...code, remember: false }, sql, { headers: { ...headers, cookie } })
+  assert.deepEqual(queries[1][5], queries[0][4])
+  assert.doesNotMatch(second.headers['Set-Cookie'], /Max-Age/)
+  const forget = await call('forget', {}, sql, { headers: { ...headers, cookie } })
+  assert.equal(forget.statusCode, 204)
+  assert.match(forget.headers['Set-Cookie'], /Max-Age=0/)
+})
+
+test('rejects cross-origin and malformed requests before SQL', async () => {
+  const sql = () => assert.fail()
+  assert.equal((await call('unlock', code, sql, { headers: { ...headers, origin: 'https://other.test' } })).statusCode, 403)
+  assert.equal((await call('unlock', { ...code, token: 'x' }, sql)).statusCode, 400)
+  assert.equal((await call('details', { team: 'x' }, sql)).statusCode, 400)
+  assert.equal((await call('search', { term: 'abc' }, sql)).statusCode, 401)
+  assert.equal((await call('photo', {}, sql, { method: 'GET', url: '/photo?team=10000000-0000-4000-8000-000000000001' })).statusCode, 404)
+})
+
+test('throttled links and failed queries cannot set a cookie or leak credentials', async () => {
+  const res = await call('unlock', { season: 'summer', token: 'a'.repeat(43), remember: true },
+    async () => [{ result: { status: 429 } }])
+  assert.equal(res.statusCode, 429)
+  assert.equal(res.headers['Retry-After'], '60')
+  assert.ok(!res.headers['Set-Cookie'])
+  const failed = await call('unlock', code, async () => { throw new Error('secret') })
+  assert.equal(failed.statusCode, 503)
+  assert.equal(failed.body, undefined)
+})

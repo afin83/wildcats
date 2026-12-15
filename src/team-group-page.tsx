@@ -1,3 +1,4 @@
+import { useDirectoryScope } from './team-access'
 import { Alert } from '../packages/design-system/alert'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { sitePages } from './site-pages'
@@ -52,6 +53,7 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
   const { age } = group
   const requestedSeason = seasonId && (seasonAliases[seasonId] ?? seasonId)
   const season = seasons?.find(item => item.id === requestedSeason) ?? seasons?.find(item => item.isCurrent) ?? seasons?.[0]
+  useDirectoryScope(season?.id, age)
   const [roster, setRoster] = useState<LoadedRoster>()
   const [divisionSelection, setDivisionSelection] = useState<{ roster: LoadedRoster; division: DivisionFilter }>()
   const division = divisionSelection && divisionSelection.roster === roster ? divisionSelection.division : 'All'

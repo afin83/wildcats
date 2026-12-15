@@ -7,6 +7,17 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
+      name: 'wildcats-local-training',
+      apply: 'serve',
+      async configureServer(server) {
+        const env = loadEnv(server.config.mode, server.config.envDir, ['TRAINING_', 'VITE_SUPABASE_URL'])
+        const { localTrainingHandler } = await import('./server/training.js')
+        for (const action of ['details', 'unlock', 'forget', 'search', 'photo']) {
+          server.middlewares.use('/api/training/' + action, localTrainingHandler(action, env))
+        }
+      },
+    },
+    {
       name: 'wildcats-local-contact',
       apply: 'serve',
       configureServer(server) {

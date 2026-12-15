@@ -73,6 +73,19 @@
     background: var(--ds-color-surface-raised);
   }
 
+  button.team-card__player {
+    cursor: pointer;
+  }
+
+  button.team-card__player:hover {
+    text-decoration: underline;
+  }
+
+  button.team-card__player:focus-visible {
+    outline: var(--ds-focus-width) solid currentColor;
+    outline-offset: 2px;
+  }
+
   .team-card__facebook {
     padding: clamp(1rem, 3.22cqi, 1.5rem);
     border-block-start: 1px solid var(--ds-color-border-subtle);

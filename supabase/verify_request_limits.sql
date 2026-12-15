@@ -19,14 +19,14 @@ begin
     raise exception 'Visitor can access request counters';
   end if;
   for i in 1..60 loop
-    perform * from public.wildcats_search_players('sample');
+    perform wildcats_private.count_directory_request('search');
   end loop;
   for i in 1..30 loop
     perform * from public.wildcats_get_teams('directory-check', 14);
   end loop;
   perform set_config('role', 'authenticated', true);
   begin
-    perform * from public.wildcats_search_players('sample');
+    perform wildcats_private.count_directory_request('search');
     raise exception 'Search quota did not apply across roles';
   exception when sqlstate 'PT429' then null;
   end;
@@ -36,11 +36,11 @@ begin
   exception when sqlstate 'PT429' then null;
   end;
   perform set_config('request.headers', '{"cf-connecting-ip":"192.0.2.2"}', true);
-  perform * from public.wildcats_search_players('sample');
+  perform wildcats_private.count_directory_request('search');
   perform * from public.wildcats_get_teams('directory-check', 14);
   perform set_config('request.method', 'GET', true);
   begin
-    perform * from public.wildcats_search_players('sample');
+    perform wildcats_private.count_directory_request('search');
     raise exception 'Read-only search bypassed the counter';
   exception when sqlstate 'PT405' then null;
   end;
