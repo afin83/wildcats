@@ -137,7 +137,6 @@ export function AgeGroupsPage() {
       <section className="grid gap-6">
         <h2 className="text-section-title">A spot for everyone</h2>
         <p className="text-lead">At Wildcats, we believe everyone should have the chance to learn, play and enjoy basketball, all while making friends and having fun.</p>
-        <p className="text-body">Explore our age groups to see what’s in store for your child.</p>
         <nav aria-label="Explore age groups" className="grid gap-4 sm:mt-6">
           <div className="grid gap-4 sm:grid-cols-2">
             {ageGroupPages.map(page => <GuideLink key={page.path} page={page} />)}
