@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import postgres from 'postgres'
 
@@ -8,9 +8,11 @@ const sessionToken = request => {
   const token = request.headers.cookie?.split(/;\s*/).find(part => part.startsWith(cookie + '='))?.slice(cookie.length + 1)
   return token && /^[\w-]{43}$/.test(token) ? token : null
 }
-const setCookie = (res, value, seconds) => {
+const setCookie = (res, value, seconds, device) => {
   const lifetime = seconds === undefined ? '' : '; Max-Age=' + Math.max(0, Math.floor(seconds))
-  res.setHeader('Set-Cookie', cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/' + lifetime)
+  const session = cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/' + lifetime
+  res.setHeader('Set-Cookie', device ? [session,
+    cookie + '-device=' + device + '; Secure; HttpOnly; SameSite=Strict; Path=/' + lifetime] : session)
 }
 
 let pool
@@ -98,6 +100,19 @@ export function localTrainingHandler(action, env, database = connection) {
 
 const normaliseCode = code => code?.toUpperCase().replace(/[\s-]/g,'') ?? null
 
+function personalAccess(env, req, season, code, remember) {
+  const personal = normaliseCode(env.TRAINING_PERSONAL_CODE)
+  const shortcut = normaliseCode(env.TRAINING_PERSONAL_SHORTCUT)
+  if (env.VERCEL_ENV !== 'production' || !personal || !shortcut || !code) return { code }
+  const device = createHmac('sha256', env.TRAINING_FINGERPRINT_KEY)
+    .update(JSON.stringify(['personal-device', season, personal])).digest('base64url')
+  if (code === personal && remember) return { code, device }
+  const proof = req.headers.cookie?.split(/;\s*/).find(part => part.startsWith(cookie + '-device='))?.split('=')[1]
+  if (code === shortcut && proof && /^[\w-]{43}$/.test(proof) &&
+      timingSafeEqual(Buffer.from(proof), Buffer.from(device))) return { code: personal }
+  return { code }
+}
+
 export function trainingHandler(action, env = process.env, database = connection, resolveCode = code => code) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store')
@@ -137,11 +152,12 @@ export function trainingHandler(action, env = process.env, database = connection
       if (!env.TRAINING_FINGERPRINT_KEY || env.TRAINING_FINGERPRINT_KEY.length < 32) return send(res, 503)
       const fingerprint = createHmac('sha256', env.TRAINING_FINGERPRINT_KEY).update(ip).digest()
       const next = randomBytes(32).toString('base64url')
-      const normal = resolveCode(normaliseCode(code), req)
+      const { code: normal, device } = personalAccess(env, req, season, resolveCode(normaliseCode(code), req), remember)
       const [{ result }] = await sql`select wildcats_training.unlock(${season},${normal},${token},
         ${fingerprint},${digest(next)},${session}) as result`
       if (result.status !== 200) return send(res, result.status)
-      setCookie(res, next, remember ? (Date.parse(result.expiresAt) - Date.now()) / 1000 : undefined)
+      setCookie(res, next, remember ? (Date.parse(result.expiresAt) - Date.now()) / 1000 : undefined,
+        result.team ? undefined : device)
       return send(res, 200, result)
     } catch (error) {
       if (res.headersSent) return res.destroy()

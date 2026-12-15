@@ -42,14 +42,35 @@ test('only direct local Vite requests can use the configured shortcut', async ()
   assert.equal(await check(trainingHandler('unlock', settings, db), '127.0.0.1'), 'SAMPLE')
 })
 
-async function call(action, body, sql, options = {}) {
+test('production shortcut requires a browser paired by successful personal access for the season', async () => {
+  const settings = { ...env, VERCEL_ENV: 'production', TRAINING_PERSONAL_CODE: 'example-personal',
+    TRAINING_PERSONAL_SHORTCUT: 'sample' }
+  const sql = async (_, season, normal) => [{ result: {
+    status: normal === 'EXAMPLEPERSONAL' ? 200 : 401, expiresAt: new Date(Date.now()+3600000).toISOString(),
+  } }]
+  const attempt = (value, cookie, season = 'summer', config = settings) =>
+    call('unlock', { ...code, season, code: value }, sql, { headers: { ...headers, cookie } }, config)
+  const failed = await attempt('sample')
+  assert.equal(failed.statusCode, 401)
+  assert.equal(failed.headers['Set-Cookie'], undefined)
+  const paired = await attempt('example-personal')
+  const device = paired.headers['Set-Cookie'][1]
+  assert.match(device, /^__Host-wildcats-device=[\w-]{43}; Secure; HttpOnly; SameSite=Strict; Path=\/; Max-Age=\d+/)
+  const proof = device.split(';')[0]
+  assert.equal((await attempt('sam-ple', proof)).statusCode, 200)
+  assert.equal((await attempt('sample', proof, 'winter')).statusCode, 401)
+  assert.equal((await attempt('sample', proof, 'summer', { ...settings, VERCEL_ENV: 'preview' })).statusCode, 401)
+  assert.equal((await attempt('sample', proof.slice(0, -1))).statusCode, 401)
+})
+
+async function call(action, body, sql, options = {}, settings = env) {
   const req = { method: 'POST', headers, body, ...options }
   const res = {
     headers: {},
     setHeader(key, value) { this.headers[key] = value },
     end(data) { this.body = data },
   }
-  await trainingHandler(action, env, () => sql)(req, res)
+  await trainingHandler(action, settings, () => sql)(req, res)
   assert.equal(res.headers['Cache-Control'], 'private, no-store')
   return res
 }

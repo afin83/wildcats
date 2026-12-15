@@ -6,3 +6,6 @@ design-system-preview/
 .vercel/
 supabase/.temp/
 supabase/.branches/
+
+/screenshots/team-information-under-*.png
+/screenshots/hall-of-fame-under-*.png

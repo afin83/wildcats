@@ -64,3 +64,9 @@ ALTER ROLE wildcats_training_runtime LOGIN;
 ### Release verification
 
 Run the isolated database job in [.github/workflows/typography.yml](.github/workflows/typography.yml), the Node tests, typography check and production build. In preview verify mobile and desktop, keyboard entry, bad links, email links, browser restart, Forget access, shared-device use, map links, expiry, single-team and season resets. Check direct visitor requests for search, photos, names, metadata and schedules, including historical teams. Confirm the browser never requests a protected image before unlock. Test a backup restore and cutover before distributing live credentials.
+
+## Personal browser shortcut
+
+Set `TRAINING_PERSONAL_CODE` and `TRAINING_PERSONAL_SHORTCUT` as sensitive production-only Vercel variables and redeploy. Use the full personal code issued by the destination database. Leave both unset to disable the shortcut. Keep these values out of public builds and Git.
+
+Enter the full personal code once on a trusted browser. Successful login sets an HttpOnly browser cookie scoped to that season. The shortcut then uses the same database validation, rate limits and expiry as the personal code. Forget access ends the session but keeps the browser paired. Clear site cookies to unpair. Revoking or resetting the database personal code invalidates access from all paired browsers. After a reset, update the production variable and redeploy before pairing again.
