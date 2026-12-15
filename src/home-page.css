@@ -2,10 +2,6 @@
 
 @layer components {
   .wildcats-home {
-    --home-brand: var(--ds-color-surface-brand);
-    --home-dark: var(--ds-gray-800);
-    --home-accent: var(--ds-club-teams-accent);
-    --home-card-line: rgb(255 255 255 / 10%);
     --home-page-gutter: 1.25rem;
   }
 
@@ -19,25 +15,6 @@
     max-width: 79.625rem;
   }
 
-  .home-highlight {
-    padding-inline: 0.14em;
-    background: var(--home-accent);
-    color: inherit;
-    white-space: nowrap;
-    box-decoration-break: clone;
-  }
-
-  .wildcats-home .home-button {
-    min-height: 3.25rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.75rem;
-    corner-shape: round;
-  }
-
-  .wildcats-home .home-button[data-variant="outline"]::after {
-    opacity: 0.5;
-  }
-
   .home-arrow {
     display: inline-block;
     flex: none;
@@ -48,14 +25,10 @@
   }
 
   .home-arrow--circle {
-    width: 3.25rem;
-    height: 3.25rem;
-    border: 1px solid rgb(255 255 255 / 20%);
+    width: var(--ds-control-height-md);
+    height: var(--ds-control-height-md);
+    border: 1px solid var(--ds-color-border-inverse-strong);
     border-radius: 50%;
-  }
-
-  .home-subdued {
-    color: var(--ds-gray-400);
   }
 
   .home-hero {
@@ -64,7 +37,7 @@
     background:
       url("./assets/home/feature-capalaba-mobile.svg") calc(50% + 0.25rem) 2.5rem no-repeat,
       url("./assets/home/feature-scratches-mobile.svg") calc(50% + 26.1875rem) -27.1875rem no-repeat,
-      var(--home-brand);
+      var(--ds-color-surface-brand);
     color: var(--ds-white);
   }
 
@@ -103,7 +76,7 @@
   .wildcats-home .home-hero__button {
     flex: 1;
     min-width: 0;
-    border-radius: 0.75rem;
+    border-radius: var(--ds-radius-md);
     corner-shape: round;
     text-align: center;
     text-wrap: balance;
@@ -117,7 +90,7 @@
   }
 
   .home-voucher span {
-    background: var(--home-dark);
+    background: var(--ds-color-surface-inverse);
     color: var(--ds-brand-primary-200);
   }
 
@@ -127,7 +100,7 @@
 
   .home-voucher:focus-visible,
   .home-gallery__track:focus-visible {
-    outline: 2px solid var(--ds-white);
+    outline: var(--ds-focus-width) solid var(--ds-white);
     outline-offset: -2px;
   }
 
@@ -168,7 +141,7 @@
   }
 
   .home-gallery__slide[data-active] img {
-    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 15%);
+    box-shadow: var(--ds-shadow-raised);
     opacity: 1;
     transform: none;
   }
@@ -189,7 +162,7 @@
       background:
         url("./assets/home/feature-capalaba-desktop.svg") center -2.625rem / min(85.03vw, 102.028rem) auto no-repeat,
         url("./assets/home/feature-scratches-desktop.svg") calc(50% - 6.125rem) -38.75rem no-repeat,
-        var(--home-brand);
+        var(--ds-color-surface-brand);
     }
 
     .home-hero__copy {
@@ -259,7 +232,7 @@
     }
 
     .home-hero__gallery-controls button:focus-visible {
-      outline: 2px solid var(--ds-white);
+      outline: var(--ds-focus-width) solid var(--ds-white);
     }
 
     .home-hero__gallery-panels {
@@ -346,7 +319,7 @@
   }
 
   .home-teams__help:focus-visible {
-    outline: 2px solid var(--ds-white);
+    outline: var(--ds-focus-width) solid var(--ds-white);
     outline-offset: -4px;
   }
 
@@ -360,7 +333,7 @@
     container-type: inline-size;
     overflow: clip;
     padding-block-start: clamp(12.4375rem, 46vw, 19rem);
-    background: var(--home-dark);
+    background: var(--ds-color-surface-inverse);
     color: var(--ds-white);
   }
 
@@ -372,7 +345,7 @@
     overflow: hidden;
     letter-spacing: -0.01em;
     pointer-events: none;
-    --art-fade: var(--home-dark);
+    --art-fade: var(--ds-color-surface-inverse);
     --art-repeated: var(--ds-club-teams-lettering);
     --art-title: var(--ds-white);
     --art-title-x: 38.24%;
@@ -426,7 +399,7 @@
   .home-teams__panel {
     --team-panel-border-width: 12px;
     width: calc(100% - 2rem);
-    border: var(--team-panel-border-width) solid var(--home-card-line);
+    border: var(--team-panel-border-width) solid var(--ds-color-border-inverse);
   }
 
   @media (width < 40rem) {
@@ -464,8 +437,8 @@
     gap: 0.25rem;
     height: 100%;
     padding: 1rem clamp(0.75rem, 5vw, 1.25rem);
-    border-block-end: 1px solid var(--home-card-line);
-    background: var(--home-dark);
+    border-block-end: 1px solid var(--ds-color-border-inverse);
+    background: var(--ds-color-surface-inverse);
     overflow: hidden;
   }
 
@@ -488,7 +461,7 @@
   }
 
   .home-team::after {
-    border: 0.5rem solid var(--home-accent);
+    border: 0.5rem solid var(--ds-color-accent);
     opacity: var(--team-highlight);
     content: "";
   }
@@ -545,7 +518,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding: 1.5rem 1.75rem;
-    background: var(--home-brand);
+    background: var(--ds-color-surface-brand);
   }
 
   .home-teams__help:hover {
@@ -554,9 +527,9 @@
 
   @media (width < 40rem) {
     .home-teams__help .home-arrow {
-      width: 3.25rem;
-      height: 3.25rem;
-      border: 1px solid rgb(255 255 255 / 20%);
+      width: var(--ds-control-height-md);
+      height: var(--ds-control-height-md);
+      border: 1px solid var(--ds-color-border-inverse-strong);
       border-radius: 50%;
     }
   }
@@ -573,7 +546,7 @@
     gap: 0.75rem;
   }
 
-  .home-sponsors__copy .home-button {
+  .home-sponsors__copy .ds-button--action {
     margin-block-start: 0.75rem;
   }
 
@@ -591,7 +564,7 @@
     display: grid;
     place-items: center;
     height: 8.875rem;
-    border-radius: 0.5rem;
+    border-radius: var(--ds-radius-sm);
     background: #e0dee2;
     isolation: isolate;
   }
@@ -627,8 +600,8 @@
 
   .home-competition .home-lettering {
     --art-fade: var(--ds-white);
-    --art-repeated: rgb(29 37 47 / 20%);
-    --art-title: var(--home-brand);
+    --art-repeated: color-mix(in srgb, var(--ds-color-surface-inverse) 20%, transparent);
+    --art-title: var(--ds-color-surface-brand);
     --art-title-x: 28.13%;
     --art-title-y: 23.3cqw;
   }
@@ -672,7 +645,7 @@
     width: 1.5rem;
     height: 1.5rem;
     justify-items: center;
-    border-radius: 1rem;
+    border-radius: var(--ds-radius-lg);
     cursor: pointer;
   }
 
@@ -680,7 +653,7 @@
     width: 0.5rem;
     height: 100%;
     border-radius: inherit;
-    background: #d9d9d9;
+    background: var(--ds-color-border-subtle);
     content: "";
   }
 
@@ -689,7 +662,7 @@
   }
 
   .home-competition__controls button:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
+    outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: 2px;
   }
 
@@ -698,7 +671,7 @@
   }
 
   .home-competition__controls button[aria-pressed="true"]::before {
-    background: var(--home-brand);
+    background: var(--ds-color-surface-brand);
   }
 
   .home-competition__copy {
@@ -789,19 +762,19 @@
     .home-competition__controls button[aria-pressed="true"] {
       width: 100%;
       height: auto;
-      min-height: 44px;
+      min-height: var(--ds-control-height-min);
       padding: 0.375rem 0.25rem;
       align-items: center;
       border: 1px solid var(--ds-color-border-subtle);
-      color: var(--home-brand);
+      color: var(--ds-color-surface-brand);
       font-weight: 700;
       font-size: var(--text-ds-small);
       line-height: var(--text-ds-small--line-height);
     }
 
     .home-competition__controls button[aria-pressed="true"] {
-      border-color: var(--home-brand);
-      background: var(--home-brand);
+      border-color: var(--ds-color-surface-brand);
+      background: var(--ds-color-surface-brand);
       color: var(--ds-white);
     }
 
@@ -819,7 +792,7 @@
     }
   }
 
-  .home-competition__copy .home-button {
+  .home-competition__copy .ds-button--action {
     margin-block-start: 1rem;
   }
 
@@ -881,7 +854,7 @@
     .home-team {
       min-height: clamp(17rem, 21.7vw, 26.0625rem);
       padding: clamp(2rem, 2.92vw, 3.5rem) clamp(1.25rem, 2.5vw, 3rem);
-      border-inline-end: 1px solid var(--home-card-line);
+      border-inline-end: 1px solid var(--ds-color-border-inverse);
     }
 
     .home-team__photo {
@@ -983,7 +956,7 @@
       display: block;
       max-height: calc(100svh - 2rem);
       aspect-ratio: 617 / 677;
-      background: #dedede;
+      background: var(--ds-color-surface-overlay);
     }
 
   }

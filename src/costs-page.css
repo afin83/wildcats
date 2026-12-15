@@ -18,7 +18,7 @@
     align-items: flex-start;
     gap: 1.25rem;
     padding: 1.5rem;
-    background: var(--ds-gray-800) url('./assets/costs-play-on-pattern.svg') no-repeat calc(50% + 28px) -428px;
+    background: var(--ds-color-surface-inverse) url('./assets/costs-play-on-pattern.svg') no-repeat calc(50% + 28px) -428px;
     color: var(--ds-white);
   }
 
@@ -33,7 +33,7 @@
 
   .costs-page__fees {
     border: 1px solid var(--ds-color-border-subtle);
-    border-radius: 1rem;
+    border-radius: var(--ds-radius-lg);
   }
 
   .costs-page__fee,
@@ -59,11 +59,11 @@
   }
 
   .costs-page__uniform-link:hover {
-    background-color: var(--ds-brand-primary-50);
+    background-color: var(--ds-color-surface-highlight);
   }
 
   .costs-page__uniform-link:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
+    outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: -2px;
   }
 

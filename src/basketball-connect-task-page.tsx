@@ -1,6 +1,5 @@
 import { AppSteps, type AppStep } from './app-steps'
-import { ButtonLink } from '../packages/design-system/button'
-import { ArrowLeftIcon } from '../packages/design-system/icon'
+import { BackLink } from '../packages/design-system/button'
 import { basketballConnectTasks } from './basketball-connect-page'
 import { SectionPageLinks } from './new-players-layout'
 import { sections, registrationScreen } from './registration-steps'
@@ -69,11 +68,11 @@ export default function BasketballConnectTaskPage({ task }: { task: Task }) {
   return (
     <div className="@container">
       <article className="basketball-connect-task">
-        <ButtonLink className="-ms-4.5" href={parent.path} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
+        <BackLink href={parent.path}>
           {parent.label}
-        </ButtonLink>
+        </BackLink>
         <p className="mt-4 text-body text-interaction-primary uppercase">{parent.title}</p>
-        <h1 id="guide-title" className="font-club-display text-ds-club-section font-bold uppercase sm:text-ds-club-section-wide">{task.title}</h1>
+        <h1 id="guide-title" className="text-section sm:text-ds-section-wide">{task.title}</h1>
         <p className="mt-6 mb-10 text-body sm:text-lead lg:mb-16">{guide.intro}</p>
         <div className="mb-10 space-y-12 lg:mb-24 lg:space-y-20">
           {'groups' in guide ? guide.groups.map(({ id, title, firstStep, steps }) => (

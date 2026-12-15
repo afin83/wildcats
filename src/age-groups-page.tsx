@@ -3,6 +3,7 @@ import { MediaGallery } from './media-gallery'
 import { GuideQuestion } from './new-to-basketball'
 import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
 import contentDivider from './assets/new-players/content-divider.svg'
+import { Alert } from '../packages/design-system/alert'
 import { useRef, useState } from 'react'
 import { DateOfBirthPicker } from '../packages/design-system/form-controls'
 import calendarDivider from './assets/age-groups/calendar-divider.svg'
@@ -232,7 +233,7 @@ export function AgeGroupCalculator() {
           </div>
           <div className="age-groups__summary" role="status" aria-atomic="true">
             {eligibility && (
-              <div className="grid gap-1 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4 text-body">
+              <Alert>
                 {eligibility.group ? (
                   <>
                     <p>Current age group: <strong>Under {eligibility.group.age}s</strong></p>
@@ -245,7 +246,7 @@ export function AgeGroupCalculator() {
                     {firstChange && <p>First eligible season: {seasonName(firstChange.season)} in Under {firstChange.group.age}s</p>}
                   </>
                 )}
-              </div>
+              </Alert>
             )}
           </div>
           {guide && <GuideLink page={guide} label={`Explore ${guide.label}`} />}

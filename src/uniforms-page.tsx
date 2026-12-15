@@ -28,7 +28,7 @@ function UniformProduct({ product }: { product: typeof uniformProducts[number] }
             <img src={shorts} alt="" className="absolute top-[41%] left-[39.8%] w-[52.58%]" />
             <img src={front} alt="Playing singlet and shorts" className="absolute top-[9.5%] left-[7.42%] w-[64.71%]" />
             <h3 className="absolute w-full border-t-2 border-ink text-right">
-              <span className="inline-block bg-ink px-2 py-1 text-ds-caption font-bold text-white sm:px-4 sm:py-2 sm:text-ds-body">{name}</span>
+              <span className="inline-block bg-surface-inverse px-2 py-1 text-ds-caption font-bold text-text-inverse sm:px-4 sm:py-2 sm:text-ds-body">{name}</span>
             </h3>
           </>
         ) : isShorts ? (
@@ -69,7 +69,7 @@ function OrderGuide() {
   return (
     <section className="mt-16 grid grid-cols-1 gap-8 lg:mt-26 lg:gap-12" aria-labelledby="how-to-order">
       <div className="grid gap-4">
-        <h2 id="how-to-order" className="font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide">How to order</h2>
+        <h2 id="how-to-order" className="text-section min-[68rem]:text-ds-section-wide">How to order</h2>
         <p className="text-body sm:text-lead">We use the Basketball Connect app for all uniform orders. If you haven’t downloaded the app yet, <a href={newPlayerPages.basketballConnect.path}>here’s how to get started</a>.</p>
       </div>
       <ol className="grid gap-8 text-body sm:pl-8">

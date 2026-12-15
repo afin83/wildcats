@@ -15,7 +15,7 @@
 
   .club-signup__highlight {
     padding-inline: 0.14em;
-    background: #d6387d;
+    background: var(--ds-color-accent);
     color: inherit;
     white-space: nowrap;
     box-decoration-break: clone;
@@ -25,12 +25,8 @@
     max-width: 46.8125rem;
   }
 
-  .club-signup .club-signup__button {
-    min-height: 3.25rem;
+  .club-signup__button {
     margin-block-start: 0.625rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.75rem;
-    corner-shape: round;
   }
 
   @media (min-width: 64rem) {

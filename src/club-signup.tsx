@@ -20,11 +20,11 @@ export function ClubSignup({
 
   return (
     <section className={className ? `club-signup ${className}` : 'club-signup'} aria-labelledby={titleId}>
-      <h2 id={titleId} className="font-club-display text-ds-club-section-wide min-[64rem]:text-ds-club-heading font-bold uppercase">
+      <h2 id={titleId} className="text-section-wide min-[64rem]:text-ds-feature">
         {heading}
       </h2>
       <p className="text-body">{description}</p>
-      <ButtonLink className="club-signup__button text-ds-club-action!" href={sitePages.signUp.path} appearance="inverse">{actionLabel}</ButtonLink>
+      <ButtonLink className="club-signup__button" size="action" href={sitePages.signUp.path} appearance="inverse">{actionLabel}</ButtonLink>
     </section>
   )
 }

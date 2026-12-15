@@ -7,6 +7,7 @@
 @source "./form-controls.tsx";
 @source "./form-field.tsx";
 @source "./modal.tsx";
+@source "./alert.tsx";
 @source "./tabs.tsx";
 
 @layer base {
@@ -83,20 +84,10 @@
   --text-ds-barlow-h1-wide--line-height: 3.75rem;
   --text-ds-barlow-h2: 2.75rem;
   --text-ds-barlow-h2--line-height: 3rem;
-  --text-ds-barlow-h2-wide: 3rem;
-  --text-ds-barlow-h2-wide--line-height: 3.25rem;
-  --text-ds-barlow-h3: 2.5rem;
-  --text-ds-barlow-h3--line-height: 2.75rem;
-  --text-ds-barlow-h4: 2.25rem;
-  --text-ds-barlow-h4--line-height: 2.5rem;
-  --text-ds-barlow-h5: 2rem;
-  --text-ds-barlow-h5--line-height: 2.25rem;
-  --text-ds-barlow-h6: 1.75rem;
-  --text-ds-barlow-h6--line-height: 2rem;
 
   --text-ds-lead: 1.375rem;
   --text-ds-lead--line-height: 2rem;
-  --text-ds-body-relaxed: 1.125rem;
+  --text-ds-body-relaxed: var(--ds-font-size-body);
   --text-ds-body-relaxed--line-height: 2rem;
   --text-ds-body: var(--ds-font-size-body);
   --text-ds-body--line-height: var(--ds-line-height-body);
@@ -104,6 +95,24 @@
   --text-ds-small--line-height: 1.5rem;
   --text-ds-caption: 0.875rem;
   --text-ds-caption--line-height: 1.25rem;
+
+  --text-ds-intro: 1.5rem;
+  --text-ds-intro--line-height: 2rem;
+  --text-ds-action: var(--ds-font-size-body);
+  --text-ds-action--line-height: 1.5rem;
+  --text-ds-section-loose: 2.5rem;
+  --text-ds-section-loose--line-height: 3rem;
+  --text-ds-callout: 2rem;
+  --text-ds-callout--line-height: 1;
+  --text-ds-section: 2.5rem;
+  --text-ds-section--line-height: 1;
+  --text-ds-section-wide: 3rem;
+  --text-ds-section-wide--line-height: 1;
+  --text-ds-feature: 4rem;
+  --text-ds-feature--line-height: 1;
+  --text-ds-caption-strong: 1rem;
+  --text-ds-caption-strong--line-height: 1.25rem;
+
   --text-ds-club-hero: clamp(3.5rem, 22.89vw, 5.75rem);
   --text-ds-club-hero--line-height: 3.75rem;
   --text-ds-club-hero-wide: clamp(5.75rem, 7.708vw, 9.25rem);
@@ -112,40 +121,18 @@
   --text-ds-club-hero-kicker--line-height: 1.75rem;
   --text-ds-club-voucher: 0.625rem;
   --text-ds-club-voucher--line-height: 1.125rem;
-  --text-ds-club-intro: 1.5rem;
-  --text-ds-club-intro--line-height: 2rem;
-  --text-ds-club-action: 1.125rem;
-  --text-ds-club-action--line-height: 1.5rem;
   --text-ds-club-lettering: clamp(5.75rem, 27.86cqw, 13rem);
   --text-ds-club-lettering--line-height: 0.95;
   --text-ds-club-lettering-wide: clamp(12rem, 20.833cqw, 25rem);
   --text-ds-club-lettering-wide--line-height: 0.95;
-  --text-ds-club-age-prefix-wide: 3rem;
-  --text-ds-club-age-prefix-wide--line-height: 1;
-  --text-ds-club-age: 2.5rem;
-  --text-ds-club-age--line-height: 3rem;
   --text-ds-club-age-wide: clamp(4rem, 5vw, 6rem);
   --text-ds-club-age-wide--line-height: 0.8333;
-  --text-ds-club-callout: 2rem;
-  --text-ds-club-callout--line-height: 1;
-  --text-ds-club-section: 2.5rem;
-  --text-ds-club-section--line-height: 1;
-  --text-ds-club-section-wide: 3rem;
-  --text-ds-club-section-wide--line-height: 1;
-  --text-ds-club-season-number-mobile: 4rem;
-  --text-ds-club-season-number-mobile--line-height: 3rem;
-  --text-ds-club-season-number: 5rem;
-  --text-ds-club-season-number--line-height: 4rem;
   --text-ds-club-form-title: 3.5rem;
   --text-ds-club-form-title--line-height: 3rem;
-  --text-ds-club-stat: 2rem;
-  --text-ds-club-stat--line-height: 2rem;
   --text-ds-club-stat-wide: 3.5rem;
   --text-ds-club-stat-wide--line-height: 3.5rem;
   --text-ds-club-kicker: 2rem;
   --text-ds-club-kicker--line-height: 2.5rem;
-  --text-ds-club-heading: 4rem;
-  --text-ds-club-heading--line-height: 1;
   --text-ds-club-page-title: clamp(3.5rem, 7vw, 7.25rem);
   --text-ds-club-page-title--line-height: 1.0345;
   --text-ds-club-card-title: clamp(2.5rem, 9cqi, 3.5rem);
@@ -160,13 +147,26 @@
   --text-ds-angled-banner-stacked--line-height: 1;
   --text-ds-angled-banner-wide: clamp(6rem, 13.021cqi, 15.625rem);
   --text-ds-angled-banner-wide--line-height: 1;
-  --text-ds-club-nav: 1.25rem;
-  --text-ds-club-nav--line-height: 1.5rem;
-  --text-ds-caption-strong: 1rem;
-  --text-ds-caption-strong--line-height: 1.25rem;
 }
 
 @theme inline {
+  --radius-lg: var(--ds-radius-sm);
+  --radius-xl: var(--ds-radius-md);
+  --radius-2xl: var(--ds-radius-lg);
+  --radius-3xl: var(--ds-radius-dialog);
+  --spacing-control-min: var(--ds-control-height-min);
+  --spacing-control: var(--ds-control-height-md);
+  --color-accent: var(--ds-color-accent);
+  --color-surface-highlight: var(--ds-color-surface-highlight);
+  --color-surface-inverse: var(--ds-color-surface-inverse);
+  --color-text-inverse: var(--ds-color-text-inverse);
+  --color-border-inverse: var(--ds-color-border-inverse);
+  --color-border-inverse-strong: var(--ds-color-border-inverse-strong);
+  --color-feedback-info: var(--ds-color-feedback-info);
+  --color-feedback-warning: var(--ds-color-feedback-warning);
+  --color-feedback-error: var(--ds-color-feedback-error);
+  --color-feedback-success: var(--ds-color-feedback-success);
+  --color-validation-error: var(--ds-color-validation-error);
   --color-primary-lighter: var(--ds-color-primary-lighter);
   --color-primary-light: var(--ds-color-primary-light);
   --color-primary-main: var(--ds-color-primary-main);
@@ -180,7 +180,6 @@
   --color-neutral-darker: var(--ds-color-neutral-darker);
   --color-neutral-contrast: var(--ds-color-neutral-contrast);
   --color-surface-sunken: var(--ds-color-surface-sunken);
-  --color-surface-highlight: var(--ds-brand-primary-50);
   --color-surface-default: var(--ds-color-surface-default);
   --color-surface-raised: var(--ds-color-surface-raised);
   --color-surface-overlay: var(--ds-color-surface-overlay);
@@ -265,27 +264,23 @@
 }
 
 @utility text-barlow-h2 {
-  @apply text-ds-barlow-h2 font-club-display font-bold md:text-ds-barlow-h2-wide;
+  @apply text-ds-barlow-h2 font-club-display font-bold md:text-ds-display;
 }
 
 @utility text-barlow-h3 {
-  @apply text-ds-barlow-h3 font-club-display font-bold md:text-ds-barlow-h2;
+  @apply text-ds-h1 font-club-display font-bold md:text-ds-barlow-h2;
 }
 
 @utility text-barlow-h4 {
-  @apply text-ds-barlow-h4 font-club-display font-bold md:text-ds-barlow-h3;
+  @apply text-ds-h2 font-club-display font-bold md:text-ds-h1;
 }
 
 @utility text-barlow-h5 {
-  @apply text-ds-barlow-h5 font-club-display font-bold md:text-ds-barlow-h4;
+  @apply text-ds-h3 font-club-display font-bold md:text-ds-h2;
 }
 
 @utility text-barlow-h6 {
-  @apply text-ds-barlow-h6 font-club-display font-bold md:text-ds-barlow-h5;
-}
-
-@utility text-section-title {
-  @apply text-ds-h1 font-club-display font-bold uppercase;
+  @apply text-ds-h4 font-club-display font-bold md:text-ds-h3;
 }
 
 @utility text-lead {
@@ -306,6 +301,39 @@
 
 @utility text-caption {
   @apply text-ds-caption font-ui font-normal;
+}
+
+@utility outline-focus-width {
+  outline-style: solid;
+  outline-width: var(--ds-focus-width);
+}
+
+@utility text-intro {
+  @apply text-ds-intro font-ui font-bold;
+}
+
+@utility text-action {
+  @apply text-ds-action font-ui font-bold;
+}
+
+@utility text-callout {
+  @apply text-ds-callout font-club-display font-bold uppercase;
+}
+
+@utility text-section-title {
+  @apply text-ds-h1 font-club-display font-bold uppercase;
+}
+
+@utility text-feature {
+  @apply text-ds-feature font-club-display font-bold uppercase;
+}
+
+@utility text-section-wide {
+  @apply text-ds-section-wide font-club-display font-bold uppercase;
+}
+
+@utility text-section {
+  @apply text-ds-section font-club-display font-bold uppercase;
 }
 
 @utility text-heading { @apply text-h4; }

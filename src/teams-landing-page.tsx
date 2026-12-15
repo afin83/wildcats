@@ -44,7 +44,7 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
         <div className="teams-landing__tools">
           {(sectionTitle || reserveSeasonTitle) && (
             <div className={[
-              'font-club-display text-ds-club-section font-bold uppercase min-[68rem]:text-ds-club-section-wide',
+              'text-section min-[68rem]:text-ds-section-wide',
               reserveSeasonTitle && 'min-h-[1lh] max-[30rem]:min-h-[2lh]',
             ].filter(Boolean).join(' ')}>
               {sectionTitle && <h2 id="teams-landing-season">{sectionTitle}</h2>}
@@ -88,7 +88,7 @@ export function TeamAgeGroupLinks({ href, description }: {
             <li key={age}>
               <a className="teams-landing__group club-card-link" href={destination} role={destination ? undefined : 'link'} aria-disabled={destination ? undefined : true}>
                 <span className="teams-landing__group-copy">
-                  <span className="font-club-display text-ds-club-section min-[68rem]:text-ds-club-heading">
+                  <span className="font-club-display text-ds-section min-[68rem]:text-ds-feature">
                     <span className="font-thin uppercase">Under</span>{' '}<strong>{age}s</strong>
                   </span>
                   <span className="text-small min-[68rem]:text-body">{description(age)}</span>

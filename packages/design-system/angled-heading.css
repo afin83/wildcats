@@ -6,8 +6,8 @@
     --ds-angled-heading-before: clamp(2.5rem, 6.77vw, 8.125rem);
     --ds-angled-heading-after: clamp(0.75rem, 1.41vw, 1.6875rem);
     --ds-angled-heading-bleed: clamp(2rem, 10.99vw, 13.1875rem);
-    --ds-angled-heading-context: var(--ds-gray-100);
-    --ds-angled-heading-accent: var(--ds-brand-primary-800);
+    --ds-angled-heading-context: var(--ds-color-surface-raised);
+    --ds-angled-heading-accent: var(--ds-color-surface-brand);
     --ds-angled-heading-row-step: 0.78em;
     --ds-angled-heading-row-offset: -0.95em;
     --ds-angled-heading-shift-y: 0em;
@@ -30,7 +30,7 @@
   .ds-angled-heading[data-appearance="dark"] {
     --ds-angled-heading-context: var(--ds-club-teams-lettering);
     --ds-angled-heading-accent: var(--ds-white);
-    background: var(--ds-gray-800);
+    background: var(--ds-color-surface-inverse);
   }
 
   .ds-angled-heading[data-two-lines] {

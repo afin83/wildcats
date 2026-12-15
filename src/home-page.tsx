@@ -35,8 +35,6 @@ const sponsors = [
   { name: 'Capalaba Central Cinemas', logo: cinemasLogo, width: 811, height: 183 },
 ]
 
-const homeButtonClass = 'home-button text-ds-club-action!'
-
 const competitionTopics = [
   {
     id: 'local-competition',
@@ -245,7 +243,7 @@ function DesktopPhotoGallery() {
   )
 }
 
-function HomeHero() {
+export function HomeGallery() {
   const [desktop, setDesktop] = useState(() => window.matchMedia(desktopFeatureMedia).matches)
 
   useEffect(() => {
@@ -257,13 +255,22 @@ function HomeHero() {
   }, [])
 
   return (
+    <>
+      <PhotoGallery />
+      {desktop && <DesktopPhotoGallery />}
+    </>
+  )
+}
+
+function HomeHero() {
+  return (
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero__copy">
         <h1 id="home-title" className="uppercase">
-          <span className="home-hero__kicker text-ds-club-hero-kicker min-[68rem]:text-ds-club-intro font-extralight">Capalaba</span>{' '}
+          <span className="home-hero__kicker text-ds-club-hero-kicker min-[68rem]:text-ds-intro font-extralight">Capalaba</span>{' '}
           <span className="home-hero__title font-club-display text-ds-club-hero min-[68rem]:text-ds-club-hero-wide font-bold">Wildcats</span>
         </h1>
-        <p className="home-hero__intro text-ds-body min-[68rem]:text-ds-club-intro">
+        <p className="home-hero__intro text-ds-body min-[68rem]:text-ds-intro">
           We're a local Redlands basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
         </p>
         <div className="home-hero__actions">
@@ -274,8 +281,7 @@ function HomeHero() {
           <ButtonLink className="home-hero__button" href={sitePages.signUp.path} appearance="inverse" size="md">Sign up today</ButtonLink>
         </div>
       </div>
-      <PhotoGallery />
-      {desktop && <DesktopPhotoGallery />}
+      <HomeGallery />
     </section>
   )
 }
@@ -306,13 +312,13 @@ function HomeTeams() {
               <a className="home-team" href={teamGroupPath(age)}>
                 <img className="home-team__photo" src={teamHoverPhoto} alt="" width="2731" height="4096" loading="lazy" decoding="async" />
                 <h3 className="home-team__age font-club-display">
-                  <span className="text-ds-club-age min-[64rem]:text-ds-club-age-prefix-wide font-light uppercase">Under</span>{' '}
-                  <span className="text-ds-club-age min-[64rem]:text-ds-club-age-wide font-bold">{age}s</span>
+                  <span className="text-ds-section-loose min-[64rem]:text-ds-section-wide font-light uppercase">Under</span>{' '}
+                  <span className="text-ds-section-loose min-[64rem]:text-ds-club-age-wide font-bold">{age}s</span>
                 </h3>
                 <div className="home-team__details">
                   <div>
                     <p className="text-body">{age === 10 ? 'Mixed teams (boys and girls)' : 'Boys and girls teams'}</p>
-                    <p className="home-subdued text-body hidden min-[40rem]:block">Games played on {gameDay}</p>
+                    <p className="text-body hidden min-[40rem]:block">Games played on {gameDay}</p>
                   </div>
                   <span className="home-arrow home-arrow--circle" aria-hidden="true" />
                 </div>
@@ -322,7 +328,7 @@ function HomeTeams() {
         </ul>
         <a className="home-teams__help w-full text-start" href={sitePages.newToBasketball.path}>
           <span>
-            <span className="mb-2 block font-club-display text-ds-club-callout min-[64rem]:text-ds-club-section font-bold uppercase">New &amp; not sure which team?</span>
+            <span className="mb-2 block text-callout min-[64rem]:text-ds-section">New &amp; not sure which team?</span>
             <span className="block text-body">Find out the right age group for you and more</span>
           </span>
           <span className="home-arrow" aria-hidden="true" />
@@ -336,9 +342,9 @@ function HomeSponsors() {
   return (
     <section className="home-narrow home-sponsors" aria-labelledby="home-sponsors-title">
       <div className="home-sponsors__copy">
-        <h2 id="home-sponsors-title" className="font-club-display text-ds-club-section min-[64rem]:text-ds-club-section-wide font-bold uppercase">Support those that support us</h2>
+        <h2 id="home-sponsors-title" className="text-section min-[64rem]:text-ds-section-wide">Support those that support us</h2>
         <p className="text-body">We rely on the support of our volunteers and community sponsors. Supporting those that support us goes a long way.</p>
-        <ButtonLink className={homeButtonClass} href={sitePages.contact.path} variant="outline">Support us</ButtonLink>
+        <ButtonLink size="action" href={sitePages.contact.path} variant="outline">Support us</ButtonLink>
       </div>
       <div className="home-sponsors__logos">
         {sponsors.map(({ name, logo, width, height }) => (
@@ -363,7 +369,7 @@ function readCompetitionScroll(track: HTMLDivElement, stage: HTMLDivElement) {
   }
 }
 
-function HomeCompetition() {
+export function HomeCompetition() {
   const trackRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const controlsRef = useRef<HTMLDivElement>(null)
@@ -537,12 +543,12 @@ function HomeCompetition() {
               >
                 <div>
                   <p className="font-club-display text-ds-club-kicker font-light uppercase text-primary-main">{kicker}</p>
-                  <h2 className="font-club-display text-ds-club-heading max-[23rem]:text-ds-club-section-wide font-bold uppercase">{title}</h2>
+                  <h2 className="text-feature max-[23rem]:text-ds-section-wide">{title}</h2>
                 </div>
                 <div className="home-competition__description text-body">
                   {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                 </div>
-                <ButtonLink className={homeButtonClass} href={href} variant="outline">{action}</ButtonLink>
+                <ButtonLink size="action" href={href} variant="outline">{action}</ButtonLink>
               </article>
             ))}
             </div>

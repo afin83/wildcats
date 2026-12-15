@@ -27,7 +27,7 @@
   }
 
   .new-players-layout__mobile-navigation {
-    border-block-end: 1px solid var(--ds-gray-300);
+    border-block-end: 1px solid var(--ds-color-border-subtle);
     background: var(--ds-color-surface-default);
   }
 
@@ -46,7 +46,7 @@
     margin-inline: auto;
     margin-block-end: clamp(2rem, 5vw, 4.375rem);
     padding-block: 1.375rem;
-    border-block-start: 1px solid var(--ds-gray-300);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
   }
 
   .basketball-connect-task .section-page-links {
@@ -65,7 +65,7 @@
   }
 
   .section-page-links__link:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
+    outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: 4px;
   }
 
@@ -102,7 +102,7 @@
     flex: none;
     align-self: stretch;
     min-block-size: 6.25rem;
-    border-inline-start: 1px solid var(--ds-gray-300);
+    border-inline-start: 1px solid var(--ds-color-border-subtle);
   }
 
   @media (width < 48rem) {

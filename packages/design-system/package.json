@@ -9,12 +9,13 @@
     "./form-controls": "./form-controls.tsx",
     "./icon": "./icon.tsx",
     "./logo": "./logo.tsx",
+    "./alert": "./alert.tsx",
     "./modal": "./modal.tsx",
     "./tabs": "./tabs.tsx",
     "./tokens.css": "./tokens.css",
     "./tailwind.css": "./tailwind.css"
   },
-  "files": ["angled-heading.tsx", "angled-heading.css", "button.tsx", "button.css", "celebration.tsx", "celebration.css", "custom-select.tsx", "date-of-birth-picker.tsx", "date-of-birth-picker.css", "form-controls.tsx", "form-controls.css", "form-field.tsx", "icon.tsx", "logo.tsx", "assets/icons/*.svg", "assets/logos/*.svg", "modal.tsx", "modal.css", "tabs.tsx", "tokens.css", "tailwind.css"],
+  "files": ["angled-heading.tsx", "angled-heading.css", "button.tsx", "button.css", "celebration.tsx", "celebration.css", "custom-select.tsx", "date-of-birth-picker.tsx", "date-of-birth-picker.css", "form-controls.tsx", "form-controls.css", "form-field.tsx", "icon.tsx", "logo.tsx", "assets/fonts/*", "assets/icons/*.svg", "assets/logos/*.svg", "modal.tsx", "modal.css", "alert.tsx", "tabs.tsx", "tokens.css", "tailwind.css"],
   "peerDependencies": {
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.0.0",

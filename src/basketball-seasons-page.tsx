@@ -38,12 +38,12 @@ const stages = [
 export function BasketballSeasonsPage() {
   return (
     <section className="grid gap-8" aria-labelledby="basketball-seasons-heading">
-      <h2 id="basketball-seasons-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">How the season runs</h2>
+      <h2 id="basketball-seasons-heading" className="text-section-title">How the season runs</h2>
       <ol className="season-timeline" aria-label="Season stages" role="list">
         {stages.map(({ title, description, details, highlighted, link }) => (
           <li key={title} className="season-timeline__stage" data-highlighted={highlighted || undefined}>
             <div className="season-timeline__stage-copy">
-              <h3 className="text-ds-club-intro font-bold">{title}</h3>
+              <h3 className="text-intro">{title}</h3>
               <p className="text-body-relaxed">{description}</p>
               {details && <p className="text-body-relaxed">{details}</p>}
               {link && <TextButtonLink className="justify-self-start" href={link.href}>{link.label}</TextButtonLink>}

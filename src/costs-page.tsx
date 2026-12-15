@@ -32,7 +32,7 @@ function FeeSection({ id, title, description, children }: {
   return (
     <section className="grid gap-4" aria-labelledby={id}>
       <div className="grid gap-2">
-        <h2 id={id} className="text-ds-club-intro font-bold">{title}</h2>
+        <h2 id={id} className="text-intro">{title}</h2>
         {description && <p className="text-body">{description}</p>}
       </div>
       {children}
@@ -88,7 +88,7 @@ export function CostsPage() {
               ['Wide World of Sport BQ Facility Fee', '$5.50'],
             ]} />
           </div>
-          <ol className="mt-2 grid list-decimal gap-4 pl-5 text-small text-text-muted sm:mt-4">
+          <ol className="mt-2 grid list-decimal gap-4 pl-5 text-small sm:mt-4">
             <li>Basketball Queensland registration is valid for 12 months and payable only by new players or those whose registration expires before the season ends.</li>
             <li>The RedCity Roar Association fee is payable each season by all players.</li>
           </ol>
@@ -97,7 +97,7 @@ export function CostsPage() {
         <FeeSection id="uniform-fees" title="Uniforms">
           <div className="costs-page__fees text-body">
             <FeeList fees={uniformProducts.map(product => [uniformLabel(product), product.price] as const)} />
-            <a className="costs-page__uniform-link text-ds-club-action" href={sitePages.uniforms.path}>
+            <a className="costs-page__uniform-link text-ds-action" href={sitePages.uniforms.path}>
               <span className="shrink-0 rounded-full bg-surface-default p-2"><img src={shirt} width="20" height="20" alt="" /></span>
               <span className="grow">Get more information on our uniforms and what you need to do</span>
               <img className="shrink-0 -rotate-90" src={caret} width="20" height="20" alt="" />

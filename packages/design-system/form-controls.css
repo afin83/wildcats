@@ -25,10 +25,6 @@
     overflow-wrap: anywhere;
   }
 
-  .ds-field__description {
-    color: var(--ds-color-text-muted);
-  }
-
   .ds-field__error:not(:empty) {
     display: flex;
     align-items: start;
@@ -47,8 +43,8 @@
     min-inline-size: 0;
     min-block-size: var(--ds-control-height-md);
     border: 1px solid var(--ds-color-border-default);
-    border-radius: 16px;
-    corner-shape: superellipse(1.35);
+    border-radius: var(--ds-radius-lg);
+    corner-shape: var(--ds-control-shape);
     background: var(--ds-color-surface-default);
     padding: 0.5rem 1rem;
   }
@@ -67,7 +63,7 @@
   .ds-field__control::placeholder,
   .ds-field__select-control:has(> option[value=""]:checked),
   .ds-field__select-trigger[data-placeholder] {
-    color: var(--ds-color-text-muted);
+    color: var(--ds-color-text-primary);
     opacity: 1;
   }
 
@@ -78,7 +74,7 @@
 
   .ds-field__control:disabled,
   .ds-choice:has(input:disabled) {
-    opacity: 0.6;
+    opacity: var(--ds-disabled-opacity);
     cursor: default;
   }
 
@@ -91,7 +87,7 @@
   .ds-choice[data-variant="boxed"]:has(input:focus-visible),
   .ds-choice[data-variant="plain"] input:focus-visible + .ds-choice__indicator,
   .ds-select__option:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
+    outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: 2px;
   }
 
@@ -153,7 +149,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-block-size: 2.75rem;
+    min-block-size: var(--ds-control-height-min);
     cursor: pointer;
     overflow-wrap: anywhere;
   }
@@ -256,7 +252,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--ds-color-border-default);
-    border-radius: 16px;
+    border-radius: var(--ds-radius-lg);
     padding: 0.25rem;
     background: var(--ds-color-surface-default);
     color: var(--ds-color-text-primary);
@@ -269,7 +265,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     inline-size: 100%;
-    min-block-size: 2.75rem;
+    min-block-size: var(--ds-control-height-min);
     padding: 0.5rem 0.75rem;
     border-radius: 0.625rem;
     text-align: start;
@@ -287,7 +283,7 @@
 
   .ds-select__option:is(:disabled, [aria-disabled="true"]) {
     color: var(--ds-color-text-muted);
-    opacity: 0.6;
+    opacity: var(--ds-disabled-opacity);
     cursor: default;
   }
 

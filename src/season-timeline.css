@@ -1,7 +1,7 @@
 @layer components {
   .season-timeline {
     --marker-size: 0.625rem;
-    --marker-offset: calc((var(--text-ds-club-intro--line-height) - var(--marker-size)) / 2);
+    --marker-offset: calc((var(--text-ds-intro--line-height) - var(--marker-size)) / 2);
     margin-block-start: clamp(0.75rem, 2vw, 1.5rem);
     margin-inline-start: 8px;
   }

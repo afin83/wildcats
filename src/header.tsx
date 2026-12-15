@@ -65,7 +65,7 @@ function DesktopMenu({ name, group, appearance, current, renderLink }: {
         event.currentTarget.querySelector('summary')?.focus()
       }
     }}>
-      <ButtonSummary className="text-ds-club-action!" variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon} aria-current={current || undefined}>{name}</ButtonSummary>
+      <ButtonSummary className="text-ds-action!" variant="text" size="sm" appearance={appearance} endIcon={CaretDownIcon} aria-current={current || undefined}>{name}</ButtonSummary>
       <ul className="club-header__dropdown-links text-body" data-theme="light">
         {menus[name].links.map(link => <li key={link.path}>{renderLink(link)}</li>)}
       </ul>
@@ -96,7 +96,7 @@ export function Header({ currentPath, navigationOrigin = '', appearance = 'prima
     ? undefined
     : menuRoutes.find(({ path }) => currentPath === path || currentPath.startsWith(`${path}/`))?.name
   function desktopLink(link: NavLink) {
-    return <ButtonLink key={link.path} className="text-ds-club-action!" href={navigationOrigin + link.path} variant="text" size="sm" appearance={navAppearance} aria-current={link.path === currentPath ? 'page' : undefined}>{link.label}</ButtonLink>
+    return <ButtonLink key={link.path} className="text-ds-action!" href={navigationOrigin + link.path} variant="text" size="sm" appearance={navAppearance} aria-current={link.path === currentPath ? 'page' : undefined}>{link.label}</ButtonLink>
   }
 
   function openDrawer() {

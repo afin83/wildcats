@@ -1,3 +1,4 @@
+import { Alert } from '../packages/design-system/alert'
 import { useEffect, useState, type FormEvent } from 'react'
 import { CopyIcon } from '@phosphor-icons/react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
@@ -98,7 +99,7 @@ function EmailOption({ topic, draft }: { topic: Topic; draft?: string }) {
             </>
           ) : (
             <>
-              {failed && <p className="text-small">Email is unavailable right now. You can <a href={social[0].href} target="_blank" rel="noreferrer">message us on Facebook</a>.</p>}
+              {failed && <Alert variant="warning"><p>Email is unavailable right now. You can <a href={social[0].href} target="_blank" rel="noreferrer">message us on Facebook</a>.</p></Alert>}
               {(contactEnabled || import.meta.env.DEV) && (
                 <Button size="sm" className="justify-self-start" onClick={load}>{failed ? 'Try again' : 'Show email address'}</Button>
               )}
@@ -149,7 +150,7 @@ function EnquiryForm() {
       <div>
         <h2 id="general-enquiry" className="text-ds-lead font-bold">General enquiry</h2>
         {!contactEnabled && !import.meta.env.DEV && (
-          <p className="mt-2 text-small">Email is currently unavailable. You can draft a message here, then copy it into Facebook Messenger.</p>
+          <Alert variant="warning" className="mt-2">Email is currently unavailable. You can draft a message here, then copy it into Facebook Messenger.</Alert>
         )}
       </div>
       <TextInput label="Name" name="name" autoComplete="name" pattern=".*\S.*" required />
@@ -169,7 +170,7 @@ export function ContactPage() {
         <div className="grid content-start gap-4">
           <section className="contact-signup flex flex-col items-start gap-6 p-5 text-interaction-on-primary sm:flex-row sm:items-center sm:p-8">
             <div className="grow">
-              <h2 className="font-club-display text-ds-club-callout font-bold uppercase">New player sign up</h2>
+              <h2 className="text-callout">New player sign up</h2>
               <p className="mt-2 text-body">For all new player enquiries, complete our sign-up form.</p>
             </div>
             <ButtonLink className="shrink-0" href={sitePages.signUp.path} appearance="inverse">Sign up</ButtonLink>

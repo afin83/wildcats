@@ -20,19 +20,19 @@
     width: 100%;
     min-height: 3.375rem;
     padding: 0.625rem 1rem;
-    border: 1px solid var(--ds-gray-300);
-    border-radius: 0.75rem;
+    border: 1px solid var(--ds-color-border-subtle);
+    border-radius: var(--ds-radius-md);
     cursor: pointer;
   }
 
   .contact-row:hover,
   .contact-row[aria-expanded="true"] {
     border-color: var(--ds-color-interaction-primary);
-    background: var(--ds-brand-primary-50);
+    background: var(--ds-color-surface-highlight);
   }
 
   .contact-copy[data-copied] {
-    --ds-button-palette-base: var(--ds-green-700);
+    --ds-button-palette-base: var(--ds-color-feedback-success);
     --ds-button-hover-background: transparent;
     --ds-button-active-background: transparent;
   }

@@ -71,8 +71,9 @@
   --ds-brand-primary-900: #430a79;
   --ds-brand-primary-950: #2a084e;
   --ds-club-teams-lettering: #4e098c;
-  --ds-club-teams-accent: #d6387d;
+  --ds-brand-accent: #d6387d;
 
+  --ds-facebook: #0866ff;
   --ds-white: #ffffff;
   --ds-black: #000000;
 
@@ -85,7 +86,21 @@
   --ds-line-height-body: 1.75rem;
   --ds-control-padding-block-md: 0.75rem;
   --ds-control-height-md: calc(var(--ds-line-height-body) + 2 * var(--ds-control-padding-block-md));
+  --ds-control-height-min: 2.75rem;
+  --ds-control-shape: superellipse(1.35);
+  --ds-radius-sm: 0.5rem;
+  --ds-radius-md: 0.75rem;
+  --ds-radius-lg: 1rem;
+  --ds-radius-dialog: 1.5rem;
+  --ds-shadow-header: 0 4px color-mix(in srgb, var(--ds-black) 10%, transparent);
+  --ds-shadow-header-light: 0 4px color-mix(in srgb, var(--ds-black) 8%, transparent);
+  --ds-shadow-raised: 0 0.5rem 2rem color-mix(in srgb, var(--ds-black) 15%, transparent);
+  --ds-shadow-dialog: 0 1rem 3rem color-mix(in srgb, var(--ds-black) 24%, transparent);
+  --ds-focus-width: 2px;
+  --ds-disabled-opacity: 0.6;
   --ds-tonal-opacity: 10%;
+  --ds-hover-opacity: 15%;
+  --ds-pressed-opacity: 24%;
   --ds-type-label: 600 0.875rem / 1.4 var(--ds-font-ui);
   --ds-type-code: 400 0.875rem / 1.5 var(--ds-font-code);
 }
@@ -116,7 +131,10 @@
   --ds-color-text-muted: var(--ds-gray-600);
   --ds-color-text-primary: var(--ds-gray-800);
   --ds-color-text-heading: var(--ds-brand-primary-800);
-  --ds-color-validation-error: var(--ds-red-700);
+  --ds-color-feedback-error: var(--ds-red-700);
+  --ds-color-feedback-warning: var(--ds-amber-800);
+  --ds-color-surface-highlight: var(--ds-brand-primary-50);
+  --ds-color-feedback-success: var(--ds-green-700);
   --ds-form-color-scheme: light;
 
   --ds-color-interaction-link: var(--ds-pink-700);
@@ -162,7 +180,10 @@
   --ds-color-text-muted: var(--ds-gray-300);
   --ds-color-text-primary: var(--ds-gray-100);
   --ds-color-text-heading: var(--ds-brand-primary-400);
-  --ds-color-validation-error: var(--ds-red-400);
+  --ds-color-feedback-error: var(--ds-red-400);
+  --ds-color-feedback-warning: var(--ds-amber-400);
+  --ds-color-surface-highlight: var(--ds-gray-700);
+  --ds-color-feedback-success: var(--ds-green-400);
   --ds-form-color-scheme: dark;
 
   --ds-color-interaction-link: var(--ds-pink-400);
@@ -197,6 +218,14 @@
   --ds-color-interaction-on-neutral-foreground: var(--ds-gray-800);
   --ds-color-interaction-on-neutral-disabled: var(--ds-gray-900);
   --ds-color-interaction-on-neutral-disabled-foreground: var(--ds-gray-400);
+
+  --ds-color-feedback-info: var(--ds-color-interaction-primary);
+  --ds-color-validation-error: var(--ds-color-feedback-error);
+  --ds-color-accent: var(--ds-brand-accent);
+  --ds-color-surface-inverse: var(--ds-gray-800);
+  --ds-color-text-inverse: var(--ds-white);
+  --ds-color-border-inverse: color-mix(in srgb, var(--ds-white) 10%, transparent);
+  --ds-color-border-inverse-strong: color-mix(in srgb, var(--ds-white) 20%, transparent);
 
   --ds-color-canvas: var(--ds-color-surface-sunken);
   --ds-color-surface: var(--ds-color-surface-default);

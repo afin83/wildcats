@@ -61,7 +61,7 @@ export function Tabs<Value extends string>({ label, tabs, value, onValueChange }
             tabIndex={tab.value === value ? 0 : -1}
             onClick={() => { if (tab.value !== value) onValueChange(tab.value) }}
             onKeyDown={event => onTabKeyDown(event, index)}
-            className="min-h-11 shrink-0 cursor-pointer rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-ds-small font-bold whitespace-nowrap text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-interaction-focus aria-selected:border-interaction-primary aria-selected:text-interaction-primary"
+            className="min-h-control-min shrink-0 cursor-pointer rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-ds-small font-bold whitespace-nowrap hover:bg-canvas hover:text-ink focus-visible:outline-focus-width focus-visible:-outline-offset-4 focus-visible:outline-interaction-focus aria-selected:border-interaction-primary aria-selected:text-interaction-primary"
           >
             {tab.label}
           </button>
@@ -75,7 +75,7 @@ export function Tabs<Value extends string>({ label, tabs, value, onValueChange }
           aria-labelledby={`${id}-tab-${index}`}
           hidden={tab.value !== value}
           tabIndex={0}
-          className="pt-6 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-interaction-focus"
+          className="pt-6 focus-visible:rounded-sm focus-visible:outline-focus-width focus-visible:outline-offset-4 focus-visible:outline-interaction-focus"
         >
           {tab.content}
         </div>

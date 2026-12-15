@@ -16,7 +16,7 @@
 
   .registration-guide__steps {
     border: 1px solid var(--ds-color-border-subtle);
-    border-radius: 1rem;
+    border-radius: var(--ds-radius-lg);
     background: var(--ds-color-surface-default);
   }
 

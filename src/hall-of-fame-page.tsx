@@ -1,3 +1,4 @@
+import { Alert } from '../packages/design-system/alert'
 import { useEffect, useState, type ReactNode } from 'react'
 import { sitePages } from './site-pages'
 import { TeamCard } from './team-card'
@@ -56,10 +57,10 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
     return () => controller.abort()
   }, [selectedSeason])
 
-  const medalError = <p className="text-body" role="alert">{results?.error ?? 'Medal results could not be loaded. Try another season or refresh the page.'}</p>
+  const medalError = <Alert variant="error" role="alert">{results?.error ?? 'Medal results could not be loaded. Try another season or refresh the page.'}</Alert>
   let content: ReactNode
   if (seasons === null) {
-    content = <p className="text-body" role="alert">Seasons could not be loaded. Try refreshing the page.</p>
+    content = <Alert variant="error" role="alert">Seasons could not be loaded. Try refreshing the page.</Alert>
   } else if (seasons === undefined) {
     content = <p className="text-body" role="status">Loading seasons…</p>
   } else if (!season) {

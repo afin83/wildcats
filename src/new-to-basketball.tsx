@@ -1,6 +1,6 @@
+import { Alert } from '../packages/design-system/alert'
 import { useId, useState, type ReactNode } from 'react'
 import { ButtonLink } from '../packages/design-system/button'
-import { Icon, InfoIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
@@ -42,7 +42,7 @@ export function NewPlayersGuide() {
   return (
     <>
       <section className="grid justify-items-start gap-6" aria-labelledby="joining-guide-title">
-        <h2 id="joining-guide-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Brand new or seasoned player?</h2>
+        <h2 id="joining-guide-title" className="text-section-title">Brand new or seasoned player?</h2>
         <p className="text-body sm:text-lead">
           Anyone can play basketball, whatever your height, ability or experience. If you’d like to give it a go, sign up and we’ll help you find the right team for you.
         </p>
@@ -50,7 +50,7 @@ export function NewPlayersGuide() {
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="getting-started-title">
-        <h2 id="getting-started-title" className="font-club-display text-ds-club-section font-bold uppercase">Getting Started</h2>
+        <h2 id="getting-started-title" className="text-section">Getting Started</h2>
         <GuideQuestion title="Where do I start?"
           followUp="We’ll be in touch about available team spots or upcoming tryouts. While places are subject to availability, we’ll do our best to get you playing.">
           Ready to become a Wildcat? Fill out our <a href={sitePages.signUp.path}>Sign up form</a> and we’ll guide you through the next steps.
@@ -91,34 +91,25 @@ export function NewPlayersGuide() {
   )
 }
 
-function TryoutsInfo({ children }: { children: ReactNode }) {
-  return (
-    <div role="note" className="flex w-full items-start gap-3 rounded-xl border border-interaction-primary/20 bg-interaction-primary/5 p-4">
-      <Icon icon={InfoIcon} size={24} className="shrink-0 text-interaction-primary" />
-      <p className="text-body">{children}</p>
-    </div>
-  )
-}
-
 export function TryoutsPage() {
   return (
     <>
       <section className="grid justify-items-start gap-6" aria-labelledby="next-tryouts-heading">
-        <h2 id="next-tryouts-heading" className="font-club-display text-ds-club-section font-bold uppercase">Upcoming tryouts</h2>
+        <h2 id="next-tryouts-heading" className="text-section">Upcoming tryouts</h2>
         <p className="text-body">We expect tryouts for the winter 2027 season to take place around the Easter school holidays. Dates, times and venues are still to be confirmed. You can register your interest now so we can contact you once the details are ready.</p>
-        <TryoutsInfo>We’ll do our best to find the right team for your child. We can’t guarantee a spot because places depend on player numbers.</TryoutsInfo>
+        <Alert role="note">We’ll do our best to find the right team for your child. We can’t guarantee a spot because places depend on player numbers.</Alert>
         <ButtonLink href={sitePages.signUp.path} size="lg" className="w-full sm:w-auto">Register your interest</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-6" aria-labelledby="tryouts-heading">
-        <h2 id="tryouts-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">What to expect at tryouts</h2>
+        <h2 id="tryouts-heading" className="text-section-title">What to expect at tryouts</h2>
         <p className="text-body sm:text-lead">Tryouts help our coaches find a team where each player can build confidence and develop their game. New and experienced players are welcome.</p>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">Before you arrive</h3>
           <p className="text-body">Register with the Wildcats for a tryout session once we post the confirmed dates and times. We’ll email you instructions for registering with Basketball Queensland.</p>
-          <TryoutsInfo>
+          <Alert role="note">
             <strong>New players:</strong> To participate in tryouts, you’ll need to pay {trialRegistration.fee} for {trialRegistration.coverDays} days of insurance cover. If you’ve played with the Wildcats before, you won’t need to pay this fee.
-          </TryoutsInfo>
+          </Alert>
         </div>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">What to bring</h3>
@@ -136,7 +127,7 @@ export function TryoutsPage() {
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="tryouts-questions-heading">
-        <h2 id="tryouts-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Can’t get to tryouts?</h2>
+        <h2 id="tryouts-questions-heading" className="text-section">Can’t get to tryouts?</h2>
         <GuideQuestion title="What if I can’t make tryouts?">
           That’s okay. Please still <a href={sitePages.signUp.path}>register your interest</a> and let us know in the Additional information field that you can’t attend. If you’ve played before, tell us where you played and at what level, such as school, social basketball or your previous club and division. If you’re new to basketball, just let us know you’re starting out. That helps us look for a team that suits you.
         </GuideQuestion>
@@ -152,13 +143,13 @@ export function TrainingAndGamesPage() {
   return (
     <>
       <section className="grid justify-items-start gap-6" aria-labelledby="training-and-games-heading">
-        <h2 id="training-and-games-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Training and game day</h2>
+        <h2 id="training-and-games-heading" className="text-section-title">Training and game day</h2>
         <p className="text-body sm:text-lead">Most weeks, Wildcats juniors have one training session and one game. Here’s how to find your team’s schedule, what to pack and what to expect on court.</p>
         <ButtonLink href={sitePages.teams.path} size="lg" className="w-full sm:w-auto">Find your team</ButtonLink>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="training-questions-heading">
-        <h2 id="training-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Training</h2>
+        <h2 id="training-questions-heading" className="text-section">Training</h2>
         <GuideQuestion title="When and where does my team train?">
           Training runs on weekday afternoons. Sessions start between 4pm and 6:30pm and run for an hour. Most teams train at PCYC Redlands on Degen Road, with some sessions at Capalaba State College. See <a href={sitePages.locations.path}>where we train and play</a> for venue details. We share training times and locations when we announce teams. You can also <a href={sitePages.teams.path}>view the current teams</a>.
         </GuideQuestion>
@@ -171,7 +162,7 @@ export function TrainingAndGamesPage() {
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="game-questions-heading">
-        <h2 id="game-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Games</h2>
+        <h2 id="game-questions-heading" className="text-section">Games</h2>
         <GuideQuestion title="When are games played?" answerItems={gameDayItems}
           followUp={<>Use the <a href={calculatorPage.path}>age group calculator</a> to find your child’s age group and usual game day.</>} />
         <GuideQuestion title="How do I find my game time and court?">

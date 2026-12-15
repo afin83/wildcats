@@ -1,3 +1,4 @@
+import { Alert } from '../packages/design-system/alert'
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { Button, ButtonLink, IconButton } from '../packages/design-system/button'
 import { Celebration } from '../packages/design-system/celebration'
@@ -38,7 +39,7 @@ function CompetitionAgeGroup({ birthDate, seasons }: { birthDate: string; season
 
   return (
     <>
-      <div className="registration-age">
+      <Alert showIcon={false} className="registration-age">
         <p className="text-body" aria-live="polite">
           Competition age group:{' '}
           {result?.group && nextGroup && nextGroup.age > result.group.age ? (
@@ -61,7 +62,7 @@ function CompetitionAgeGroup({ birthDate, seasons }: { birthDate: string; season
             onClick={() => setOpen(true)}
           />
         )}
-      </div>
+      </Alert>
       {result && (
         <Modal id={dialogId} open={open} onClose={() => setOpen(false)} title="Competition age group">
           <div className="space-y-3">
@@ -209,6 +210,27 @@ function ReviewSection({ title, edit, rows, notes }: {
   )
 }
 
+export function RegistrationProgress({ step }: { step: 1 | 2 | 3 }) {
+  return (
+    <div className="registration-progress" role="img" aria-label={`Step ${step} of 3`}>
+      {[1, 2, 3].map(item => <span key={item} data-current={item === step || undefined} />)}
+    </div>
+  )
+}
+
+export function RegistrationActions({ step, editing, onBack }: {
+  step: 1 | 2 | 3
+  editing: boolean
+  onBack: (previous: 0 | 1 | 2) => void
+}) {
+  return (
+    <div className="registration-actions">
+      {!(step === 2 && editing) && <Button variant="tonal" onClick={() => onBack(step === 1 ? 0 : step === 2 ? 1 : 2)}>Back</Button>}
+      <Button type="submit">{step === 3 ? 'Submit' : editing ? 'Save and review' : 'Next'}</Button>
+    </div>
+  )
+}
+
 export function RegistrationPage() {
   const [{ step, direction }, setStep] = useState<{ step: Step; direction?: 'forward' | 'backward' }>({ step: 0 })
   const [players, setPlayers] = useState<Player[]>([{ ...emptyPlayer, id: 1 }])
@@ -287,9 +309,9 @@ export function RegistrationPage() {
     return (
       <section className="registration-page registration-complete" aria-labelledby="registration-complete-title">
         <Celebration effect="confetti" />
-        <h1 id="registration-complete-title" ref={heading} tabIndex={-1} className="font-club-display text-ds-club-callout sm:text-ds-club-section font-bold uppercase">Success! Your request has been sent</h1>
+        <h1 id="registration-complete-title" ref={heading} tabIndex={-1} className="text-callout sm:text-ds-section">Success! Your request has been sent</h1>
         <p className="registration-complete__message text-body">Keep an eye on your inbox. We’ve sent you a confirmation email and will be in touch soon to let you know what to expect next.</p>
-        <p className="registration-complete__message text-small text-muted">This is a preview. Your details stay on this page.</p>
+        <p className="registration-complete__message text-small">This is a preview. Your details stay on this page.</p>
         <ButtonLink href="/">Back to home</ButtonLink>
       </section>
     )
@@ -298,11 +320,7 @@ export function RegistrationPage() {
   return (
     <div key={step} className="registration-page" data-step={step} data-slide={direction}>
       <RegistrationHeading eyebrow={sitePages.signUp.label} title={titles[step]} headingRef={heading}>
-        {step > 0 && (
-          <div className="registration-progress" role="img" aria-label={`Step ${step} of 3`}>
-            {[1, 2, 3].map(item => <span key={item} data-current={item === step || undefined} />)}
-          </div>
-        )}
+        {step !== 0 && <RegistrationProgress step={step} />}
       </RegistrationHeading>
       {step === 0 ? <RegistrationIntro start={() => goTo(1)} /> : (
         <form className="registration-form" autoComplete="on" onSubmit={advance}>
@@ -359,12 +377,7 @@ export function RegistrationPage() {
               <Checkbox label="I understand that expressing interest doesn’t guarantee a team place." name="acknowledged" required checked={acknowledged} onChange={event => setAcknowledged(event.currentTarget.checked)} />
             </div>
           )}
-          <div className="registration-actions">
-            {step === 1 && <Button variant="tonal" onClick={() => goTo(0)}>Back</Button>}
-            {step === 2 && !editing && <Button variant="tonal" onClick={() => goTo(1)}>Back</Button>}
-            {step === 3 && <Button variant="tonal" onClick={() => goTo(2)}>Back</Button>}
-            <Button type="submit">{step === 3 ? 'Submit' : editing ? 'Save and review' : 'Next'}</Button>
-          </div>
+          <RegistrationActions step={step} editing={editing} onBack={goTo} />
         </form>
       )}
     </div>

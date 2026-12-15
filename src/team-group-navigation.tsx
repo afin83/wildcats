@@ -1,12 +1,12 @@
 import { CaretDownIcon, CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type MouseEvent } from 'react'
-import { Button, ButtonSummary } from '../packages/design-system/button'
+import { ButtonSummary } from '../packages/design-system/button'
 import { Icon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import { SectionNavigation } from './section-navigation'
 import { teamGroupPath, teamGroups, type TeamSeason } from './team-groups'
 import '../packages/design-system/form-controls.css'
-import './mobile-page-navigation.css'
+import { NavigationTrigger } from './mobile-page-navigation'
 
 type TeamGroupNavigationProps = {
   age: number
@@ -80,14 +80,11 @@ export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGrou
       <div className="team-group-navigation__mobile mobile-page-navigation__body">
         <div className="team-group-navigation__triggers">
           {(['Season', 'Teams'] as const).map(label => (
-            <Button key={label} variant="text" tone="neutral" size="sm" className="mobile-page-navigation__trigger text-ds-caption-strong!"
-              endIcon={CaretDownIcon} aria-haspopup="dialog" aria-expanded={drawerOpen && drawer === label}
-              aria-controls={drawerId} onClick={() => {
+            <NavigationTrigger key={label} label={label} drawerId={drawerId} expanded={drawerOpen && drawer === label}
+              onOpen={() => {
                 setDrawer(label)
                 setDrawerOpen(true)
-              }}>
-              {label}
-            </Button>
+              }} />
           ))}
         </div>
         <p className="text-caption">U{age}’s {season.label}</p>
@@ -117,7 +114,7 @@ export function TeamGroupSidebar({ age, season, groupPath = teamGroupPath, isGro
   return (
     <aside className="team-group-sidebar">
       <nav aria-labelledby="team-group-sidebar-title">
-        <h2 id="team-group-sidebar-title" className="team-group-section-title text-ds-club-section-wide">Teams</h2>
+        <h2 id="team-group-sidebar-title" className="text-section-wide">Teams</h2>
         <p className="text-caption">{season.label}</p>
         <AgeGroupLinks age={age} season={season} groupPath={groupPath} isGroupDisabled={isGroupDisabled} />
       </nav>

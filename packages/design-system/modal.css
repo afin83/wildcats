@@ -54,9 +54,9 @@
     overflow: auto;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
-    border-radius: var(--ds-modal-panel-radius, 1.5rem);
+    border-radius: var(--ds-modal-panel-radius, var(--ds-radius-dialog));
     background: var(--ds-color-surface-default);
-    box-shadow: 0 1rem 3rem color-mix(in srgb, var(--ds-black) 24%, transparent);
+    box-shadow: var(--ds-shadow-dialog);
     opacity: var(--ds-modal-panel-opacity, 0);
     transform: var(--ds-modal-panel-transform, scale(0.98));
     transition: transform var(--ds-modal-duration) var(--ds-modal-easing),
@@ -93,7 +93,7 @@
     --ds-modal-align: end;
     --ds-modal-panel-width: 100%;
     --ds-modal-panel-padding: var(--ds-modal-sheet-padding);
-    --ds-modal-panel-radius: 1.5rem 1.5rem 0 0;
+    --ds-modal-panel-radius: var(--ds-radius-dialog) var(--ds-radius-dialog) 0 0;
     --ds-modal-panel-opacity: 1;
     --ds-modal-panel-transform: translateY(100%);
   }
@@ -120,7 +120,7 @@
 
     .ds-modal[data-presentation="responsive"] .ds-modal__panel {
       width: 100%;
-      border-radius: 1.5rem 1.5rem 0 0;
+      border-radius: var(--ds-radius-dialog) var(--ds-radius-dialog) 0 0;
       opacity: 1;
       transform: translateY(100%);
     }

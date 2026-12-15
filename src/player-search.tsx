@@ -2,6 +2,7 @@ import { ArrowRightIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Icon } from '../packages/design-system/icon'
+import { TextInput } from '../packages/design-system/form-controls'
 import { Modal } from '../packages/design-system/modal'
 import { searchSitePages } from './site-search'
 import { playerSearchTerm } from './directory-privacy'
@@ -225,7 +226,7 @@ export function PlayerSearchDialog({ id, open, onClose, hallOfFame = false, scop
         <label className="sr-only" htmlFor={`${id}-input`}>{global ? 'Search pages and players' : 'Player name'}</label>
         <div className="teams-player-search__input-wrap">
           <Icon icon={MagnifyingGlassIcon} size={20} />
-          <input ref={searchInput} id={`${id}-input`} className="ds-field__control teams-player-search__input text-body" type="search"
+          <TextInput label={null} ref={searchInput} id={`${id}-input`} className="teams-player-search__input" type="search"
             placeholder={global ? 'Search pages and players' : 'Enter a player name'} autoComplete="off" maxLength={70} value={input} onChange={event => setInput(event.currentTarget.value)} />
         </div>
         <p className={status ? 'teams-player-search__status text-small' : 'sr-only'} role="status">

@@ -1,7 +1,7 @@
-import { CaretDownIcon, DeviceMobileCameraIcon } from '@phosphor-icons/react'
+import { DeviceMobileCameraIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AngledHeading, type AngledHeadingProps } from '../packages/design-system/angled-heading'
-import { Button } from '../packages/design-system/button'
+import { NavigationTrigger } from './mobile-page-navigation'
 import { SectionNavigation, type SectionLink } from './section-navigation'
 import { Modal } from '../packages/design-system/modal'
 import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
@@ -16,7 +16,6 @@ import training from './assets/new-players/nav-training.svg'
 import paginationArrow from './assets/new-players/pagination-arrow.svg'
 import { newPlayerPages, sitePages } from './site-pages'
 import '../packages/design-system/form-controls.css'
-import './mobile-page-navigation.css'
 import './new-players-layout.css'
 
 const sectionLinks = [
@@ -129,10 +128,7 @@ export function SectionPageLayout({ path, title, twoLines, photo, navigationLabe
     <div className="new-players-layout">
       <div className="new-players-layout__mobile-navigation">
         <div className="mobile-page-navigation__body">
-          <Button variant="text" tone="neutral" size="sm" className="mobile-page-navigation__trigger text-ds-caption-strong!" endIcon={CaretDownIcon}
-            aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls={drawerId} onClick={() => setDrawerOpen(true)}>
-            {navigationLabel}
-          </Button>
+          <NavigationTrigger label={navigationLabel} drawerId={drawerId} expanded={drawerOpen} onOpen={() => setDrawerOpen(true)} />
           <Modal id={drawerId} open={drawerOpen} onClose={() => setDrawerOpen(false)} title={navigationLabel} presentation="sheet">
             <nav aria-label={sectionLabel}>
               <SectionNavigation links={links} path={path} onClose={() => setDrawerOpen(false)} />

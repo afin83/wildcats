@@ -7,6 +7,7 @@ React and TypeScript with Vite and Tailwind CSS v4. Use Node 22.12+ within the N
 | `npm ci` | Install dependencies from the lockfile |
 | `npm run dev` | Start the public app at http://localhost:3000/ and the local DesignSystem reference at http://localhost:3000/designsystem |
 | `npm run design-system` | Alias for `npm run dev` |
+| `npm run check:typography` | Check for stock Tailwind sizes, missing line heights and duplicate type metrics |
 | `npm run build` | Type-check and build the public app into `dist/` |
 | `npm run preview` | Serve the public production build locally |
 
@@ -16,13 +17,15 @@ The team directory and player search use Supabase. See [directory administration
 
 ## Design system
 
-Edit `packages/design-system/tokens.css` to change the starter colours and font families. The responsive type scale is defined by role utilities in `packages/design-system/tailwind.css`. Primitive values feed role-based aliases, such as `--ds-color-surface-default`. Build components against the semantic aliases so palette edits can flow through without changes to component code.
+Start with the [component and token guide](packages/design-system/README.md) for shared styles, usage examples and the club patterns in `src/`. The sections below cover component behaviour and configuration.
 
-Both HTML entries load the Inter variable family from Google Fonts. When using the package in another app, load Inter in that app too. The browser controls the root font size. The type scale uses 16px as its reference, so Body is 1.125rem and renders at 18px at standard browser settings.
+The Tailwind entry loads local Inter and Barlow Condensed fonts from `assets/fonts/`. The browser controls the root font size. The type scale uses 16px as its reference, so Body is 1.125rem and renders at 18px at standard browser settings.
 
-The package exposes plain `tokens.css` for CSS consumers and `tailwind.css` for Tailwind v4 consumers. The Tailwind entry maps the same tokens into utilities such as `bg-canvas`, `text-ink` and `text-heading`. The folder has its own package manifest and can move into a dedicated reusable project. Set the package name and publishing settings when it is ready to distribute.
+The private package exposes plain `tokens.css` for CSS consumers and `tailwind.css` for Tailwind v4 consumers. Use `bg-canvas` for a page surface, `text-ink` for standard copy and `text-text-heading` for heading colour. The `text-heading` utility applies the H4 type style.
 
-The visual reference lives in Git-ignored `design-system-preview/`. Keep a local copy if you move machines. A fresh Git checkout contains the reusable tokens and the public app. The production build uses the root HTML entry, and its Tailwind scan is limited to `src/`. Delete the preview folder locally when you no longer need it.
+The visual reference lives in Git-ignored `design-system-preview/`. Keep a local copy if you move machines. A fresh checkout includes the written guide, shared package and public app. Vite serves `/designsystem` only during development. Production scans `src/` and the package sources declared in `tailwind.css`.
+
+The preview groups pages under Foundations, Components, Navigation and Patterns. See the [navigation index](packages/design-system/README.md#navigation) for each menu, link and in-page control. Use the shared [Alert](packages/design-system/README.md#alerts) for information, success, warnings and errors.
 
 ### Primary text and icons
 
@@ -52,6 +55,8 @@ The Brand surface uses Brand Primary 800 (`#59089f`) in both light and dark mode
 | Keyboard focus | `interaction-focus` on standard surfaces and `interaction-on-primary` on Brand. |
 
 ### Button icons
+
+Use `Button` for an action, `ButtonLink` for a destination and `ButtonSummary` as the first child of `details` for native disclosure. `TextButton` and `TextButtonLink` include the decorative arrow and remove the surrounding padding. Sizes are `xs`, `sm`, `md` (default), `lg` and `action`. The action size pairs the medium height with the shared action label and round 12px corners at the default root size.
 
 Pass `startIcon` or `endIcon` to place a decorative icon before or after the label in the current reading direction. Use `IconButton` with a `label` for an icon-only action.
 
@@ -94,6 +99,7 @@ Import the controls from `@wildcats/design-system/form-controls`, or from `packa
 | `PhoneInput` | Uses the phone keypad on mobile. Accepts Australian mobile and landline numbers with a local prefix or `+61`, including common spaces and hyphens. Set `pattern` and `patternError` to support another format. [ACMA phone number formats](https://www.acma.gov.au/choose-your-phone-number) |
 | `TextArea` | Multiline field with vertical resizing. Set `rows` to change its initial size. |
 | `DateInput` and `DateOfBirthInput` | Use the browser’s date picker and submit `YYYY-MM-DD`. Both support `min` and `max`. Date of birth uses `autoComplete="bday"` and limits dates to today or earlier. |
+| `DateOfBirthPicker` | A guided day, month and year picker for players aged 5–21. Pass `today` to fix the reference date or use the Brisbane date default. Use `value` and `onValueChange` for an ISO date, with `onSelectionComplete` for follow-up actions. |
 | `Checkbox` and `Radio` | Use 24px indicators. The checkbox has 4px corners. Set `variant="boxed"` for a full-width option with the same minimum height as a text input. |
 | `RadioGroup` | Renders named options with a shared legend and one selection. Pass `options` with unique `value` and `label` pairs. Set `variant="boxed"` to style every option as a row. |
 | `NativeSelect` | Uses the platform’s dropdown and accepts native `<option>` and `<optgroup>` children. For a required field with a placeholder, put a disabled option with `value=""` first and start with an empty value. |
@@ -129,7 +135,7 @@ Use `Modal` for a focused task or a short piece of information. It opens as a ce
 
 Keep the component mounted and control it with `open` so it can animate out. Supply a descriptive `title` and handle `onClose` by setting `open` to false. The close button, Escape, and a click on the backdrop all request dismissal. The native dialog keeps focus within the modal, then restores focus to the previously focused element. Use the optional `actions` slot for footer buttons.
 
-Use `presentation="sheet"` when the caller controls when the bottom drawer is offered, as on the team group page.
+Use `presentation="sheet"` when the caller controls when the bottom drawer is offered, as on the team group page. Pass `initialFocusRef` for tasks such as search and `onAfterClose` for work that needs to wait for the exit transition.
 
 ```tsx
 import { useId, useState } from 'react'

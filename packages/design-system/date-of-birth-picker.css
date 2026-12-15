@@ -44,9 +44,9 @@
 
   .ds-dob__part,
   .ds-dob__choice {
-    min-block-size: 2.75rem;
+    min-block-size: var(--ds-control-height-min);
     border: 1px solid var(--ds-color-border-default);
-    border-radius: 0.5rem;
+    border-radius: var(--ds-radius-sm);
     color: var(--ds-color-text-primary);
     cursor: pointer;
     transition: background-color 120ms ease, border-color 120ms ease;
@@ -82,7 +82,7 @@
 
   .ds-dob__choice:focus-visible,
   .ds-dob__part:focus-visible {
-    outline: 2px solid var(--ds-color-interaction-focus);
+    outline: var(--ds-focus-width) solid var(--ds-color-interaction-focus);
     outline-offset: 2px;
   }
 

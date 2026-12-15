@@ -11,8 +11,8 @@ export function RegistrationHeading({ eyebrow, title, headingRef, children }: {
     <header className="registration-heading">
       {children}
       <div className="registration-heading-text">
-        <p className="text-ds-club-action uppercase">{eyebrow}</p>
-        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="font-club-display text-ds-club-section sm:text-ds-club-form-title font-bold uppercase">{title}</h1>
+        <p className="text-ds-action uppercase">{eyebrow}</p>
+        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="text-section sm:text-ds-club-form-title">{title}</h1>
       </div>
     </header>
   )

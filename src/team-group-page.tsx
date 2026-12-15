@@ -1,3 +1,4 @@
+import { Alert } from '../packages/design-system/alert'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { sitePages } from './site-pages'
 import { TeamCard } from './team-card'
@@ -112,11 +113,11 @@ export function TeamGroupPage({ group, seasonId, scrollOnReady }: TeamGroupPageP
         {roster ? (
           <div className="team-roster-content" key={`${roster.age}-${roster.season.id}`}>
             {roster.teams ? <TeamDirectory age={roster.age} teams={roster.teams} division={division} /> : (
-              <p className="text-body" role="alert">{roster.error ?? 'Teams could not be loaded. Try refreshing the page.'}</p>
+              <Alert variant="error" role="alert">{roster.error ?? 'Teams could not be loaded. Try refreshing the page.'}</Alert>
             )}
           </div>
         ) : loading ? <TeamRosterPlaceholder /> : (
-          seasons === null ? <p className="text-body" role="alert">Teams could not be loaded. Try refreshing the page.</p>
+          seasons === null ? <Alert variant="error" role="alert">Teams could not be loaded. Try refreshing the page.</Alert>
             : <p className="text-body">No seasons are listed yet.</p>
         )}
       </TeamGroupLayout>

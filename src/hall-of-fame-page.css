@@ -5,13 +5,11 @@
   .teams-landing[data-theme="dark"],
   .team-group-page[data-theme="dark"],
   .teams-landing[data-theme="dark"] .teams-landing__group {
-    background: var(--ds-gray-800);
+    background: var(--ds-color-surface-inverse);
     color: var(--ds-white);
   }
 
   .team-group-page[data-theme="dark"] {
-    --team-group-ink: var(--ds-color-text-primary);
-    --team-group-border: var(--ds-color-border-subtle);
     --team-group-grey: var(--ds-color-surface-overlay);
   }
 
@@ -19,16 +17,12 @@
     background: var(--ds-color-surface-overlay);
   }
 
-  .teams-landing__group[aria-disabled="true"] {
-    opacity: 0.6;
-  }
-
   .teams-landing[data-theme="dark"] .teams-landing__arrow img {
     filter: brightness(0) invert(1);
   }
 
   .team-group-page[data-theme="dark"] .team-group-navigation {
-    background: var(--ds-gray-800);
+    background: var(--ds-color-surface-inverse);
   }
 
   .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links {
@@ -40,11 +34,11 @@
   }
 
   .team-group-page[data-theme="dark"] .team-group-navigation__triggers .ds-button:hover {
-    background: var(--ds-gray-600);
+    background: var(--ds-color-neutral-darker);
   }
 
   .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links a:is(:hover, [aria-current="page"]) {
-    background: var(--ds-brand-primary-800);
+    background: var(--ds-color-surface-brand);
     color: var(--ds-white);
   }
 

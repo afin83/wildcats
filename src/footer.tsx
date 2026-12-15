@@ -47,7 +47,7 @@ export function Footer({ contactHref = sitePages.contact.path, privacyHref = '#'
                 <a href={privacyHref}>Privacy Policy</a>
                 <a href={termsHref}>Terms of service</a>
               </nav>
-              <p className="text-ds-caption text-muted">© {new Date().getFullYear()} Capalaba Wildcats</p>
+              <p className="text-ds-caption">© {new Date().getFullYear()} Capalaba Wildcats</p>
             </div>
           </div>
         </div>

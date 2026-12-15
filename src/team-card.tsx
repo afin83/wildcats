@@ -67,7 +67,7 @@ export function TeamCard({ age, team, headingLevel: Heading = 'h2', medal, photo
               <span className="capitalize">{medal}</span> medal
             </p>
           )}
-          <Heading id={headingId} className="font-club-display text-ds-club-card-title font-bold uppercase @max-[34rem]/team-card:text-ds-club-age">
+          <Heading id={headingId} className="font-club-display text-ds-club-card-title font-bold uppercase @max-[34rem]/team-card:text-ds-section-loose">
             {team.name} <span className="font-light">U{age} {team.division}</span>
           </Heading>
           <div className="team-card__details">

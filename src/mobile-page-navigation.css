@@ -10,14 +10,14 @@
     grid-template-columns: 1fr auto;
     width: 100%;
     padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--ds-radius-md);
     corner-shape: round;
-    background: var(--ds-gray-100);
-    color: var(--ds-gray-800);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text-primary);
   }
 
   .ds-button.mobile-page-navigation__trigger:hover {
-    background: var(--ds-gray-200);
+    background: var(--ds-color-surface-overlay);
   }
 
   .mobile-page-navigation__trigger svg {

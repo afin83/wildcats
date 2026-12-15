@@ -44,7 +44,7 @@ export default function BasketballConnectGuide() {
       <div className="grid gap-10 md:gap-12">
         {sections.map(({ id, title, firstStep, steps }) => (
           <section key={id} id={id} aria-labelledby={`${id}-title`} className="registration-guide__section">
-            <h2 id={`${id}-title`} className="mb-3 text-ds-club-intro font-bold">{title}</h2>
+            <h2 id={`${id}-title`} className="mb-3 text-intro">{title}</h2>
             <ol start={firstStep} className="registration-guide__steps" role="list">
               {steps.map((step, index) => <RegistrationStep key={step.title} step={step} number={firstStep + index} />)}
             </ol>
@@ -52,7 +52,7 @@ export default function BasketballConnectGuide() {
         ))}
 
         <section aria-labelledby="registration-guide-help" className="grid justify-items-center gap-3 rounded-2xl bg-surface-brand px-5 py-8 text-center text-interaction-on-primary sm:p-10">
-          <h2 id="registration-guide-help" className="font-club-display text-ds-club-callout font-bold uppercase sm:text-ds-club-section">Need help registering?</h2>
+          <h2 id="registration-guide-help" className="text-callout sm:text-ds-section">Need help registering?</h2>
           <p className="max-w-md text-body">We can help you find the right competition or division and answer your registration questions.</p>
           <ButtonLink href={sitePages.contact.path} appearance="inverse" startIcon={EnvelopeSimpleIcon} className="mt-2 w-full sm:w-auto">Contact the Wildcats</ButtonLink>
         </section>

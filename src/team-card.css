@@ -3,9 +3,9 @@
 @layer components {
   .team-card {
     --team-card-background: url("./assets/team-groups/boys-card-mobile.svg");
-    border: 1px solid var(--team-group-border, #c8cdd5);
-    background: var(--ds-white);
-    color: var(--team-group-ink, #1d252f);
+    border: 1px solid var(--ds-color-border-subtle);
+    background: var(--ds-color-surface-default);
+    color: var(--ds-color-text-primary);
     container: team-card / inline-size;
     scroll-margin-block-start: calc(var(--club-header-mobile-bar-height) + 1rem);
   }
@@ -41,8 +41,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1.25rem 0.5rem 1rem;
-    border: 1px solid rgb(255 255 255 / 50%);
-    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--ds-color-text-inverse) 50%, transparent);
+    border-radius: var(--ds-radius-md);
   }
 
   .team-card__venue img {
@@ -50,11 +50,11 @@
   }
 
   a.team-card__venue:hover {
-    background: rgb(255 255 255 / 15%);
+    background: color-mix(in srgb, var(--ds-color-text-inverse) var(--ds-hover-opacity), transparent);
   }
 
   a.team-card__venue:focus-visible {
-    outline: 2px solid currentColor;
+    outline: var(--ds-focus-width) solid currentColor;
     outline-offset: 2px;
   }
 
@@ -62,25 +62,25 @@
     display: grid;
     gap: 0.25rem;
     padding: clamp(0.75rem, 2.15cqi, 1rem);
-    outline: 0.5rem solid rgb(255 255 255 / 10%);
-    background: var(--ds-white);
+    outline: 0.5rem solid var(--ds-color-border-inverse);
+    background: var(--ds-color-surface-default);
   }
 
   .team-card__player {
     padding: 0.75rem 1rem;
     overflow-wrap: anywhere;
-    border-radius: 0.5rem;
-    background: #eeeff2;
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-color-surface-raised);
   }
 
   .team-card__facebook {
     padding: clamp(1rem, 3.22cqi, 1.5rem);
-    border-block-start: 1px solid var(--team-group-border, #c8cdd5);
+    border-block-start: 1px solid var(--ds-color-border-subtle);
   }
 
   .team-card .team-card__facebook-button {
-    --ds-button-palette-base: #0866ff;
-    --ds-button-disabled-foreground: #0866ff;
+    --ds-button-palette-base: var(--ds-facebook);
+    --ds-button-disabled-foreground: var(--ds-facebook);
     display: flex;
     width: 100%;
     min-height: 4.125rem;
@@ -95,9 +95,6 @@
 
   .team-card[data-medal] {
     overflow: clip;
-    border-color: var(--ds-color-border-subtle);
-    background: var(--ds-color-surface-default);
-    color: var(--ds-color-text-primary);
   }
 
   .team-card__photo-placeholder {
@@ -108,7 +105,6 @@
     aspect-ratio: 16 / 9;
     border-block-end: 1px solid var(--ds-color-border-subtle);
     background: linear-gradient(150deg, var(--ds-color-surface-overlay), var(--ds-color-surface-raised));
-    color: var(--ds-color-text-muted);
   }
 
   .team-card__photo {
@@ -182,10 +178,6 @@
     padding: 0;
     outline: none;
     background: transparent;
-  }
-
-  .team-card[data-medal] .team-card__player {
-    background: var(--ds-color-surface-raised);
   }
 
   @container team-card (width > 22.625rem) {

@@ -1,10 +1,10 @@
 import type { ComponentPropsWithRef } from 'react'
 import textButtonArrow from './assets/icons/text-button-arrow.svg'
-import { Icon, type IconProps } from './icon'
+import { ArrowLeftIcon, Icon, type IconProps } from './icon'
 import './button.css'
 
 export type ButtonVariant = 'filled' | 'outline' | 'tonal' | 'text'
-export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'action'
 export type ButtonAppearance = 'default' | 'inverse'
 export type ButtonTone = 'primary' | 'neutral'
 
@@ -23,10 +23,13 @@ export type ButtonSummaryProps = Omit<ComponentPropsWithRef<'summary'>, 'dangero
 export type TextButtonProps = Omit<ButtonProps, 'variant' | 'startIcon' | 'endIcon'>
 export type TextButtonLinkProps = Omit<ButtonLinkProps, 'variant' | 'startIcon' | 'endIcon'>
 
+const mediumPadding = '[--ds-button-padding-inline:1.5rem] [--ds-button-padding-block:var(--ds-control-padding-block-md)]'
+
 const sizeClasses: Record<ButtonSize, string> = {
   xs: '[--ds-button-padding-inline:1rem] [--ds-button-padding-block:--spacing(3)] text-ds-caption',
   sm: '[--ds-button-padding-inline:1.25rem] [--ds-button-padding-block:--spacing(3)] text-ds-small',
-  md: '[--ds-button-padding-inline:1.5rem] [--ds-button-padding-block:var(--ds-control-padding-block-md)] text-ds-body',
+  md: mediumPadding + ' text-ds-body',
+  action: mediumPadding + ' ds-button--action text-ds-action',
   lg: '[--ds-button-padding-inline:2rem] [--ds-button-padding-block:--spacing(3.5)] text-ds-body',
 }
 
@@ -80,6 +83,10 @@ export function Button({ type = 'button', ...props }: ButtonProps) {
 
 export function ButtonLink(props: ButtonLinkProps) {
   return <a {...getButtonAttributes(props)} />
+}
+
+export function BackLink({ className = '', ...props }: Pick<ButtonLinkProps, 'href' | 'children' | 'className'>) {
+  return <ButtonLink {...props} className={'-ms-4.5 ' + className} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon} />
 }
 
 function TextButtonArrow() {

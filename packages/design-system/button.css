@@ -14,20 +14,20 @@
     --ds-button-foreground: var(--ds-button-palette-base);
     --ds-button-disabled-foreground: var(--ds-color-text-muted);
     --ds-button-background: transparent;
-    --ds-button-hover-background: oklch(from var(--ds-button-palette-base) l c h / 15%);
-    --ds-button-active-background: oklch(from var(--ds-button-palette-base) l c h / 24%);
+    --ds-button-hover-background: oklch(from var(--ds-button-palette-base) l c h / var(--ds-hover-opacity));
+    --ds-button-active-background: oklch(from var(--ds-button-palette-base) l c h / var(--ds-pressed-opacity));
     --ds-button-focus: var(--ds-color-interaction-focus);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
+    min-height: var(--ds-control-height-min);
     padding-block: var(--ds-button-padding-block);
     padding-inline: var(--ds-button-padding-inline);
     border: 0;
-    border-radius: 16px;
-    corner-shape: superellipse(1.35);
+    border-radius: var(--ds-radius-lg);
+    corner-shape: var(--ds-control-shape);
     background-color: var(--ds-button-background);
     color: var(--ds-button-foreground);
     font-family: var(--ds-font-ui);
@@ -35,8 +35,18 @@
     cursor: pointer;
   }
 
+  .ds-button--action {
+    min-height: var(--ds-control-height-md);
+    border-radius: var(--ds-radius-md);
+    corner-shape: round;
+  }
+
+  .ds-button--action[data-variant="outline"]::after {
+    opacity: 0.5;
+  }
+
   .ds-button:focus-visible {
-    outline: 2px solid var(--ds-button-focus);
+    outline: var(--ds-focus-width) solid var(--ds-button-focus);
     outline-offset: 2px;
   }
 
@@ -55,7 +65,7 @@
   }
 
   .ds-button[data-icon-button-shape] {
-    --ds-icon-button-size: max(2.75rem, calc(1lh + 2 * var(--ds-button-padding-block)));
+    --ds-icon-button-size: max(var(--ds-control-height-min), calc(1lh + 2 * var(--ds-button-padding-block)));
     inline-size: var(--ds-icon-button-size);
     block-size: var(--ds-icon-button-size);
     padding: 0;
@@ -83,7 +93,7 @@
 
   .ds-button[data-variant="tonal"] {
     --ds-button-background: oklch(from var(--ds-button-palette-base) l c h / var(--ds-tonal-opacity));
-    --ds-button-disabled-background: oklch(from var(--ds-button-palette-disabled) l c h / 24%);
+    --ds-button-disabled-background: oklch(from var(--ds-button-palette-disabled) l c h / var(--ds-pressed-opacity));
   }
 
   .ds-button[data-variant="filled"] {
@@ -135,7 +145,7 @@
   .ds-button:disabled {
     background-color: var(--ds-button-disabled-background, var(--ds-button-background));
     color: var(--ds-button-disabled-foreground);
-    opacity: 0.6;
+    opacity: var(--ds-disabled-opacity);
     cursor: default;
   }
 

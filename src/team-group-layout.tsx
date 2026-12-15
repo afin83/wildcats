@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
-import { Button, ButtonLink } from '../packages/design-system/button'
-import { ArrowLeftIcon } from '../packages/design-system/icon'
+import { Button, BackLink } from '../packages/design-system/button'
 import { PlayerSearch } from './player-search'
 import { TeamGroupSidebar } from './team-group-navigation'
 import type { DivisionFilter, TeamDivision, TeamSeason } from './team-groups'
@@ -18,7 +17,7 @@ export function TeamDivisionFilters({ divisions, division, onChange }: {
     <div className="team-directory__filters" role="group" aria-label="Filter by division">
       {filters.map(filter => (
         <Button key={filter} size="sm" variant={filter === division ? 'filled' : 'text'}
-          className="text-ds-club-action!" aria-pressed={filter === division} onClick={() => onChange(filter)}>
+          className="text-ds-action!" aria-pressed={filter === division} onClick={() => onChange(filter)}>
           {filter}
         </Button>
       ))}
@@ -45,9 +44,9 @@ export function TeamGroupLayout({
   return (
     <div className="team-group-layout">
       <div className="team-group-main">
-        <ButtonLink className="team-group-back-link -ms-4.5" href={backLink.href} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon}>
+        <BackLink className="team-group-back-link" href={backLink.href}>
           {backLink.label}
-        </ButtonLink>
+        </BackLink>
         <AngledHeading
           className="team-group-pattern"
           title={`U${age}s`}
@@ -57,7 +56,7 @@ export function TeamGroupLayout({
           trackClassName="text-ds-angled-heading"
         />
         <section className="team-group-rosters" aria-labelledby="team-group-season-title">
-          <h2 id="team-group-season-title" className="team-group-section-title text-ds-club-section min-[68rem]:text-ds-club-section-wide">{sectionTitle}</h2>
+          <h2 id="team-group-season-title" className="text-section min-[68rem]:text-ds-section-wide">{sectionTitle}</h2>
           <div className="team-group-rosters__controls">
             {divisionFilters}
             <PlayerSearch hallOfFame={hallOfFame} triggerLabel="Search for players" />

@@ -145,7 +145,7 @@ function App() {
         ) : aboutPage ? (
           <SectionPageLayout path={path} title={aboutPage.heading} navigationLabel="About us pages" sectionLabel="About us section" links={aboutSectionPages}>
             <section aria-labelledby="about-content-title" className="grid gap-4 sm:gap-6">
-              <h2 id="about-content-title" className="font-club-display text-ds-barlow-h3 font-bold uppercase">{aboutPage.contentTitle}</h2>
+              <h2 id="about-content-title" className="text-section-title">{aboutPage.contentTitle}</h2>
               <p className="text-body sm:text-lead">{aboutPage.intro}</p>
             </section>
             {page === sitePages.locations && <Locations />}
