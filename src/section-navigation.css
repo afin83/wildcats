@@ -50,8 +50,7 @@
     }
   }
 
-  .section-navigation li:has(> .section-navigation__children) > a,
-  .section-navigation li:has(> .section-navigation__children) > a.ds-select__option {
+  .section-navigation li:has(> .section-navigation__children a[aria-current="page"]) > a {
     background: var(--section-hover);
     color: var(--section-hover-text);
   }
