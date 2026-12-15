@@ -2,7 +2,7 @@ import { AppleLogoIcon, GooglePlayLogoIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '../packages/design-system/button'
 import appIcon from './assets/new-players/basketball-connect-icon.png'
 import contentDivider from './assets/new-players/content-divider.svg'
-import arrow from './assets/new-players/connect-arrow.svg'
+import { GuideCardLink } from './guide-card-link'
 import start from './assets/new-players/connect-start.svg'
 import fees from './assets/new-players/connect-fees.svg'
 import games from './assets/new-players/connect-games.svg'
@@ -57,16 +57,7 @@ export function TaskNavigation() {
       <ul className="grid gap-4" role="list">
         {basketballConnectTasks.map(({ path, icon, title, description }) => (
           <li key={path}>
-            <a href={path} className="club-card-link flex items-center gap-3 border border-line p-3 focus-visible:outline-focus-width focus-visible:outline-interaction-focus focus-visible:outline-offset-2 sm:gap-6 sm:p-6">
-              <span className="grid size-control shrink-0 place-items-center rounded-full border border-ink/20 bg-surface-default">
-                <img src={icon} width="32" height="32" alt="" />
-              </span>
-              <span className="flex-1">
-                <span className="block text-ds-body font-bold">{title}</span>
-                <span className="block text-caption">{description}</span>
-              </span>
-              <img className="shrink-0 rotate-180" src={arrow} width="32" height="32" alt="" />
-            </a>
+            <GuideCardLink href={path} icon={icon} title={title} description={description} />
           </li>
         ))}
       </ul>
