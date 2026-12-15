@@ -8,6 +8,7 @@ export type SectionLink = {
   label: ReactNode
   icon: string | IconProps['icon']
   disabled?: boolean
+  children?: readonly Pick<SectionLink, 'path' | 'label'>[]
 }
 
 export function SectionNavigation({ links, path, onClose, iconSize = 28, iconWeight }: {
@@ -20,7 +21,7 @@ export function SectionNavigation({ links, path, onClose, iconSize = 28, iconWei
   const drawer = Boolean(onClose)
   return (
     <ul className={drawer ? 'section-navigation ds-select__drawer-options' : 'section-navigation'} role="list">
-      {links.map(({ path: href, label, icon, disabled }) => (
+      {links.map(({ path: href, label, icon, disabled, children }) => (
         <li key={href}>
           <a className={drawer ? 'ds-select__option text-body' : 'text-body'}
             href={disabled ? undefined : href} role={disabled ? 'link' : undefined}
@@ -34,6 +35,19 @@ export function SectionNavigation({ links, path, onClose, iconSize = 28, iconWei
             {label}
             {drawer && href === path && <Icon icon={CheckIcon} weight="bold" size={20} />}
           </a>
+          {children && (href === path || children.some(child => child.path === path)) && (
+            <ul className="section-navigation__children" role="list">
+              {children.map(child => (
+                <li key={child.path}>
+                  <a href={child.path} aria-current={child.path === path ? 'page' : undefined}
+                    className={child.path === path ? 'text-ds-body font-bold' : 'text-body'}
+                    onClick={onClose}>
+                    {child.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ul>

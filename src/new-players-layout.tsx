@@ -4,8 +4,7 @@ import { AngledHeading, type AngledHeadingProps } from '../packages/design-syste
 import { Button } from '../packages/design-system/button'
 import { SectionNavigation, type SectionLink } from './section-navigation'
 import { Modal } from '../packages/design-system/modal'
-import ageGroupsPhoto from './assets/age-groups/basketball-game.jpg'
-import teamPhoto from './assets/new-players/intro-team.jpg'
+import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
 import seasonsPhoto from './assets/new-players/season-game.jpg'
 import trainingPhoto from './assets/new-players/training-and-games.jpg'
 import tryoutsPhoto from './assets/new-players/tryouts.jpg'
@@ -22,7 +21,7 @@ import './new-players-layout.css'
 
 const sectionLinks = [
   { ...sitePages.newToBasketball, label: 'New players', icon: basketball, description: 'All the information you need to get started' },
-  { ...newPlayerPages.ageGroups, icon: ageGroups, description: 'Find your age group, ball size, game days and more' },
+  { ...newPlayerPages.ageGroups, icon: ageGroups, children: [...ageGroupPages, calculatorPage], description: 'Explore our teams and find your age group' },
   { ...newPlayerPages.seasons, icon: seasons, description: 'Find out how the basketball seasons run' },
   { ...newPlayerPages.tryOuts, icon: tryouts, description: 'Find out when tryouts are on and what to expect' },
   { ...newPlayerPages.trainingAndGames, icon: training, description: 'See how training and game days work' },
@@ -32,13 +31,8 @@ const sectionLinks = [
 type HeroPhoto = { src: string; alt: string; position?: string }
 type PageLink = Pick<SectionLink, 'path' | 'label'> & { description: string }
 
-const teamHuddle: HeroPhoto = { src: teamPhoto, alt: 'Junior basketball players in a team huddle on court' }
 const pagePhotos: Partial<Record<string, HeroPhoto>> = {
-  [newPlayerPages.ageGroups.path]: {
-    src: ageGroupsPhoto,
-    alt: 'Junior basketball players running down an indoor court during a game',
-    position: '50% 58%',
-  },
+  ...Object.fromEntries(ageGroupPages.map(page => [page.path, photos[page.guide.hero]])),
   [newPlayerPages.seasons.path]: {
     src: seasonsPhoto,
     alt: 'A player drives past a defender during an indoor basketball game',
@@ -91,13 +85,13 @@ export function NewPlayersLayout({ path, title, showPageLinks, children }: {
   children: ReactNode
 }) {
   const isTrainingAndGames = path === newPlayerPages.trainingAndGames.path
-  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path === newPlayerPages.ageGroups.path
+  const stackTitleOnMobile = isTrainingAndGames || path === sitePages.newToBasketball.path || path.startsWith(newPlayerPages.ageGroups.path)
   const twoLines = path === newPlayerPages.basketballConnect.path || (stackTitleOnMobile ? 'mobile' : undefined)
   const pageIndex = sectionLinks.findIndex(link => link.path === path)
 
   return (
     <SectionPageLayout path={path} title={isTrainingAndGames ? 'train & <br> Play' : title} twoLines={twoLines}
-      photo={pagePhotos[path] ?? teamHuddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}
+      photo={pagePhotos[path] ?? photos.huddle} navigationLabel="New players pages" sectionLabel="New players section" links={sectionLinks}
       bottomNavigation={showPageLinks && pageIndex >= 0
         ? <SectionPageLinks previous={sectionLinks[pageIndex - 1]} next={sectionLinks[pageIndex + 1]} />
         : undefined}>

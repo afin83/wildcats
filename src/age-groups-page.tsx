@@ -1,3 +1,8 @@
+import { ArrowRightIcon } from '@phosphor-icons/react'
+import { MediaGallery } from './media-gallery'
+import { GuideQuestion } from './new-to-basketball'
+import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
+import contentDivider from './assets/new-players/content-divider.svg'
 import { useRef, useState } from 'react'
 import { DateOfBirthPicker } from '../packages/design-system/form-controls'
 import calendarDivider from './assets/age-groups/calendar-divider.svg'
@@ -115,11 +120,97 @@ function AgeGroupCalendar({ results, today }: { results: ReturnType<typeof ageGr
   )
 }
 
+type GroupPage = typeof ageGroupPages[number]
+
+function GuideLink({ page, label }: { page: { path: string; label: string }; label?: string }) {
+  return (
+    <a href={page.path} className="club-card-link text-ds-body font-bold flex items-center justify-between gap-3 border border-border-subtle p-4 sm:p-6">
+      {label ?? page.label}
+      <ArrowRightIcon aria-hidden="true" size={24} className="shrink-0" />
+    </a>
+  )
+}
+
 export function AgeGroupsPage() {
+  return (
+    <>
+      <section className="grid gap-6">
+        <h2 className="text-section-title">A spot for everyone</h2>
+        <p className="text-lead">At Wildcats, we believe everyone should have the chance to learn, play and enjoy basketball, all while making friends and having fun.</p>
+        <p className="text-body">Explore our age groups to see what’s in store for your child.</p>
+        <nav aria-label="Explore age groups" className="grid gap-4 sm:mt-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {ageGroupPages.map(page => <GuideLink key={page.path} page={page} />)}
+          </div>
+          <GuideLink page={calculatorPage} label="Find your age group" />
+        </nav>
+      </section>
+      <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
+      <GuideQuestion title="Is it ever too late to start playing basketball?"
+        followUp="We have different divisions for a range of skill levels. Whether you’re picking up a basketball for the first time or you’re an experienced player, we’ll help you find a team that suits you.">
+        You can start in any of our age groups. You don’t need to have played since Under 10s to get involved and enjoy the game.
+      </GuideQuestion>
+      <GuideQuestion title="Can you play in a different age group?"
+        followUp={<>Experienced players looking for a challenge may be able to play up an age group. <a href={sitePages.contact.path}>Talk to us</a> about what might suit your child.</>}>
+        In some circumstances, yes. For players new to basketball, we can apply for an exemption to play in a younger age group, provided their size and skill level don’t give them an unfair advantage.
+      </GuideQuestion>
+      <GuideQuestion title="What happens when you move up an age group?">
+        It’s normal to feel nervous about moving up. If your child is unsure, ask us about training with an older group or filling in for a game where possible. It’s a chance to meet the coaches and see a few familiar faces when it’s time to move up.
+      </GuideQuestion>
+    </>
+  )
+}
+
+function GroupMedia({ page }: { page: GroupPage }) {
+  const { video, hero } = page.guide
+  const poster = hero === 'tipoff' ? photos.huddle : photos.tipoff
+
+  return (
+    <section className="grid gap-4">
+      <h3 className="text-h5">On court with the Wildcats</h3>
+      <MediaGallery label={`${page.label} on court`} items={[
+        { ...poster, video },
+        photos.drive,
+        poster === photos.huddle ? photos.tipoff : photos.huddle,
+        photos.shot,
+      ]} />
+    </section>
+  )
+}
+
+export function AgeGroupGuide({ page }: { page: GroupPage }) {
+  const { age, gameDay, guide } = page
+  return (
+    <>
+      <section className="grid gap-5">
+        <h2 className="text-section-title">{guide.heading}</h2>
+        <p className="text-lead">{guide.intro}</p>
+      </section>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 bg-surface-highlight p-4 sm:gap-x-8 sm:px-6">
+        {[['Training', 'One hour on a weekday afternoon'], ['Games', gameDay], ['Basketball', ballLabel(playerBallSize(age))]].map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-ds-body font-bold text-interaction-primary">{label}</dt>
+            <dd className="text-body">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {guide.sections.map(({ title, paragraphs }) => (
+        <section key={title} className="grid gap-5">
+          <h3 className="text-h5">{title}</h3>
+          {paragraphs.map(paragraph => <p key={paragraph} className="text-body">{paragraph}</p>)}
+        </section>
+      ))}
+      <GroupMedia page={page} />
+    </>
+  )
+}
+
+export function AgeGroupCalculator() {
   const { today, current } = playerInfoSeasons()
   const [birthDate, setBirthDate] = useState('')
   const pickerField = useRef<HTMLDivElement>(null)
   const eligibility = birthDate ? playerSeasonGroup(birthDate, current) : undefined
+  const guide = ageGroupPages.find(page => page.age === eligibility?.group?.age)
   const results = birthDate ? ageGroupSeasons(birthDate, current) : []
   const firstChange = results.find(({ group }) => group !== eligibility?.group)
 
@@ -131,8 +222,8 @@ export function AgeGroupsPage() {
   return (
     <section className="age-groups" aria-labelledby="age-groups-heading">
       <div className="age-groups__intro">
-        <h2 id="age-groups-heading" className="font-club-display text-ds-barlow-h3 font-bold uppercase">Find your age group</h2>
-        <p className="text-body sm:text-lead">Enter your child’s date of birth to see which age group they can play in.</p>
+        <h2 id="age-groups-heading" className="text-section-title">Age group calculator</h2>
+        <p className="text-lead">Enter your child’s date of birth to see their current age group, which ball to bring and when they’ll move up.</p>
       </div>
       <div className="age-groups__lookup" data-result={birthDate ? '' : undefined}>
         <div className="age-groups__intro">
@@ -158,6 +249,7 @@ export function AgeGroupsPage() {
               </div>
             )}
           </div>
+          {guide && <GuideLink page={guide} label={`Explore ${guide.label}`} />}
           {birthDate && (
             <p className="text-caption">
               If you’re new to the game and you’re worried the age group might not be right for your child, please let us know when you register, or <a href={sitePages.contact.path}>contact us</a> to see how we might be able to help.
@@ -169,6 +261,7 @@ export function AgeGroupsPage() {
             <div className="age-groups__divider" aria-hidden="true">
               <img src={calendarDivider} width="741" height="1" alt="" />
             </div>
+            <h3 className="text-h5">Upcoming seasons</h3>
             <AgeGroupCalendar results={results} today={today} />
           </div>
         )}

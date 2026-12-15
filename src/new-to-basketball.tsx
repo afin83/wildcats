@@ -4,6 +4,7 @@ import { Icon, InfoIcon } from '../packages/design-system/icon'
 import { Modal } from '../packages/design-system/modal'
 import contentDivider from './assets/new-players/content-divider.svg'
 import { PlayerInfo } from './player-info'
+import { calculatorPage } from './age-group-guides'
 import { newPlayerPages, sitePages } from './site-pages'
 import { teamGroups } from './team-groups'
 import { trialRegistration } from './trial-registration'
@@ -17,7 +18,7 @@ for (const { age, gameDay } of teamGroups) {
 const formatAgeGroups = new Intl.ListFormat('en-AU')
 const gameDayItems = Array.from(ageGroupsByGameDay, ([day, groups]) => `${formatAgeGroups.format(groups)} usually play on ${day}.`)
 
-function GuideQuestion({ title, children, answerItems, followUp }: { title: string; children?: ReactNode; answerItems?: readonly string[]; followUp?: ReactNode }) {
+export function GuideQuestion({ title, children, answerItems, followUp }: { title: string; children?: ReactNode; answerItems?: readonly string[]; followUp?: ReactNode }) {
   return (
     <section className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 gap-y-2">
       <span className="text-ds-lead font-bold text-interaction-primary" aria-hidden="true">Q.</span>
@@ -57,7 +58,7 @@ export function NewPlayersGuide() {
         <GuideQuestion title="What do you need to play?">
           You don’t need much to play basketball. All you need to get started is a basketball and a comfy pair of sneakers or basketball shoes. If you’re choosing a ball, check the{' '}
           <a
-            href={newPlayerPages.ageGroups.path}
+            href={calculatorPage.path}
             aria-haspopup="dialog"
             aria-controls={calculatorId}
             onClick={event => {
@@ -121,7 +122,7 @@ export function TryoutsPage() {
         </div>
         <div className="grid gap-2">
           <h3 className="text-ds-lead font-bold">What to bring</h3>
-          <p className="text-body">Bring a basketball (try to bring the <a href={newPlayerPages.ageGroups.path}>right size ball</a> for your child’s age group, but it’s okay if you can’t), a water bottle and comfortable shoes you can play in.</p>
+          <p className="text-body">Bring a basketball (try to bring the <a href={calculatorPage.path}>right size ball</a> for your child’s age group, but it’s okay if you can’t), a water bottle and comfortable shoes you can play in.</p>
           <p className="text-body">Wear comfortable sports clothes you can move freely in. If you already play for the Wildcats, wear your club uniform.</p>
         </div>
         <div className="grid gap-2">
@@ -165,14 +166,14 @@ export function TrainingAndGamesPage() {
           It’s up to you and your child. For U10s to U14s, it’s common for parents to stay and watch. From U16s onwards, many families drop their child off and come back at the end. Some players head straight to training on their own after school, using school buses that stop a short walk from the PCYC. You’re welcome to stay and watch at any age.
         </GuideQuestion>
         <GuideQuestion title="What should I bring to training?">
-          For training, you’ll need a water bottle, a basketball and shoes you can run and play in. You can find the recommended ball size on the <a href={newPlayerPages.ageGroups.path}>Age Groups page</a>. Wear your Wildcats training jersey if you’d like, or come in comfy clothes you can move in. It’s common to see players training in their school sports uniform.
+          For training, you’ll need a water bottle, a basketball and shoes you can run and play in. You can find the recommended ball size using the <a href={calculatorPage.path}>age group calculator</a>. Wear your Wildcats training jersey if you’d like, or come in comfy clothes you can move in. It’s common to see players training in their school sports uniform.
         </GuideQuestion>
       </section>
       <img className="justify-self-center" src={contentDivider} width="56" height="8" alt="" />
       <section className="grid gap-14" aria-labelledby="game-questions-heading">
         <h2 id="game-questions-heading" className="font-club-display text-ds-club-section font-bold uppercase">Games</h2>
         <GuideQuestion title="When are games played?" answerItems={gameDayItems}
-          followUp={<>See the <a href={newPlayerPages.ageGroups.path}>Age Groups page</a> to find your child’s age group and usual game day.</>} />
+          followUp={<>Use the <a href={calculatorPage.path}>age group calculator</a> to find your child’s age group and usual game day.</>} />
         <GuideQuestion title="How do I find my game time and court?">
           Check your team’s fixture in <a href={newPlayerPages.basketballConnect.path}>BasketballConnect</a> for the game time, venue and court. Check your team messages for any updates. Try to arrive 15 minutes before the game starts so you have time to warm up.
         </GuideQuestion>

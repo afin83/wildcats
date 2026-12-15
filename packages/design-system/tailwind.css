@@ -180,6 +180,7 @@
   --color-neutral-darker: var(--ds-color-neutral-darker);
   --color-neutral-contrast: var(--ds-color-neutral-contrast);
   --color-surface-sunken: var(--ds-color-surface-sunken);
+  --color-surface-highlight: var(--ds-brand-primary-50);
   --color-surface-default: var(--ds-color-surface-default);
   --color-surface-raised: var(--ds-color-surface-raised);
   --color-surface-overlay: var(--ds-color-surface-overlay);
@@ -281,6 +282,10 @@
 
 @utility text-barlow-h6 {
   @apply text-ds-barlow-h6 font-club-display font-bold md:text-ds-barlow-h5;
+}
+
+@utility text-section-title {
+  @apply text-ds-h1 font-club-display font-bold uppercase;
 }
 
 @utility text-lead {

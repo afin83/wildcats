@@ -2,7 +2,7 @@ import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 're
 import { createRoot } from 'react-dom/client'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { aboutSectionPages } from './about-section'
-import { AgeGroupsPage } from './age-groups-page'
+import { ageGroupPages, calculatorPage } from './age-group-guides'
 import { BasketballConnectPage, basketballConnectTasks } from './basketball-connect-page'
 import { BasketballSeasonsPage } from './basketball-seasons-page'
 import { ContactPage } from './contact-page'
@@ -22,9 +22,14 @@ import { TeamsLandingPage } from './teams-landing-page'
 import './styles.css'
 
 const pages = Object.values(sitePages)
+const AgeGroupsPage = lazy(() => import('./age-groups-page').then(module => ({ default: module.AgeGroupsPage })))
+const AgeGroupGuide = lazy(() => import('./age-groups-page').then(module => ({ default: module.AgeGroupGuide })))
+const AgeGroupCalculator = lazy(() => import('./age-groups-page').then(module => ({ default: module.AgeGroupCalculator })))
 const newPlayersSection = [
   { ...sitePages.newToBasketball, Content: NewPlayersGuide },
   { ...newPlayerPages.ageGroups, Content: AgeGroupsPage },
+  ...ageGroupPages.map(page => ({ ...page, Content: () => <AgeGroupGuide page={page} /> })),
+  { ...calculatorPage, Content: AgeGroupCalculator },
   { ...newPlayerPages.seasons, Content: BasketballSeasonsPage },
   { ...newPlayerPages.tryOuts, Content: TryoutsPage },
   { ...newPlayerPages.trainingAndGames, Content: TrainingAndGamesPage },
@@ -133,7 +138,9 @@ function App() {
           </Suspense>
         ) : newPlayersPage ? (
           <NewPlayersLayout path={path} title={title} showPageLinks>
-            <newPlayersPage.Content />
+            <Suspense fallback={<div className="min-h-[24rem]" aria-busy="true" />}>
+              <newPlayersPage.Content />
+            </Suspense>
           </NewPlayersLayout>
         ) : aboutPage ? (
           <SectionPageLayout path={path} title={aboutPage.heading} navigationLabel="About us pages" sectionLabel="About us section" links={aboutSectionPages}>

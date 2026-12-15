@@ -50,6 +50,36 @@
     }
   }
 
+  .section-navigation li:has(> .section-navigation__children) > a,
+  .section-navigation li:has(> .section-navigation__children) > a.ds-select__option {
+    background: var(--section-hover);
+    color: var(--section-hover-text);
+  }
+
+  .section-navigation__children {
+    margin-block: 1rem 0.5rem;
+    /* Centre the rule on the parent's 1.75rem icon after its 0.75rem inset. */
+    margin-inline-start: calc(1.625rem - 0.5px);
+  }
+
+  .ds-select__drawer-options .section-navigation__children {
+    margin-inline-start: 1rem;
+  }
+
+  .section-navigation__children a {
+    border-radius: 0;
+    border-inline-start: 1px solid var(--ds-color-border-subtle);
+    padding: 0.375rem 0.75rem;
+    padding-inline-start: calc(1.625rem - 0.5px);
+    min-height: 2.5rem;
+  }
+
+  .section-navigation .section-navigation__children a[aria-current="page"] {
+    border-color: currentColor;
+    background: transparent;
+    color: var(--section-hover-text);
+  }
+
   .section-navigation__icon {
     flex: 0 0 1.75rem;
     width: 1.75rem;
