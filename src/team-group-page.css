@@ -79,7 +79,16 @@
     padding-block: 1.5rem 3.5rem;
   }
 
-  .team-group-rosters::before {
+  .team-group-rosters:has(> .club-card-link:first-child) {
+    --guide-spacing: clamp(0.75rem, 1.5vw, 1rem);
+    padding-block-start: var(--guide-spacing);
+  }
+
+  .team-group-rosters > .club-card-link:first-child {
+    margin-block-end: var(--guide-spacing);
+  }
+
+  .team-group-rosters:not(:has(> .club-card-link:first-child))::before {
     position: absolute;
     inset: 0 0 auto;
     border-block-start: 1px solid var(--team-group-border);

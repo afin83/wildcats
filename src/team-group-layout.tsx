@@ -2,6 +2,9 @@ import type { ReactNode } from 'react'
 import { AngledHeading } from '../packages/design-system/angled-heading'
 import { Button, ButtonLink } from '../packages/design-system/button'
 import { ArrowLeftIcon } from '../packages/design-system/icon'
+import { ageGroupPages } from './age-group-guides'
+import ageGroupIcon from './assets/new-players/nav-age-groups.svg'
+import { GuideCardLink } from './guide-card-link'
 import { PlayerSearch } from './player-search'
 import { TeamGroupSidebar } from './team-group-navigation'
 import type { DivisionFilter, TeamDivision, TeamSeason } from './team-groups'
@@ -42,6 +45,8 @@ type TeamGroupLayoutProps = {
 export function TeamGroupLayout({
   age, season, groupPath, isGroupDisabled, backLink, accessibleTitle = `Under ${age}s Teams`, sectionTitle = season?.label ?? 'Teams', hallOfFame, divisionFilters, children,
 }: TeamGroupLayoutProps) {
+  const guide = !hallOfFame && ageGroupPages.find(page => page.age === age)
+
   return (
     <div className="team-group-layout">
       <div className="team-group-main">
@@ -57,6 +62,10 @@ export function TeamGroupLayout({
           trackClassName="text-ds-angled-heading"
         />
         <section className="team-group-rosters" aria-labelledby="team-group-season-title">
+          {guide && (
+            <GuideCardLink href={guide.path} icon={ageGroupIcon} title={`New to ${guide.label}?`}
+              description="See what to expect at training and on game day." />
+          )}
           <h2 id="team-group-season-title" className="team-group-section-title text-ds-club-section min-[68rem]:text-ds-club-section-wide">{sectionTitle}</h2>
           <div className="team-group-rosters__controls">
             {divisionFilters}
