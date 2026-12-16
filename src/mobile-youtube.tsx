@@ -1,6 +1,18 @@
 import { XIcon } from '@phosphor-icons/react'
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { createPortal } from 'react-dom'
+import './mobile-youtube.css'
+
+export function useTouchPlayback() {
+  const [touch, setTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  useEffect(() => {
+    const pointer = window.matchMedia('(pointer: coarse)')
+    const update = () => setTouch(pointer.matches)
+    pointer.addEventListener('change', update)
+    return () => pointer.removeEventListener('change', update)
+  }, [])
+  return touch
+}
 
 type Player = {
   playVideo(): void

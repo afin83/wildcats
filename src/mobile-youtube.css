@@ -1,0 +1,10 @@
+@layer components {
+  html:has(.mobile-youtube:not([hidden])) {
+    overflow: hidden;
+  }
+
+  .mobile-youtube button {
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+  }
+}

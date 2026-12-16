@@ -9,7 +9,7 @@ import coachingPhoto from './assets/home/coaching.jpg'
 import basketballCover from './assets/home/why-basketball.png'
 import juiceCover from './assets/home/special-juice.jpg'
 import { MediaDialog } from './media-gallery'
-import { MobileYouTube, type MobilePlayback } from './mobile-youtube'
+import { MobileYouTube, useTouchPlayback, type MobilePlayback } from './mobile-youtube'
 import playOnMobile from './assets/home/play-on-mobile.svg'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
@@ -301,18 +301,11 @@ const videoIds = [...new Set(featureVideos.map(video => video.youtubeId))]
 function VideoFeature() {
   const track = useRef<HTMLDivElement>(null)
   const players = useRef(new Map<string, MobilePlayback>())
-  const [touch, setTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  const touch = useTouchPlayback()
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState<number | null>(null)
   const reducedMotion = useReducedMotion()
   const last = featureVideos.length - 1
-
-  useEffect(() => {
-    const pointer = window.matchMedia('(pointer: coarse)')
-    const update = () => setTouch(pointer.matches)
-    pointer.addEventListener('change', update)
-    return () => pointer.removeEventListener('change', update)
-  }, [])
 
   function show(next: number) {
     const row = track.current

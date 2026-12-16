@@ -1,5 +1,7 @@
-import { ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, PlayIcon } from '@phosphor-icons/react'
 import { MediaGallery } from './media-gallery'
+import { MobileYouTube, useTouchPlayback, type MobilePlayback } from './mobile-youtube'
+import gamePoster from './assets/age-groups/u14-game.jpg'
 import { GuideQuestion } from './new-to-basketball'
 import { ageGroupPages, calculatorPage, photos } from './age-group-guides'
 import contentDivider from './assets/new-players/content-divider.svg'
@@ -161,6 +163,37 @@ export function AgeGroupsPage() {
   )
 }
 
+function Under14Game() {
+  const touch = useTouchPlayback()
+  const player = useRef<MobilePlayback>(null)
+  const videoId = 'ii_ztE_4fBw'
+  const title = 'Wildcats Under 14s Division 2 vs RedCity Roar Under 12s'
+
+  return (
+    <>
+      <p className="mb-4 text-body">
+        Get a feel for game day as our Under 14s Division 2 team takes on the RedCity Roar Under 12s representative team.
+        You’ll see some of our more skilled players in action, but you don’t need to play at this level to join the Wildcats.
+      </p>
+      {touch ? (
+        <>
+          <button type="button" aria-label={`Play ${title}`} onClick={event => player.current?.play(event.currentTarget)}
+            className="relative grid aspect-video w-full cursor-pointer place-items-center overflow-hidden">
+            <img className="absolute size-full object-cover" loading="lazy" src={gamePoster} alt="" />
+            <span className="relative rounded-full bg-interaction-primary p-4 text-white"><PlayIcon size={28} weight="fill" /></span>
+          </button>
+          <MobileYouTube ref={player} videoId={videoId} />
+        </>
+      ) : (
+        <iframe className="aspect-video w-full" title={title} loading="lazy"
+          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture" allowFullScreen />
+      )}
+    </>
+  )
+}
+
 function GroupMedia({ page }: { page: GroupPage }) {
   const { video, hero } = page.guide
   const poster = hero === 'tipoff' ? photos.huddle : photos.tipoff
@@ -168,12 +201,12 @@ function GroupMedia({ page }: { page: GroupPage }) {
   return (
     <section className="grid gap-4">
       <h3 className="text-h5">On court with the Wildcats</h3>
-      <MediaGallery label={`${page.label} on court`} items={[
+      {page.age === 14 ? <Under14Game /> : <MediaGallery label={`${page.label} on court`} items={[
         { ...poster, video },
         photos.drive,
         poster === photos.huddle ? photos.tipoff : photos.huddle,
         photos.shot,
-      ]} />
+      ]} />}
     </section>
   )
 }
