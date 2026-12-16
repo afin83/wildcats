@@ -157,10 +157,18 @@ export function TeamAccessProvider({ children }: { children: ReactNode }) {
       setOpen(false)
       refresh()
     } catch (err) {
-      setError(err instanceof Error && err.message === '429' ? 'Too many attempts. Wait a minute and try again.'
-        : err instanceof Error && ['400','401'].includes(err.message)
-          ? 'This code or link is incorrect or has expired. Please check your latest email and try again.'
-          : 'We couldn’t check your code. Please try again.')
+      const status = err instanceof Error ? err.message : ''
+      if (status === '429') {
+        setError('Too many attempts. Wait a minute and try again.')
+      } else if (status === '400' || status === '401') {
+        // Team codes have eight characters. Give all shorter entries the same guidance.
+        const shortEntry = 'code' in body && typeof body.code === 'string' && body.code.replace(/[\s-]/g, '').length < 8
+        setError(shortEntry
+          ? 'Enter your full code. If you use a personal shortcut, enter your full personal code once in this browser each season to enable it.'
+          : 'This code or link is incorrect or has expired. Please check your latest email and try again.')
+      } else {
+        setError('We couldn’t check your code. Please try again.')
+      }
       setOpen(true)
     } finally {
       setBusy(false)
