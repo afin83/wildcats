@@ -39,7 +39,6 @@ export function MediaDialog({ items, label, index, onChange }: {
   const current = items[index]
   const [touchPlayback] = useState(() => Boolean(current.youtubeId) &&
     window.matchMedia('(pointer: coarse)').matches)
-  const useNativeVideo = touchPlayback && !document.fullscreenEnabled
 
   useLayoutEffect(() => {
     const modal = dialog.current
@@ -88,7 +87,7 @@ export function MediaDialog({ items, label, index, onChange }: {
         <span className="sr-only" aria-live="polite">{index + 1} of {items.length}. {current.video ? label : current.alt}</span>
         {current.youtubeId ? (
           <iframe key={index} title={current.alt}
-            src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}?autoplay=1&playsinline=${useNativeVideo ? 0 : 1}`}
+            src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}?autoplay=1&playsinline=1${touchPlayback ? '&mute=1' : ''}`}
             referrerPolicy="strict-origin-when-cross-origin"
             allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
         ) : current.video ? (
