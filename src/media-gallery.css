@@ -26,6 +26,31 @@
     background: var(--ds-black);
   }
 
+  .media-gallery__stage {
+    display: contents;
+  }
+
+  /* Fill the viewport even when the browser declines native fullscreen. */
+  .media-gallery__stage[data-fullscreen] {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .media-gallery__stage[data-fullscreen] iframe {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .media-gallery .media-gallery__stage[data-fullscreen] .media-gallery__close {
+    z-index: 1;
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+    right: auto;
+    background: rgb(0 0 0 / 65%);
+  }
+
   .media-gallery :is(img, video) {
     max-width: calc(100% - 10rem);
     max-height: calc(100dvh - 3rem);

@@ -35,11 +35,34 @@ export function MediaDialog({ items, label, index, onChange }: {
   onChange: (index: number | null) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const player = useRef<HTMLDivElement>(null)
   const current = items[index]
+  const [touchPlayback] = useState(() => Boolean(current.youtubeId) &&
+    window.matchMedia('(pointer: coarse)').matches)
+  const useNativeVideo = touchPlayback && !document.fullscreenEnabled
 
   useLayoutEffect(() => {
-    dialog.current?.showModal()
-  }, [])
+    const modal = dialog.current
+    if (!modal) return
+    const stage = player.current
+    const opening = !modal.open
+    if (opening) modal.showModal()
+    if (!stage || !touchPlayback) return
+
+    // Only dismiss after this player has actually entered fullscreen.
+    let entered = stage.contains(document.fullscreenElement)
+    const syncFullscreen = () => {
+      if (stage.contains(document.fullscreenElement)) entered = true
+      else if (entered && !document.fullscreenElement) modal.close()
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    if (opening && document.fullscreenEnabled && !document.fullscreenElement) {
+      // Keep the request in the thumbnail tap. If blocked, the dialog still works.
+      stage.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
+    }
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [touchPlayback])
 
   function step(delta: number) {
     onChange((index + delta + items.length) % items.length)
@@ -58,25 +81,23 @@ export function MediaDialog({ items, label, index, onChange }: {
           step(event.key === 'ArrowLeft' ? -1 : 1)
         }
       }}>
-      <button type="button" className="media-gallery__close" aria-label="Close gallery" onClick={() => dialog.current?.close()}>
-        <XIcon size={26} />
-      </button>
-      {current && (
-        <>
-          <span className="sr-only" aria-live="polite">{index + 1} of {items.length}. {current.video ? label : current.alt}</span>
-          {current.youtubeId ? (
-            <iframe key={index} title={current.alt}
-              src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}?autoplay=1&playsinline=1`}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-          ) : current.video ? (
-            <video key={current.video.src} controls playsInline autoPlay poster={current.src} src={current.video.src} aria-label={label}>
-              <track kind="captions" src={current.video.captions} srcLang="en" label="English" default />
-            </video>
-          ) : <img src={current.src} alt={current.alt} />}
-        </>
-      )}
-      {items.length > 1 && (
+      <div className="media-gallery__stage" data-fullscreen={touchPlayback || undefined} ref={player}>
+        <button type="button" className="media-gallery__close" aria-label="Close gallery" onClick={() => dialog.current?.close()}>
+          <XIcon size={26} />
+        </button>
+        <span className="sr-only" aria-live="polite">{index + 1} of {items.length}. {current.video ? label : current.alt}</span>
+        {current.youtubeId ? (
+          <iframe key={index} title={current.alt}
+            src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}?autoplay=1&playsinline=${useNativeVideo ? 0 : 1}`}
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        ) : current.video ? (
+          <video key={current.video.src} controls playsInline autoPlay poster={current.src} src={current.video.src} aria-label={label}>
+            <track kind="captions" src={current.video.captions} srcLang="en" label="English" default />
+          </video>
+        ) : <img src={current.src} alt={current.alt} />}
+      </div>
+      {items.length > 1 && !touchPlayback && (
         <>
           <button type="button" className="media-gallery__prev" aria-label="Previous item" onClick={() => step(-1)}>
             <ArrowLeftIcon size={26} />
