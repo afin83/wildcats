@@ -6,6 +6,9 @@ import jerseyPhoto from './assets/home/wildcats-3.jpg'
 import teammatesPhoto from './assets/home/wildcats-4.jpg'
 import tipoffPhoto from './assets/home/wildcats-5.jpg'
 import coachingPhoto from './assets/home/coaching.jpg'
+import basketballCover from './assets/home/why-basketball.png'
+import juiceCover from './assets/home/special-juice.jpg'
+import { MediaDialog } from './media-gallery'
 import playOnMobile from './assets/home/play-on-mobile.svg'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
@@ -286,6 +289,62 @@ export function HomeGallery() {
   )
 }
 
+const featureVideos = [
+  // Temporary until the Why basketball? video is available.
+  { alt: 'Why basketball?', subtitle: 'Ask our Wildcats.', src: basketballCover, youtubeId: 'M-6IY1mJJDc' },
+  { alt: 'Wildcats Special Juice', src: juiceCover, youtubeId: 'M-6IY1mJJDc' },
+]
+
+function VideoFeature() {
+  const track = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState<number | null>(null)
+  const reducedMotion = useReducedMotion()
+  const last = featureVideos.length - 1
+
+  function show(next: number) {
+    const row = track.current
+    if (row) row.scrollTo({ left: (row.scrollWidth - row.clientWidth) * next / last })
+  }
+
+  useEffect(() => {
+    if (reducedMotion || playing !== null) return
+    const desktop = window.matchMedia(desktopFeatureMedia)
+    const timer = window.setInterval(() => {
+      if (!desktop.matches || document.hidden || track.current?.parentElement?.matches(':hover, :focus-within')) return
+      show((index + 1) % featureVideos.length)
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [index, playing, reducedMotion])
+
+  return (
+    <section className="home-videos" aria-label="Featured videos" aria-roledescription="carousel">
+      <div className="home-videos__track" ref={track} onScroll={({ currentTarget: row }) => {
+        setIndex(Math.round(row.scrollLeft * last / (row.scrollWidth - row.clientWidth)))
+      }}>
+        {featureVideos.map(({ alt, subtitle, src }, i) => (
+          <button type="button" key={alt} className="home-videos__card text-caption"
+            aria-label={`Play ${alt} ${subtitle ?? ''}`} aria-haspopup="dialog" onClick={() => setPlaying(i)}>
+            <span><strong className="block">{alt}</strong>{subtitle}</span>
+            <span className="home-videos__thumbnail">
+              <img src={src} alt="" />
+            </span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="home-videos__arrow" aria-label="Previous video"
+        disabled={index === 0} onClick={() => show(index - 1)} />
+      <button type="button" className="home-videos__arrow" aria-label="Next video"
+        disabled={index === last} onClick={() => show(index + 1)} />
+      {playing !== null && <MediaDialog items={featureVideos} label="Featured videos" index={playing}
+        onChange={next => {
+          setPlaying(next)
+          if (next !== null) show(next)
+        }} />}
+    </section>
+  )
+}
+
 function HomeHero() {
   return (
     <section className="home-hero" aria-labelledby="home-title">
@@ -297,6 +356,7 @@ function HomeHero() {
         <p className="home-hero__intro text-ds-body min-[68rem]:text-ds-intro">
           We're a local Redlands basketball club for every ability and ambition. Play, develop and be part of the Wildcats community.
         </p>
+        <VideoFeature />
         <div className="home-hero__actions">
           <a className="home-voucher" href={sitePages.costs.path}>
             <span className="text-ds-club-voucher font-medium uppercase">We accept</span>

@@ -65,12 +65,106 @@
     max-width: 48.75rem;
   }
 
+  .home-videos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1rem;
+    width: calc(100% + 2 * var(--home-page-gutter));
+    min-width: 0;
+    margin-top: 1rem;
+  }
+
+  .home-videos__track {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    padding: 2rem var(--home-page-gutter);
+    margin-block: -1rem -0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-videos__track {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .home-videos__card {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: calc(100% - 1.5rem);
+    padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 0.75rem;
+    background: rgb(31 3 59 / 80%);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+    text-align: left;
+    scroll-snap-align: center;
+    cursor: pointer;
+  }
+
+  .home-videos__thumbnail {
+    position: relative;
+    flex: none;
+    width: min(56%, 10.4375rem);
+    aspect-ratio: 167 / 94;
+    overflow: hidden;
+    border-radius: 0.25rem;
+  }
+
+  .home-videos__thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home-videos__card:first-child img {
+    height: 103.2%;
+  }
+
+  .home-videos__thumbnail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("./assets/home/video-play.svg") center no-repeat;
+    transform: rotate(90deg);
+  }
+
+  .home-videos__arrow {
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 50%;
+    background: url("./assets/home/arrow.svg") center no-repeat;
+    cursor: pointer;
+  }
+
+  .home-videos__arrow:last-of-type {
+    transform: rotate(180deg);
+  }
+
+  .home-videos__arrow:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .home-videos button:enabled:hover {
+    border-color: currentColor;
+  }
+
   .home-hero__actions {
     display: flex;
     align-items: center;
     gap: 1rem;
     width: min(100%, 22.625rem);
-    margin-block-start: 2rem;
+    margin-block-start: 1.375rem;
   }
 
   .wildcats-home .home-hero__button {
@@ -177,10 +271,36 @@
       margin-block-start: 1.5625rem;
     }
 
+    .home-videos {
+      width: 32rem;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0;
+    }
+
+    .home-videos__track {
+      overflow-x: hidden;
+      padding-inline: 1.5rem;
+      margin-bottom: -1rem;
+      gap: 3rem;
+    }
+
+    .home-videos__card {
+      width: 100%;
+    }
+
+    .home-videos__arrow {
+      flex: none;
+    }
+
+    .home-videos__arrow:first-of-type {
+      order: -1;
+    }
+
     .home-hero__actions {
       gap: 1.5rem;
       width: 28rem;
-      margin-block-start: 2.5rem;
+      margin-block-start: 2rem;
     }
 
     .home-gallery {

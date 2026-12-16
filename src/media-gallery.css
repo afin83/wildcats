@@ -18,6 +18,7 @@
 
   .media-gallery[open] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
   }
 
@@ -29,6 +30,11 @@
     max-width: calc(100% - 10rem);
     max-height: calc(100dvh - 3rem);
     object-fit: contain;
+  }
+
+  .media-gallery iframe {
+    width: min(100%, calc(100vw - 10rem), 160dvh);
+    aspect-ratio: 16 / 9;
   }
 
   .media-gallery button {
@@ -57,11 +63,37 @@
   }
 
   .media-gallery__prev {
-    left: 1rem;
+    left: var(--gallery-nav-offset, 1rem);
+    bottom: var(--gallery-nav-bottom, auto);
   }
 
   .media-gallery__next {
-    right: 1rem;
+    right: var(--gallery-nav-offset, 1rem);
+    bottom: var(--gallery-nav-bottom, auto);
+  }
+
+  /* Keep the controls outside the full-width 16:9 player, even in short windows. */
+  @media (width < 68rem) and (height >= calc(56.25vw + 5rem)) {
+    .media-gallery iframe {
+      width: 100%;
+    }
+
+    .media-gallery:has(iframe) {
+      --player-gap: clamp(0px, calc((100dvh - 56.25vw - 6rem) / 4), 1rem);
+      --gallery-nav-bottom: max(var(--player-gap), env(safe-area-inset-bottom));
+      --gallery-nav-offset: calc(50% - 4rem);
+    }
+
+    .media-gallery:has(iframe) .media-gallery__close {
+      top: max(var(--player-gap), env(safe-area-inset-top));
+    }
+
+    @media (height < calc(56.25vw + 6rem)) {
+      .media-gallery:has(iframe) button {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+    }
   }
 
   @media (width < 40rem) and (orientation: portrait) {
@@ -70,16 +102,9 @@
       max-height: calc(100dvh - 12rem);
     }
 
-    .media-gallery :is(.media-gallery__prev, .media-gallery__next) {
-      bottom: max(1.5rem, env(safe-area-inset-bottom));
-    }
-
-    .media-gallery__prev {
-      left: calc(50% - 4rem);
-    }
-
-    .media-gallery__next {
-      right: calc(50% - 4rem);
+    .media-gallery {
+      --gallery-nav-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      --gallery-nav-offset: calc(50% - 4rem);
     }
   }
 }
