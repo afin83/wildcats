@@ -9,6 +9,7 @@ import coachingPhoto from './assets/home/coaching.jpg'
 import basketballCover from './assets/home/why-basketball.png'
 import juiceCover from './assets/home/special-juice.jpg'
 import { MediaDialog } from './media-gallery'
+import { MobileYouTube, type MobilePlayback } from './mobile-youtube'
 import playOnMobile from './assets/home/play-on-mobile.svg'
 import centralLogo from './assets/home/capalaba-central.png'
 import cinemasLogo from './assets/home/capalaba-cinemas.png'
@@ -295,12 +296,23 @@ const featureVideos = [
   { alt: 'Wildcats Special Juice', src: juiceCover, youtubeId: 'M-6IY1mJJDc' },
 ]
 
+const videoIds = [...new Set(featureVideos.map(video => video.youtubeId))]
+
 function VideoFeature() {
   const track = useRef<HTMLDivElement>(null)
+  const players = useRef(new Map<string, MobilePlayback>())
+  const [touch, setTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState<number | null>(null)
   const reducedMotion = useReducedMotion()
   const last = featureVideos.length - 1
+
+  useEffect(() => {
+    const pointer = window.matchMedia('(pointer: coarse)')
+    const update = () => setTouch(pointer.matches)
+    pointer.addEventListener('change', update)
+    return () => pointer.removeEventListener('change', update)
+  }, [])
 
   function show(next: number) {
     const row = track.current
@@ -322,9 +334,14 @@ function VideoFeature() {
       <div className="home-videos__track" ref={track} onScroll={({ currentTarget: row }) => {
         setIndex(Math.round(row.scrollLeft * last / (row.scrollWidth - row.clientWidth)))
       }}>
-        {featureVideos.map(({ alt, subtitle, src }, i) => (
+        {featureVideos.map(({ alt, subtitle, src, youtubeId }, i) => (
           <button type="button" key={alt} className="home-videos__card text-caption"
-            aria-label={`Play ${alt} ${subtitle ?? ''}`} aria-haspopup="dialog" onClick={() => setPlaying(i)}>
+            aria-label={`Play ${alt} ${subtitle ?? ''}`} aria-haspopup={touch ? undefined : 'dialog'}
+            onClick={event => {
+              const mobile = players.current.get(youtubeId)
+              if (mobile) mobile.play(event.currentTarget)
+              else setPlaying(i)
+            }}>
             <span><strong className="block">{alt}</strong>{subtitle}</span>
             <span className="home-videos__thumbnail">
               <img src={src} alt="" />
@@ -336,6 +353,12 @@ function VideoFeature() {
         disabled={index === 0} onClick={() => show(index - 1)} />
       <button type="button" className="home-videos__arrow" aria-label="Next video"
         disabled={index === last} onClick={() => show(index + 1)} />
+      {touch && videoIds.map(id => (
+        <MobileYouTube key={id} videoId={id} ref={player => {
+          if (player) players.current.set(id, player)
+          else players.current.delete(id)
+        }} />
+      ))}
       {playing !== null && <MediaDialog items={featureVideos} label="Featured videos" index={playing}
         onChange={next => {
           setPlaying(next)

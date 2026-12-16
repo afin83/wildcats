@@ -65,6 +65,15 @@
     max-width: 48.75rem;
   }
 
+  html:has(.mobile-youtube:not([hidden])) {
+    overflow: hidden;
+  }
+
+  .mobile-youtube button {
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+  }
+
   .home-videos {
     display: flex;
     flex-wrap: wrap;
