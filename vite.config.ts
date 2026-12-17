@@ -10,6 +10,11 @@ export default defineConfig({
       name: 'wildcats-local-training',
       apply: 'serve',
       async configureServer(server) {
+        if (server.config.env.VITE_LIVE_CLUB === 'true') {
+          const { localClub } = await import('./server/local-club.js')
+          server.middlewares.use(localClub)
+          return
+        }
         const env = loadEnv(server.config.mode, server.config.envDir, ['TRAINING_', 'VITE_SUPABASE_URL'])
         const { localTrainingHandler } = await import('./server/training.js')
         for (const action of ['details', 'unlock', 'forget', 'photo']) {

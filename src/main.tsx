@@ -120,7 +120,7 @@ function App() {
         ) : isTeamsLanding ? (
           <TeamsLandingPage seasonId={seasonId} onSeasonChange={season => navigate(`${sitePages.teams.path}?${new URLSearchParams({ season })}`, true)} />
         ) : isHallOfFame ? (
-          <HallOfFamePage age={hallAge} seasonId={seasonId} onSeasonChange={season => navigate(hallOfFamePath(undefined, season), true)} />
+          <HallOfFamePage age={hallAge} />
         ) : isRegistration ? (
           <RegistrationPage />
         ) : isBasketballConnectGuide ? (

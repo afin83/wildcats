@@ -41,7 +41,6 @@ export function teamGroupPath(age: number, season?: string) {
   return season ? `${path}?${new URLSearchParams({ season })}` : path
 }
 
-export function hallOfFamePath(age?: number, season?: string) {
-  const path = age === undefined ? sitePages.hallOfFame.path : `${sitePages.hallOfFame.path}/under-${age}s`
-  return season ? `${path}?${new URLSearchParams({ season })}` : path
+export function hallOfFamePath(age?: number) {
+  return age === undefined ? sitePages.hallOfFame.path : `${sitePages.hallOfFame.path}/under-${age}s`
 }

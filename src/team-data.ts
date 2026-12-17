@@ -1,6 +1,7 @@
 import { directoryLink, rosterCount } from './directory-privacy'
 import type { Team, TeamDivision, TeamMedal, TeamOutcome, TeamSeason } from './team-groups'
 
+const liveClub = import.meta.env.DEV && import.meta.env.VITE_LIVE_CLUB === 'true'
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
@@ -11,12 +12,12 @@ export class DirectoryRateLimitError extends Error {
 }
 
 async function readDirectory<Result>(path: string, signal: AbortSignal, body?: object): Promise<Result> {
-  if (!projectUrl || !publishableKey) throw new Error('Supabase is not configured')
+  if (!liveClub && (!projectUrl || !publishableKey)) throw new Error('Supabase is not configured')
 
-  const response = await fetch(`${projectUrl}/rest/v1/${path}`, {
+  const response = await fetch(liveClub ? path : `${projectUrl}/rest/v1/${path}`, {
     cache: 'no-store',
     method: body ? 'POST' : 'GET',
-    headers: { apikey: publishableKey, ...(body && { 'Content-Type': 'application/json' }) },
+    headers: { ...(!liveClub && { apikey: publishableKey }), ...(body && { 'Content-Type': 'application/json' }) },
     body: body && JSON.stringify(body),
     signal,
   })
@@ -25,13 +26,16 @@ async function readDirectory<Result>(path: string, signal: AbortSignal, body?: o
   return response.json()
 }
 
-export async function getTeamSeasons(signal: AbortSignal, { completedOnly = false } = {}): Promise<TeamSeason[]> {
+export async function getTeamSeasons(signal: AbortSignal, { latestCompleted = false } = {}): Promise<TeamSeason[]> {
   const params = new URLSearchParams({ select: 'id,label,is_current', order: 'starts_on.desc' })
-  if (completedOnly) params.set('is_complete', 'eq.true')
+  if (latestCompleted) {
+    params.set('is_complete', 'eq.true')
+    params.set('limit', '1')
+  }
   const rows = await readDirectory<{ id: string; label: string; is_current: boolean }[]>(
-    `wildcats_seasons?${params}`, signal,
+    liveClub ? (latestCompleted ? '/api/directory?completed=1' : '/api/directory') : `wildcats_seasons?${params}`, signal,
   )
-  return rows.map(({ id, label, is_current }) => ({ id, label, isCurrent: is_current }))
+  return (latestCompleted ? rows.slice(0, 1) : rows).map(({ id, label, is_current }) => ({ id, label, isCurrent: is_current }))
 }
 
 type TeamRow = {
@@ -58,19 +62,21 @@ function directoryTeam(row: TeamRow): Team {
   }
 }
 
+function readTeams(season: string, age: number | null, signal: AbortSignal) {
+  return liveClub
+    ? readDirectory<TeamRow[]>('/api/directory', signal, { season, age })
+    : readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, { requested_season: season, requested_age: age })
+}
+
 export async function getTeams(age: number, season: string, signal: AbortSignal): Promise<Team[]> {
-  const rows = await readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, {
-    requested_season: season, requested_age: age,
-  })
+  const rows = await readTeams(season, age, signal)
   return rows.map(directoryTeam)
 }
 
 export type MedalTeam = Team & { age: number; outcome: TeamMedal }
 
 export async function getMedalTeams(season: string, signal: AbortSignal): Promise<MedalTeam[]> {
-  const rows = await readDirectory<TeamRow[]>('rpc/wildcats_get_teams', signal, {
-    requested_season: season, requested_age: null,
-  })
+  const rows = await readTeams(season, null, signal)
   return rows.flatMap(row => {
     const outcome = row.outcome
     if (outcome !== 'gold' && outcome !== 'silver' && outcome !== 'bronze') return []

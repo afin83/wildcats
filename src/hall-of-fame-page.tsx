@@ -7,22 +7,20 @@ import { DirectoryRateLimitError, getMedalTeams, getTeamSeasons, type MedalTeam 
 import { TeamDivisionFilters, TeamGroupLayout } from './team-group-layout'
 import { TeamGroupNavigation } from './team-group-navigation'
 import { getTeamDivisions, hallOfFamePath, type DivisionFilter, type TeamSeason } from './team-groups'
-import { TeamAgeGroupLinks, TeamDirectoryControls, TeamsDirectoryLayout } from './teams-landing-page'
+import { TeamAgeGroupLinks, TeamsDirectoryLayout } from './teams-landing-page'
 import './hall-of-fame-page.css'
 
 type HallOfFamePageProps = {
   age?: number
-  seasonId: string | null
-  onSeasonChange: (season: string) => void
 }
 
 const medalOrder = { gold: 0, silver: 1, bronze: 2 }
 
-export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePageProps) {
+export function HallOfFamePage({ age }: HallOfFamePageProps) {
   const [seasons, setSeasons] = useState<TeamSeason[] | null>()
   const [results, setResults] = useState<{ season: string; teams: MedalTeam[] | null; error?: string }>()
   const [divisionSelection, setDivisionSelection] = useState<{ age: number; season: string; division: DivisionFilter }>()
-  const season = seasons?.find(item => item.id === seasonId) ?? seasons?.[0]
+  const season = seasons?.[0]
   const selectedSeason = season?.id
   useDirectoryScope(selectedSeason, age)
   const medalTeams = results?.season === selectedSeason ? results?.teams : undefined
@@ -38,7 +36,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
 
   useEffect(() => {
     const controller = new AbortController()
-    getTeamSeasons(controller.signal, { completedOnly: true }).then(
+    getTeamSeasons(controller.signal, { latestCompleted: true }).then(
       items => { if (!controller.signal.aborted) setSeasons(items) },
       () => { if (!controller.signal.aborted) setSeasons(null) },
     )
@@ -59,7 +57,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
     return () => controller.abort()
   }, [selectedSeason])
 
-  const medalError = <Alert variant="error" role="alert">{results?.error ?? 'Medal results could not be loaded. Try another season or refresh the page.'}</Alert>
+  const medalError = <Alert variant="error" role="alert">{results?.error ?? 'Medal results could not be loaded. Try refreshing the page.'}</Alert>
   let content: ReactNode
   if (seasons === null) {
     content = <Alert variant="error" role="alert">Seasons could not be loaded. Try refreshing the page.</Alert>
@@ -72,7 +70,7 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
       <>
         {medalTeams === null && medalError}
         <TeamAgeGroupLinks
-          href={groupAge => isGroupDisabled(groupAge) ? undefined : hallOfFamePath(groupAge, selectedSeason)}
+          href={groupAge => isGroupDisabled(groupAge) ? undefined : hallOfFamePath(groupAge)}
           description={groupAge => {
             const count = medalCount(groupAge)
             if (count === undefined) return 'View medal winners'
@@ -100,14 +98,14 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
   if (age !== undefined) {
     return (
       <div className="team-group-page" data-theme="dark">
-        {season && seasons && <TeamGroupNavigation age={age} season={season} seasons={seasons} groupPath={hallOfFamePath} isGroupDisabled={isGroupDisabled} />}
+        {season && <TeamGroupNavigation age={age} season={season} groupPath={hallOfFamePath} isGroupDisabled={isGroupDisabled} />}
         {seasons === undefined && <div className="team-group-navigation team-group-navigation--loading" aria-hidden="true" />}
         <TeamGroupLayout
           age={age}
           season={season}
           groupPath={hallOfFamePath}
           isGroupDisabled={isGroupDisabled}
-          backLink={{ href: hallOfFamePath(undefined, selectedSeason), label: sitePages.hallOfFame.label }}
+          backLink={{ href: hallOfFamePath(), label: sitePages.hallOfFame.label }}
           accessibleTitle={`Under ${age}s Hall of Fame`}
           sectionTitle={season?.label ?? sitePages.hallOfFame.title}
           hallOfFame
@@ -128,7 +126,6 @@ export function HallOfFamePage({ age, seasonId, onSeasonChange }: HallOfFamePage
       sectionTitle={season?.label}
       mobileTitleLines={['Hall of', 'Fame']}
       theme="dark"
-      tools={<TeamDirectoryControls seasons={seasons} selectedSeason={selectedSeason} onSeasonChange={onSeasonChange} />}
     >
       {content}
     </TeamsDirectoryLayout>

@@ -9,6 +9,7 @@ export type ModalProps = {
   onClose: () => void
   onAfterClose?: () => void
   title: string
+  headerAction?: ReactNode
   className?: string
   initialFocusRef?: RefObject<HTMLElement | null>
   presentation?: 'responsive' | 'sheet'
@@ -16,7 +17,7 @@ export type ModalProps = {
   actions?: ReactNode
 }
 
-export function Modal({ id, open, onClose, onAfterClose, title, className, initialFocusRef, presentation = 'responsive', children, actions }: ModalProps) {
+export function Modal({ id, open, onClose, onAfterClose, title, headerAction, className, initialFocusRef, presentation = 'responsive', children, actions }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -57,11 +58,12 @@ export function Modal({ id, open, onClose, onAfterClose, title, className, initi
     }
   }, [open, initialFocusRef])
 
+  const heading = <h2 id={titleId} className="text-h5 text-text-heading">{title}</h2>
   return (
     <dialog
       ref={dialogRef}
       id={id}
-      className={['ds-modal', className].filter(Boolean).join(' ')}
+      className={['ds-modal', presentation === 'responsive' && !className && 'ds-modal--standard', className].filter(Boolean).join(' ')}
       data-presentation={presentation}
       aria-labelledby={titleId}
       onClose={event => { if (event.target === event.currentTarget) onAfterClose?.() }}
@@ -80,7 +82,7 @@ export function Modal({ id, open, onClose, onAfterClose, title, className, initi
     >
       <div ref={panelRef} className="ds-modal__panel">
         <div className="ds-modal__header">
-          <h2 id={titleId} className="text-h5 text-text-heading">{title}</h2>
+          {headerAction ?? heading}
           <IconButton
             icon={XIcon}
             label="Close dialog"
@@ -91,6 +93,7 @@ export function Modal({ id, open, onClose, onAfterClose, title, className, initi
             onClick={() => { if (open) onClose() }}
           />
         </div>
+        {headerAction != null && heading}
         <div className="text-body">{children}</div>
         {actions != null && <div className="ds-modal__actions">{actions}</div>}
       </div>

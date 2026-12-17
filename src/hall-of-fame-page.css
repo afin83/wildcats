@@ -25,8 +25,8 @@
     background: var(--ds-color-surface-inverse);
   }
 
-  .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links {
-    background: var(--ds-color-surface-default);
+  .team-group-page[data-theme="dark"] .team-group-navigation__triggers {
+    grid-template-columns: 1fr;
   }
 
   .team-group-page[data-theme="dark"] .team-directory__filters {
@@ -37,9 +37,10 @@
     background: var(--ds-color-neutral-darker);
   }
 
-  .team-group-page[data-theme="dark"] .team-group-navigation__dropdown-links a:is(:hover, [aria-current="page"]) {
-    background: var(--ds-color-surface-brand);
-    color: var(--ds-white);
+  @media (min-width: 68rem) {
+    .team-group-page[data-theme="dark"] .team-group-navigation {
+      display: none;
+    }
   }
 
   .hall-of-fame__cards {

@@ -16,9 +16,9 @@ export function TeamSeasonHeading({ id, title, reserveSpace }: {
         !title && reserveSpace && 'min-h-[1lh] max-[30rem]:min-h-[2lh]',
       ].filter(Boolean).join(' ')}>{title}</h2>
       {title && (issuerSeason ? (
-        <Button size="sm" variant="tonal" onClick={forget}>Forget access</Button>
+        <Button size="sm" variant="tonal" onClick={forget}>Hide players</Button>
       ) : availableSeason && (
-        <Button size="sm" startIcon={LockSimpleIcon} aria-haspopup="dialog" onClick={show}>Show team info</Button>
+        <Button size="sm" startIcon={LockSimpleIcon} aria-haspopup="dialog" onClick={show}>Show players</Button>
       ))}
     </div>
   )

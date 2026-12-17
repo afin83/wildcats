@@ -1,5 +1,15 @@
 # Team access and club handover
 
+## Local email sign-in
+
+With `VITE_LIVE_CLUB=true` in `.env.development.local`, the Vite dev server on port 3000 uses the live club directory and parent service. **Show players** asks for a registered parent email, then a six-digit code. **Hide players** signs out. Approved addresses receive real emails and successful sign-in shows real rosters. Use a reserved `.invalid` address to check the two screens without sending mail.
+
+The workstation admin launcher can serve this checkout by setting `WILDCATS_PUBLIC_ROOT` to its absolute path before starting the admin checkout. Use `http://localhost:3000/admin` for owner sign-in. The public dev server alone does not serve admin routes.
+
+## Shared-code setup
+
+The instructions below apply when local email sign-in is disabled and to this checkout's standalone production build.
+
 The implementation covers **Our Teams and Hall of Fame**, including past seasons. The database schema and API names use `training` throughout. These controls take effect only after migration and deployment.
 
 ## What families can see
@@ -16,7 +26,7 @@ Use [the SQL templates](supabase/admin/training_access.sql) in the Supabase SQL 
 
 1. Run `status` for the season ID. Confirm the team name, age, division, UUID and version. Only missing credentials have a null version.
 2. Run `issue_missing`. Each row includes one team code and reusable link. This is the only display of those secrets. Check the team and website domain before sharing privately. Use restricted club storage for any distribution sheet. The same command covers teams added later.
-3. Send the corresponding pair to each team's registered parents. Run `open` and check a code and private link in separate fresh browsers. Instruct families to select **Forget access** on shared devices.
+3. Send the corresponding pair to each team's registered parents. Run `open` and check a code and private link in separate fresh browsers. Instruct families to select **Hide players** on shared devices.
 4. For lost or shared credentials, verify the request against registration records. Run `reset_team` with the issuing team's UUID and latest version. Send the new pair to that team's families. The old code, link and every session they issued stop working on the next server check. Other issuers are unaffected. No deployment is required.
 5. For an immediate block use `disable_team`. Use `reset_team` to reactivate. For a suspected leak of unknown origin use `revoke_season`, then separately `reissue_season`, redistribute and reopen. For maintenance use `close`, which revokes sessions but preserves credentials. Check the events table privately for timestamps, actions and revocation counts.
 6. Access ends at midnight Brisbane time after the season end date. Expired credentials cannot unlock past seasons. Use the active season's code for history. When changing seasons, retire previous credentials before extending or reusing old dates.
@@ -57,16 +67,16 @@ ALTER ROLE wildcats_training_runtime LOGIN;
 
 - The directory still returns the established response shape with null schedule and photo fields, an empty names array and a new player_count. Visitor access to the search RPC is revoked. Only the server can request private data after checking a session.
 - Vercel and the local Vite middleware run the same handlers. JSON POST requests require the configured origin. The unlock route accepts a season and either a normalised eight-character code or a 32-byte link token. The browser strips the link fragment before React mounts. Issuance and rotation lock the same season row as session creation.
-- The browser receives an opaque Secure, HttpOnly, SameSite=Lax cookie. Codes and magic links automatically remember access until the season ends. Select **Forget access** to sign out earlier. Only the session digest is stored. The server verifies issuer version, availability and expiry on every private request. Visible pages refresh within five minutes and on return to the tab.
+- The browser receives an opaque Secure, HttpOnly, SameSite=Lax cookie. Codes and magic links automatically remember access until the season ends. Select **Hide players** to sign out earlier. Only the session digest is stored. The server verifies issuer version, availability and expiry on every private request. Visible pages refresh within five minutes and on return to the tab.
 - The photo route accepts a team UUID, checks access and looks up the approved path server-side. It streams the image without returning a storage key or reusable public URL. The app has no player search endpoint. Private responses use no-store.
 - Five failed attempts per client per season or twenty across seasons in a fixed minute lead to a retry message. Public directory limits remain separate. On Vercel use the platform's [forwarded client address](https://vercel.com/docs/headers/request-headers). Local development uses the socket address.
 
 ### Release verification
 
-Run the isolated database job in [.github/workflows/typography.yml](.github/workflows/typography.yml), the Node tests, typography check and production build. In preview verify mobile and desktop, keyboard entry, bad links, email links, browser restart, Forget access, shared-device use, map links, expiry, single-team and season resets. Check direct visitor requests for search, photos, names, metadata and schedules, including historical teams. Confirm the browser never requests a protected image before unlock. Test a backup restore and cutover before distributing live credentials.
+Run the isolated database job in [.github/workflows/typography.yml](.github/workflows/typography.yml), the Node tests, typography check and production build. In preview verify mobile and desktop, keyboard entry, bad links, email links, browser restart, Hide players, shared-device use, map links, expiry, single-team and season resets. Check direct visitor requests for search, photos, names, metadata and schedules, including historical teams. Confirm the browser never requests a protected image before unlock. Test a backup restore and cutover before distributing live credentials.
 
 ## Personal browser shortcut
 
 Set `TRAINING_PERSONAL_CODE` and `TRAINING_PERSONAL_SHORTCUT` as sensitive production-only Vercel variables and redeploy. Use the full personal code issued by the destination database. Leave both unset to disable the shortcut. Keep these values out of public builds and Git.
 
-Enter the full personal code once on a trusted browser. Successful login sets an HttpOnly browser cookie scoped to that season. The shortcut then uses the same database validation, rate limits and expiry as the personal code. Forget access ends the session but keeps the browser paired. Clear site cookies to unpair. Revoking or resetting the database personal code invalidates access from all paired browsers. After a reset, update the production variable and redeploy before pairing again.
+Enter the full personal code once on a trusted browser. Successful login sets an HttpOnly browser cookie scoped to that season. The shortcut then uses the same database validation, rate limits and expiry as the personal code. Hide players ends the session but keeps the browser paired. Clear site cookies to unpair. Revoking or resetting the database personal code invalidates access from all paired browsers. After a reset, update the production variable and redeploy before pairing again.

@@ -85,8 +85,14 @@ export function ButtonLink(props: ButtonLinkProps) {
   return <a {...getButtonAttributes(props)} />
 }
 
+const backOptions = { variant: 'text', size: 'sm', tone: 'neutral', startIcon: ArrowLeftIcon } as const
+
 export function BackLink({ className = '', ...props }: Pick<ButtonLinkProps, 'href' | 'children' | 'className'>) {
-  return <ButtonLink {...props} className={'-ms-4.5 ' + className} variant="text" size="sm" tone="neutral" startIcon={ArrowLeftIcon} />
+  return <ButtonLink {...props} {...backOptions} className={'-ms-4.5 ' + className} />
+}
+
+export function BackButton(props: Pick<ButtonProps, 'onClick' | 'disabled' | 'children' | 'className'>) {
+  return <Button {...props} {...backOptions} />
 }
 
 function TextButtonArrow() {

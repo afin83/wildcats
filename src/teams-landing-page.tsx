@@ -34,7 +34,7 @@ export function TeamsDirectoryLayout({ title, sectionTitle, reserveSeasonTitle, 
   reserveSeasonTitle?: boolean
   mobileTitleLines?: readonly [string, string]
   theme?: 'light' | 'dark'
-  tools: ReactNode
+  tools?: ReactNode
   children: ReactNode
 }) {
   return (

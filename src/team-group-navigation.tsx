@@ -29,8 +29,8 @@ function isNavigationClick(event: MouseEvent<HTMLAnchorElement>) {
   return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
-export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGroupPath, isGroupDisabled }: TeamGroupNavigationProps & { seasons: TeamSeason[] }) {
-  const [drawer, setDrawer] = useState<'Season' | 'Teams'>('Season')
+export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGroupPath, isGroupDisabled }: TeamGroupNavigationProps & { seasons?: TeamSeason[] }) {
+  const [drawer, setDrawer] = useState<'Season' | 'Teams'>('Teams')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerId = useId()
 
@@ -45,13 +45,14 @@ export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGrou
     }
   }, [])
 
-  const seasonOptions = seasons.map(({ id, label }) => ({
+  const triggers = seasons ? ['Season', 'Teams'] as const : ['Teams'] as const
+  const seasonOptions = seasons?.map(({ id, label }) => ({
     label, href: groupPath(age, id), current: id === season.id,
   }))
 
   return (
-    <nav className="team-group-navigation" aria-label="Season and teams">
-      <details className="team-group-navigation__dropdown" onBlur={event => {
+    <nav className="team-group-navigation" aria-label={seasons ? 'Season and teams' : 'Teams'}>
+      {seasonOptions && <details className="team-group-navigation__dropdown" onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
       }} onKeyDown={event => {
         if (event.key !== 'Escape' || !event.currentTarget.open) return
@@ -76,10 +77,10 @@ export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGrou
             </li>
           ))}
         </ul>
-      </details>
+      </details>}
       <div className="team-group-navigation__mobile mobile-page-navigation__body">
         <div className="team-group-navigation__triggers">
-          {(['Season', 'Teams'] as const).map(label => (
+          {triggers.map(label => (
             <NavigationTrigger key={label} label={label} drawerId={drawerId} expanded={drawerOpen && drawer === label}
               onOpen={() => {
                 setDrawer(label)
@@ -90,7 +91,7 @@ export function TeamGroupNavigation({ age, season, seasons, groupPath = teamGrou
         <p className="text-caption">U{age}’s {season.label}</p>
       </div>
       <Modal id={drawerId} open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawer} presentation="sheet">
-        {drawer === 'Teams' ? (
+        {drawer === 'Teams' || !seasonOptions ? (
           <AgeGroupLinks age={age} season={season} groupPath={groupPath} isGroupDisabled={isGroupDisabled} onClose={() => setDrawerOpen(false)} />
         ) : (
           <ul className="ds-select__drawer-options">

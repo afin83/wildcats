@@ -14,6 +14,8 @@
     "design-system": "npm run dev"
   },
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@phosphor-icons/react": "^2.1.10",
     "botid": "^1.5.15",
     "postgres": "^4.3.0",

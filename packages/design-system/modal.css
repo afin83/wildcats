@@ -80,6 +80,31 @@
     margin: 0;
   }
 
+  .ds-modal--standard .ds-modal__header {
+    --ds-modal-control-offset: calc(16px - 2rem);
+  }
+
+  /* Keep the normal 1rem gap below the raised Back and Close controls. */
+  .ds-modal--standard .ds-modal__header:has(> button:first-child) {
+    margin-block-end: var(--ds-modal-control-offset);
+  }
+
+  .ds-modal--standard .ds-modal__header > button {
+    position: relative;
+    top: var(--ds-modal-control-offset);
+    right: var(--ds-modal-control-offset);
+  }
+
+  .ds-modal--standard .ds-modal__header > button:first-child {
+    right: auto;
+    left: var(--ds-modal-control-offset);
+  }
+
+  .ds-modal--standard .ds-modal__header > button:last-child .ds-button-icon {
+    width: 20px;
+    height: 20px;
+  }
+
   .ds-modal__actions {
     display: flex;
     flex-wrap: wrap;
@@ -116,6 +141,10 @@
     .ds-modal[data-presentation="responsive"][data-visible] {
       --ds-modal-duration: 300ms;
       --ds-modal-easing: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    .ds-modal--standard .ds-modal__header {
+      --ds-modal-control-offset: calc(16px - 1.5rem);
     }
 
     .ds-modal[data-presentation="responsive"] .ds-modal__panel {
